@@ -12,7 +12,7 @@ Use Node.js 24 and npm at the root of this repository. The build is self-contain
 npm ci
 npm run check
 npm test
-npm run build
+npm run build:sites
 npm run preview
 ```
 
@@ -72,9 +72,9 @@ Review a checkout of their edits with `BLOG_DIR=/absolute/path/to/editor npm run
 
 - `npm run build` writes `dist/` for https://anarghya-das.github.io/. For a project path, prefix the command with `SITE_URL=https://anarghya-das.github.io/portfolio/`.
 - `npm run build:ub` writes `dist-ub/` for https://www.acsu.buffalo.edu/~anarghya/. A Buffalo release uses the contents of that directory in `public_html`. Back up the existing site first. Check the CV, personal contact information and distribution rights for each paper and poster before uploading.
-- If both copies go live, set `CANONICAL_URL=https://anarghya-das.github.io/` when building the mirror to consolidate search URLs. Each build otherwise uses its own URL. The build generates a sitemap, RSS, social images, structured data and redirects for old article links. Submit the primary `sitemap-index.xml` to Search Console. A personal Buffalo directory cannot control the host's root robots file.
+- Use `npm run build:sites` for a release. It builds both targets, sets GitHub Pages as the canonical URL for the mirror and checks that the outputs match after accounting for hosting paths, analytics host and the legacy CV alias. The build generates a sitemap, RSS, social images, structured data and redirects for old article links. Submit the primary `sitemap-index.xml` to Search Console. A personal Buffalo directory cannot control the host's root robots file.
 - Copy `.env.example` to `.env.local` to set public Google Analytics and Search Console identifiers. Leave them blank to disable. The analytics script runs only on the configured hostname. It measures reading level choices, sharing clicks, CV clicks, publication links, email and GitHub clicks. Review privacy and consent requirements before enabling it. No secret belongs in a public variable.
-- The GitHub workflow checks both builds. The publish job only runs on the default branch when the repository variable `PUBLISH_PORTFOLIO` equals `true`. For a future launch, review the files for public sharing, merge the source, select GitHub Actions as the Pages source and enable that variable. The workflow uses the repository's own Pages permissions and deploys only `dist/`. It does not write to the existing `gh-pages` branch or to Buffalo.
+- CI checks both outputs before publishing. With `PUBLISH_PORTFOLIO=true`, a release on the default branch deploys `dist/` to GitHub Pages and saves the matching Buffalo build as `buffalo-<commit SHA>` for 14 days. With `PUBLISH_BUFFALO=true`, the `publish-buffalo` job also uploads that build to Buffalo with `scripts/deploy-buffalo.sh` and compares every uploaded file with the public site. Without it, upload by hand. Verify both public addresses before reporting them in sync.
 
 ## Update the site
 

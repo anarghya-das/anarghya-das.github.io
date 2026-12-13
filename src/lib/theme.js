@@ -1,11 +1,10 @@
 // Inlined in the head so an explicit preference takes effect before first paint.
 ;(()=>{
   const root=document.documentElement
-  const system=window.matchMedia('(prefers-color-scheme: dark)')
   const key='das-portfolio-theme'
   let preference
   function apply(){
-    const dark=preference==='dark'||(preference!=='light'&&system.matches)
+    const dark=preference==='dark'
     const theme=dark?'dark':'light'
     const button=document.querySelector('.theme-toggle')
     if(button){
@@ -21,7 +20,6 @@
     apply()
   }
   restore()
-  system.addEventListener('change',apply)
   window.addEventListener('storage',event=>{
     if(event.key===key||event.key===null)restore()
   })

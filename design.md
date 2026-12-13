@@ -28,7 +28,7 @@ The site should feel like a quiet research journal. A visitor should be able to 
 
 Keep copper and peach accents sparse. In *One Listener*, the change to gold marks the sound window. Preserve original colors in photographs and published figures. Give research plates a white backing so printed labels remain legible on Charcoal.
 
-[The theme script](src/lib/theme.js) runs before first paint. It follows the system until the visitor chooses a mode with the sun or moon beside Blog. The choice is stored under `das-portfolio-theme` and synchronized across tabs. The effective mode lives on `html[data-theme]`.
+[The theme script](src/lib/theme.js) runs before first paint. First visits use Light on every device. Charcoal is an explicit choice using the sun or moon beside Blog. The choice is stored under `das-portfolio-theme` and synchronized across tabs. Clearing it restores Light. The effective mode lives on `html[data-theme]`.
 
 Use `currentColor` for icons and CSS variables for SVG traces. Canvas layers need to redraw on `themechange`. Preserve the playback position, pause state and random seed. [Astro’s Shiki settings](astro.config.mjs) supply both syntax palettes. Let the shared stylesheet select the active colors.
 
@@ -69,4 +69,4 @@ The [homepage artwork](designs/art.js) and [article replay](content/essays/one-l
 - Navigate by keyboard. Keep the 2 px focus outline, label icon buttons and pair color changes with a visible or programmatic state.
 - Switch themes during playback and while paused. Check the trace colors, information panel, code blocks and saved preference after reload.
 - Test reduced motion and confirm the article still reads in order with JavaScript disabled.
-- Run `npm run check`, `npm test`, `npm run build:ub` and `npm run build`. See the [project README](README.md) for preview instructions.
+- Run `npm run check`, `npm test`, and `npm run build:sites`. See the [project README](README.md) for preview instructions.

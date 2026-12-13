@@ -8,6 +8,7 @@
   "scripts": {
     "build": "astro build && node scripts/verify.mjs",
     "build:ub": "SITE_URL=https://www.acsu.buffalo.edu/~anarghya/ UB_BUILD=1 npm run build",
+    "build:sites": "CANONICAL_URL=https://anarghya-das.github.io/ npm run build:ub && npm run build && node scripts/verify-sites.mjs",
     "dev": "astro dev",
     "preview": "astro preview",
     "check": "astro check",

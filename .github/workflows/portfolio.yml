@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      buffalo_dry_run:
+        description: Buffalo only logs in and lists the remote directory. Nothing is uploaded.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,11 +27,19 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
-      - run: npm run build:ub
-      - run: npm run build
+      - name: Build and compare GitHub Pages and Buffalo
+        run: npm run build:sites
         env:
           PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
           PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.PUBLIC_GOOGLE_SITE_VERIFICATION }}
+      - name: Save the matching Buffalo release
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && vars.PUBLISH_PORTFOLIO == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: buffalo-${{ github.sha }}
+          path: dist-ub/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && vars.PUBLISH_PORTFOLIO == 'true'
         with:
@@ -46,3 +59,69 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Buffalo only accepts SFTP from the UB network, so the runner joins the
+  # tailnet and reaches UB through the 128.205.0.0/16 subnet router. The UBIT
+  # password lives in the "buffalo" environment, which only main can use.
+  # Off until the repository variable PUBLISH_BUFFALO is "true".
+  publish-buffalo:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && vars.PUBLISH_PORTFOLIO == 'true' && vars.PUBLISH_BUFFALO == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: buffalo
+      url: https://www.acsu.buffalo.edu/~anarghya/
+    concurrency:
+      group: buffalo-publish
+      cancel-in-progress: false
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.buffalo_dry_run }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: buffalo-${{ github.sha }}
+          path: dist-ub
+      - name: Join the tailnet
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ vars.TS_CLIENT_ID }}
+          audience: ${{ vars.TS_AUDIENCE }}
+          tags: tag:ci
+      - name: Route UB traffic through the tailnet
+        run: |
+          # Linux nodes ignore subnet routes unless asked. Keep the runner's own DNS.
+          sudo tailscale set --accept-routes --accept-dns=false
+          for attempt in $(seq 1 12); do
+            if nc -z -w 5 homepages.buffalo.edu 22; then
+              echo "homepages.buffalo.edu:22 reachable"
+              exit 0
+            fi
+            echo "waiting for the route to UB (attempt $attempt)"
+            sleep 5
+          done
+          echo "::error::homepages.buffalo.edu:22 is not reachable through the tailnet. Check the tag:ci access rule and that the UB subnet router is online."
+          exit 1
+      - name: Upload to Buffalo and verify
+        env:
+          UB_PASSWORD: ${{ secrets.UB_PASSWORD }}
+          UB_USER: ${{ vars.UB_USER }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            scripts/deploy-buffalo.sh --dry-run dist-ub
+          else
+            scripts/deploy-buffalo.sh dist-ub
+          fi
+      - name: Summarize
+        if: success() && env.DRY_RUN != 'true'
+        run: |
+          {
+            echo "### Buffalo"
+            echo "Revision \`${GITHUB_SHA::7}\` is on https://www.acsu.buffalo.edu/~anarghya/ and every file was compared with the build."
+          } >> "$GITHUB_STEP_SUMMARY"
