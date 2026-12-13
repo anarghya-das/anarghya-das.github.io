@@ -1,0 +1,38 @@
+---
+import Site from '../../layouts/Site.astro'
+import Resources from '../../components/Resources.astro'
+import { stories, type Story } from '../../lib/posts'
+import { path, paperPath } from '../../lib/urls'
+export function getStaticPaths(){
+  return stories.map(story=>({params:{slug:story.id},props:{story}}))
+}
+interface Props { story: Story }
+const {story}=Astro.props
+const {id,topic,title,authors,levels,paper,date,cover,alt,multi}=story
+const published=new Date(date).toLocaleDateString('en-US',{dateStyle:'long',timeZone:'UTC'})
+---
+<Site page="blog" description={story.summary} story={story}>
+  <article id={id}>
+    <div class="article-nav"><a href={path('blog/')}>All posts</a><span class="meta">{story.draft?'Draft / ':''}{topic}</span></div>
+    <h1>{title}</h1>
+    <div class="byline">
+      <span>{authors.map((author,i)=><>{i>0 && (i===authors.length-1?' and ':', ')}{author.url?<a href={author.url}>{author.name}</a>:author.name}{author.affiliation&&' ('+author.affiliation+')'}</>)}</span>
+      <time datetime={date}>{published}</time>
+    </div>
+    {cover&&<img class="cover" src={cover} alt={alt}/>}
+    {multi&&<div hidden class="levels" role="group" aria-label="Choose an explanation">
+      {levels.map((level,i)=><button type="button" aria-pressed={i===0} aria-controls={level.id}>{level.label}</button>)}
+    </div>}
+    {levels.map(level=><div class="explanation" id={level.id}>
+      {multi&&<noscript><h2>{level.label}</h2></noscript>}
+      <Fragment set:html={level.html}/>
+    </div>)}
+    <div class="basis">
+      {paper&&<><h3 class="meta">Based on our paper</h3><a href={paperPath(paper.id)}>{paper.title}</a></>}
+      <div class="actions">
+        {paper&&<Resources paper={paper}/>}
+        <button type="button" class="share">Copy link</button>
+      </div>
+    </div>
+  </article>
+</Site>

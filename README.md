@@ -1,16 +1,101 @@
-# Personal Website
+# Portfolio
 
-Created using Flutter for Web.
+Astro generates a static website. The production hosts need only a directory of files. The site uses TypeScript, Markdown, YAML, CSS, SVG and Canvas. No site database or server process is required.
 
-## Getting Started
+## Run locally
 
-This project is a starting point for a Flutter application.
+Use Node.js 24 and npm at the root of this repository. The build is self-contained. It includes the data, published articles, artwork, photos, figures, CV, paper downloads and package lockfile.
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+npm ci
+npm run check
+npm test
+npm run build
+npm run preview
+```
 
-- [Lab: Write your first Flutter app](https://flutter.dev/docs/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://flutter.dev/docs/cookbook)
+Use `npm run dev` for local development. Restart it after changing the YAML or blog files so the build can regenerate assets and reread the records. Use HTTP to open the site because links include the hosting path.
 
-For help getting started with Flutter, view our
-[online documentation](https://flutter.dev/docs), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+If you also use Bun, `bun build.js` copies a fresh production build to `out/` for local preview. Add `--concepts` to include the optional art studies and homepage designs. Neither production build includes the concepts.
+
+## Write and review a post
+
+Run `npm run post -- "How does ear EEG work?"`. This creates a draft under `content/blog/posts`. The filename determines the URL. Keep it stable when editing the title. Keep private drafts in the editorial workspace. Draft flags hide posts from builds but cannot hide files committed to a public repository.
+
+- Set the title, summary, topic and date. Both migrated explainers use their first repository date, 2026-12-12. Change it if the actual publication date differs.
+- Use the Markdown body for a regular article. For explainers it becomes Everyday. Add Engineering and Research in the optional rich text fields. The existing posts demonstrate the format.
+- Omit authors to use the site owner. For collaborations list all authors in order with optional affiliations and profile URLs. Set `paper` to a published record ID from `data/publications.yaml` to add citations and reciprocal links.
+- Store images in `content/blog/uploads` with simple filenames such as `behind-ear.webp`. Use `![Description](/uploads/behind-ear.webp)` in Markdown. A cover also needs an alt description. Only referenced images are copied. Use `/research/` for site links. The build adds the Buffalo prefix.
+- Run `npm run review` and `npm run review:serve` for a loopback preview with drafts. Rebuild after changes. Keep `dist-review` private. Only files with an explicit `draft: false` enter normal builds. Dates order posts and do not schedule publication.
+- To unpublish, mark a post as a draft or remove its file and rebuild. When replacing files on a manual host, remove the old generated post and unused media there too.
+
+## Collaborators and Pages CMS
+
+The local editorial configuration lives in `content/blog/.pages.yml`. To prepare a new private content repository, run `npm run blog:export -- /path/to/new-folder`. This copies only the editor configuration, Markdown posts and uploads, including drafts. Without a target path the command creates an ignored `editor` folder. Use the contents of that folder as the root of a separate private repository. Connect [Pages CMS](https://pagescms.org/docs/guides/collaborators/) to that repository only. Invite contributors there. Editors can change or delete the exposed entries. They do not need access to this portfolio or its deployment credentials.
+
+Review a checkout of their edits with `BLOG_DIR=/absolute/path/to/editor npm run review`, followed by `npm run review:serve`. Run `BLOG_DIR=/absolute/path/to/editor npm run blog:accept -- post-slug` to import a reviewed article, set its draft flag to false and copy its referenced images into this project. The command defaults to the local `editor` folder. It leaves the editorial copy untouched. Review removals separately. Inspect the diff, run the tests and build, and merge the reviewed changes into the website source branch. This handoff keeps the editorial copy separate from deployment. No external editor account or repository is created by these commands.
+
+## SEO, analytics and releases
+
+- `npm run build` writes `dist/` for https://anarghya-das.github.io/. For a project path, prefix the command with `SITE_URL=https://anarghya-das.github.io/portfolio/`.
+- `npm run build:ub` writes `dist-ub/` for https://www.acsu.buffalo.edu/~anarghya/. A Buffalo release uses the contents of that directory in `public_html`. Back up the existing site first. Check the CV, personal contact information and distribution rights for each paper and poster before uploading.
+- If both copies go live, set `CANONICAL_URL=https://anarghya-das.github.io/` when building the mirror to consolidate search URLs. Each build otherwise uses its own URL. The build generates a sitemap, RSS, social images, structured data and redirects for old article links. Submit the primary `sitemap-index.xml` to Search Console. A personal Buffalo directory cannot control the host's root robots file.
+- Copy `.env.example` to `.env.local` to set public Google Analytics and Search Console identifiers. Leave them blank to disable. The analytics script runs only on the configured hostname. It measures reading level choices, sharing clicks, CV clicks, publication links, email and GitHub clicks. Review privacy and consent requirements before enabling it. No secret belongs in a public variable.
+- The GitHub workflow checks both builds. The publish job only runs on the default branch when the repository variable `PUBLISH_PORTFOLIO` equals `true`. For a future launch, review the files for public sharing, merge the source, select GitHub Actions as the Pages source and enable that variable. The workflow uses the repository's own Pages permissions and deploys only `dist/`. It does not write to the existing `gh-pages` branch or to Buffalo.
+
+## Update the site
+
+The portfolio workspace can export the professional records and documents here. When working through that workspace, edit its source YAML and run its sync command before committing the updated website. No sync step is needed to build a standalone clone.
+
+- Add a paper to `data/publications.yaml` once. Use a stable ID, a year, and a date when known. The archive includes published and accepted work. It labels accepted work and excludes submissions. Within a year, papers with a month appear first. Ties follow file order.
+- Add a DOI or an official `publisher` URL. For a locally hosted version, save the file in `papers/` and put its filename in `pdf` or `poster`. Only referenced PDFs are copied by the build. The `code` field adds a repository link. BibTeX is generated for each record. Build into a clean output directory for a public release to avoid stale files.
+- Set the paper's `project` to the project ID without the `-engineering` suffix, such as `mrehab`. A project can also reference a paper by ID in its existing `related_publications` list. Use this for papers relevant to several projects. A paper appears only once per project.
+- Change the homepage selection in `data/website.yaml`. Each featured item points to a record in `data/engineering.yaml` or `data/projects.yaml`. Its short goal and optional contribution are independent of the publication list. The animated linework is decorative. Study figures come from `figures/<project-id>.png`. The figure fields give the source paper ID, panel credit, caption and alternative text. The three current sources are CC BY 4.0. Check the license for any new figure and update the credit if it differs. The Recognition page lists every entry from `data/awards.yaml`, newest first, followed by entries without a year. Select homepage highlights and their related papers in the `recognition` list in `data/website.yaml`.
+- Update profile links in `data/contact.yaml` and the current position in `data/appointments.yaml`. The build reads the existing `downloads/anarghya_cv.pdf` directly. Replace that PDF after a CV update.
+- Rebuild after edits. On localhost, the share button copies the explanation with its source. On a public host it copies a link to the article or reading level.
+
+The original comparison in `designs/index.html` is a separate design study. To compare the Weave and Field animations, use the optional concepts build. It creates an optional `out/studies.html` with the same homepage content. The main site shows One Listener beside the introduction and shows scroll progress under the navigation. Edit the explanations in `data/website.yaml` and rebuild both pages to refresh the comparison.
+
+## Full homepage concepts
+
+Run `bun build.js --concepts` to include Folio and Trace in the preview. Open `folio.html` or `trace.html` in the output folder. The two concepts use the same biography, papers, and research examples as the homepage. Their links open the regular research, publications, and blog pages. The illustrations are mathematical sketches. Each entry under `interpretation` in the site YAML pairs a finding with its limits and a publication ID. Keep model performance, explanations of individual predictions, and evidence of clinical usefulness distinct when adding examples.
+
+## Moving prints
+
+The optional `--concepts` build includes `art.html#bloom`, `art.html#flight` and `art.html#stillwater`. These share the original homepage layout and leave the default artwork unchanged. The captions live in `research_art` in `data/website.yaml`. The four published curves credited below are resampled and individually scaled. They shape the paired petal edges, the flock and the ridgelines. The person, scenery and motion are artistic choices. These prints do not depict clinical outcomes. No raw participant files are loaded.
+
+### A Mind in Flight
+
+One Listener is the standalone homepage artwork. The pause and info buttons sit beside the portrait illustration. The optional `--concepts` build preserves the links `flight.html#listener` and `flight.html#chorus` for viewing each print separately. Their captions live in `flight_studies` in `data/website.yaml`. Both use published figures from [Das et al.](https://doi.org/10.1038/s41598-026-80432-1) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
+In One Listener, each of four curves in Figure 2a shapes a flight path. The same 250 ms measurements used for the poppy below control each flock’s forward speed and spread. Gold marks the sound during the silent 22.5 second loop.
+
+In Thirty-Four Voices, one bird represents each dot in Figure 2c. The relative heights from the garden set how far each bird rises and falls. The 18 second rhythm, positions, colors and wingbeats are artistic choices. The dots are summary measures, so this view does not replay recordings.
+
+### The Sound of Thought
+
+Open `thought.html` in the same build for a standalone preview of the poppy. The four published curves shape the petals. Each trace also controls the opening of one pair. The build interpolates the plotted curves at 125 Hz and calculates the population standard deviation within each 250 ms window, rounded to the nearest microvolt. All 120 rounded values matched the source arrays for Figure 2a in a local check. The build needs only the published curves.
+
+Each channel is scaled to its own range. A cubic spline smooths the movement and blends the end into the start. The 7.5 s trial plays silently over 22.5 s. The gold center marks the five seconds of sound in the study, from 3 to 18 seconds in the animation. It marks stimulus timing and does not attribute any change in the recording to the sound.
+
+### Garden of Minds and Individuality
+
+The optional `garden.html` and `individuality.html` pages share 34 flowers. Select one in the garden to open its portrait. Individuality starts with a random flower. “Another bloom” visits all 34 before repeating.
+
+The two views use the 34 published dots in Figure 2c of [Das et al.](https://doi.org/10.1038/s41598-026-80432-1) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Each dot represents the baseline aperiodic exponent of one participant’s ear EEG during the listening task. Run `uv run figures/extract-garden.py` to regenerate `garden.json` from the PDF. Only the sorted relative heights, rounded to a 0–100 scale, are retained. The script discards the horizontal positions and colors. No personal identifiers, group labels, or recordings are used. Height shapes the petal curves. Position in the sorted list determines the number of outer petals and seeds the fine details. Color, location and breeze are artistic choices.
+
+## Signal animation studies
+
+Open `signals.html` after building with `--concepts`. The links `#mask`, `#portrait` and `#phase` select a study. The masking and phase examples use simulated data. The portrait interpolates the L5 curve from the published figure credited below, applies an 8–12 Hz filter and plots pairs of readings 24 ms apart. Only the comparison page loads the signal studies.
+
+## Scroll previews
+
+The same `--concepts` build produces `motion.html`. Use `?mode=ribbon`, `?mode=chapters`, or `?mode=unfold` to open a particular effect. The comparison uses the homepage content and links. Scroll normally or select Play tour. Scrolling or pressing Escape stops playback. With reduced motion enabled, Next moves between sections without automatic scrolling. The standard site uses native page scrolling. Both builds show reading progress along the bottom of the header. The line updates when content expands or filters change the page height.
+
+## Signal functions in Chapters
+
+Only the optional `motion.html?mode=chapters` study uses mother wavelets. The wavelet sits beside the wordmark on desktop and below the navigation on smaller screens. Existing `chapters.html` bookmarks show the standard homepage. Select the waveform or its info icon to see the name and explanation. The six small drawings in the dialog jump to the corresponding sections. The lighter lines show variations in scale. Reduced motion changes the graphic only at chapter boundaries. The separate comparisons remain available through `?signal=sinc`, `?signal=filter`, and `?signal=eeg`. Select Wavelets to resume automatic selection.
+
+The keys under `chapter_wavelets` in `data/website.yaml` correspond to `data-chapter` on the page. The curves use display scaling. Morlet, the first Gaussian derivative, Mexican hat and Haar use analytical functions. Daubechies 7 and the analysis wavelet of the biorthogonal 2.4 pair use [PyWavelets wavefun](https://pywavelets.readthedocs.io/en/latest/ref/wavelets.html) samples. Regenerate the checked-in samples with `uv run figures/sample-wavelets.py`. The ordinary build uses the checked-in samples.
+
+The optional recording adapts the four plotted polylines from Das et al., [Figure 2a](https://doi.org/10.1038/s41598-026-80432-1) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The plot uses the figure’s time and voltage scale bars. The curves are recolored, recentered per channel, and shown in excerpts. They represent one preprocessed trial. No private participant files are used. The build reads the checked-in drawing coordinates. To regenerate them from the same PDF, run `uv run figures/extract-ear-eeg.py`.

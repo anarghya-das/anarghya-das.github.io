@@ -1,0 +1,58 @@
+---
+import Site from '../layouts/Site.astro'
+import Resources from '../components/Resources.astro'
+import { person, site, featured, examples, media, record, openResearch } from '../lib/data'
+import { stories } from '../lib/posts'
+import { path, paperPath, postPath } from '../lib/urls'
+import { drawing } from '../lib/illustrations'
+---
+<Site page="research" description={site.research_intro}>
+  <script is:inline>if(location.hash==='#recognition')location.replace('../recognition/')</script>
+  <div class="heading page-title"><h1>Research<span>.</span></h1><a href={path('publications/')}>All publications</a></div>
+  <p class="research-intro">{site.research_intro}</p>
+  <div class="jump"><a href="#interpretation">Interpretability</a>
+    {featured.map(f=><a href={'#'+f.id}>{f.project.short_title}</a>)}<a href="#code">Open research</a>
+  </div>
+  <section class="interpretation" id="interpretation"><h2>What explains a result?</h2>
+    {examples.map(({question,finding,limit,paper})=><details class="related-work">
+      <summary>{question}<span class="plus" aria-hidden="true"></span></summary>
+      <p>{finding}</p><p>{limit}</p>
+      <a class="citation" href={paperPath(paper.id)}>{paper.title} ({paper.venue_short}, {paper.year})</a>
+    </details>)}
+  </section>
+  {featured.map(({id,project,links,illustration,goal,contribution,result,figure})=>{
+    const paper=figure&&record(figure.paper)
+    const story=stories.find(s=>s.paper && links.includes(s.paper))
+    const news=media.find(m=>m.project?.toLowerCase()===id)
+    return <section class="study" id={id}>
+      <div class="study-name"><Fragment set:html={drawing(illustration)}/><h2>{project.short_title}</h2>
+        <p class="tools">{project.technologies.slice(0,4).join(', ')}</p>
+      </div>
+      <div class="study-body">
+        <p class="objective">{goal}</p>
+        <p>{contribution||project.description}</p>
+        {figure && <figure>
+          <a class="plate" href={path('figures/'+id+'.png')} target="_blank" rel="noopener" aria-label={'Enlarge '+project.short_title+' figure'}>
+            <img src={path('figures/'+id+'.webp')} alt={figure.alt} loading="lazy"/>
+          </a>
+          <figcaption>{figure.caption} <a href={paperPath(figure.paper)}>{figure.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</figcaption>
+        </figure>}
+        {result&&<p>{result}</p>}
+        <div class="actions">
+          {paper&&<Resources paper={paper}/>}
+          {story&&<a href={postPath(story.id)}>Read the explainer</a>}
+          {news&&<a href={news.url} target="_blank" rel="noopener noreferrer">UB news</a>}
+        </div>
+        {links.length>0&&<details class="related-work"><summary>Related publications ({links.length})<span class="plus" aria-hidden="true"></span></summary>
+          {links.map(p=><a class="citation" href={paperPath(p.id)}>{p.title}</a>)}</details>}
+      </div>
+    </section>
+  })}
+  <section id="code" class="overview">
+    <div class="heading"><h2>Open research</h2><a href={person.github} target="_blank" rel="noopener">GitHub</a></div>
+    {openResearch.map(item=><div class="tool-study"><h3>{item.title}</h3>
+      <div><p>{item.description}</p><div class="actions">
+        <a href={record(item.paper).code} target="_blank" rel="noopener">Code</a><a href={paperPath(item.paper)}>Publication</a>
+      </div></div></div>)}
+  </section>
+</Site>

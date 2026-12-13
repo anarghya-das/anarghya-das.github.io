@@ -1,0 +1,149 @@
+intro: I build wearable sensors and train models to study brain activity and behavior. I want to trace predictions back to the signals that shaped them so clinicians can judge what the results mean.
+chapter_signal:
+  paper: scirep-2026
+  credit: Das et al., Figure 2a
+  description: Four electrodes around the left ear recorded this trial during our Aversive Sound Test. The shaded interval marks the five seconds when the sound played.
+research_intro: I design wearable sensors, run studies with participants, and train models on neural signals, sound, and movement. I’m interested in how to explain a model’s predictions well enough for a clinician to judge when to rely on them.
+contact: I’d love to hear from R&D teams working on neural decoding, interpretable machine learning, and wearable sensing.
+interpretation:
+  - topic: Model design
+    paper: jbhi-2025
+    question: Which training choices mattered most?
+    finding: In NeuroSpeech, we used SHAP to compare training settings across EEG and audio models. Learning rate mattered most, followed by how we combined the two signals.
+    limit: This helps explain why some configurations performed better. It leaves open which parts of a person’s recording drove a particular prediction.
+  - topic: Clinical evidence
+    paper: information-2026
+    question: Did the model learn to recognize the dataset?
+    finding: I helped validate a speech benchmark for dementia research in three languages. A model that knew only which dataset each recording came from scored nearly as well as our best speech model (0.576 vs. 0.600 macro-F1).
+    limit: The difference was statistically inconclusive. Before linking a prediction to a clinical condition, I’d want to test it on recordings collected under a common protocol.
+  - topic: Neural signals
+    paper: scirep-2026
+    question: What if the difference began before the sound?
+    finding: In our ear-EEG study of 34 adults, we saw a difference between groups around the start of a listening task. It was already present before the sound began.
+    limit: The timing makes it hard to attribute the difference to the sound itself. The next step is to separate activity before the sound from the response that follows.
+# Each study uses the publication records for citations, downloads and figures.
+featured:
+  - project: mindvoice-engineering
+    illustration: sound
+    goal: Can we match brain activity to speech with fewer EEG sensors?
+    contribution: I built a wireless board that records EEG and audio together. I led the model development for matching brain recordings to speech samples using contrastive learning.
+    result: We recorded 13 speakers using 20 words and three passages. The study reported 98.94% top-1 validation accuracy on the matching task. With just one EEG channel (F4), it scored 97.90%. We tested matching within this experiment. Transcribing a new conversation is a separate challenge.
+    figure:
+      paper: bci-meeting-2025
+      credit: Das, Li & Xu, Fig. 1
+      caption: Two encoders turn EEG and audio into patterns the model can compare. The diagonal marks matching pairs.
+      alt: EEG and speech follow separate paths into a cross-attention model that compares paired recordings.
+  - project: synapse-engineering
+    illustration: ear
+    goal: Can sensors around the ear record how the brain responds to sound?
+    contribution: I designed the ear-EEG study and built the analysis pipeline. Our team recorded brain activity as adults listened to speech in noise, judged loudness, and heard unpleasant sounds.
+    result: All 34 participants completed the tasks, including 21 adults with hyperacusis and 13 controls. Recording quality was similar across groups. We found differences worth testing in a larger study. Their source remains uncertain.
+    figure:
+      paper: scirep-2026
+      credit: Das et al., Fig. 1a–b, excerpt
+      caption: The electrodes fit around each ear, leaving room for headphones. Yellow marks the recording sites.
+      alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
+  - project: mrehab-engineering
+    illustration: mug
+    goal: How can a phone measure everyday movements after a stroke?
+    contribution: I lead engineering for a home rehabilitation app. A phone fits inside a 3D-printed mug or bowl. Its motion sensors track each repetition and the app gives feedback during practice.
+    result: In our ACRM study, 19 clinicians and 12 patient advocates tried the system. A separate design study with 22 community consultants led to changes such as tilting the bowl holder from 90° to 45°.
+    figure:
+      paper: mobicom-2026-demo
+      credit: Dandapat et al., Fig. 1
+      caption: The mRehab kit turns a familiar movement, such as lifting a mug, into a measurable exercise.
+      alt: The mRehab smartphone, mug, bowl, and portable kit.
+recognition:
+  - award: aaa-poster-award
+    label: AAA Professional Poster Award
+    detail: Our ear-EEG poster was one of 10 winners from 320 submissions. Elizabeth Rivera Rosario presented the work.
+    paper: aaa-2026-poster
+  - award: mobicom-src-2026
+    label: ACM MobiCom Student Research Competition
+    paper: mobicom-2026-demo
+  - award: ieee-rising-stars
+    label: IEEE Rising Stars
+    detail: Runner-up in the advanced showcase for MindVoice, a wearable system for EEG and speech.
+    paper: bci-meeting-2025
+open_research:
+  - paper: bsn-2023
+    title: Training on compressed EEG
+    description: I developed a wavelet representation that lets a model learn from compressed EEG without reconstructing the signal first. We tested the approach on motor imagery tasks.
+  - paper: information-2026
+    title: Comparing speech models across languages
+    description: I helped validate a benchmark of eight speech encoders on 2,064 recordings in three languages. The five strongest models were statistically indistinguishable on macro-F1.
+# Optional visual concepts for designs/studies.js.
+art_studies:
+  - name: Weave
+    description: Different signals drift into alignment. Their shared rhythm becomes easier to see when we look at them together.
+  - name: Field
+    description: Each dot represents one measurement. Together, the dots reveal the shape of a changing surface.
+
+# Each key matches a homepage section. The explanation opens on demand.
+chapter_wavelets:
+  intro:
+    id: morlet
+    note: The Morlet wavelet wraps a short oscillation in a smooth envelope. I chose it because I want to know both which rhythms appear in brain signals and when they occur.
+  research:
+    id: gaus1
+    note: The first derivative of a Gaussian responds to a rising or falling edge. I chose it for the timing questions that come up in wearable sensing, like finding the start of a reach during rehabilitation.
+  publications:
+    id: db7
+    note: We tested Daubechies 7 in our EEG compression study. We wanted to know how much detail we could remove while preserving the information a model needs to classify imagined movements.
+    paper: bsn-2023
+  recognition:
+    id: mexh
+    note: The Mexican hat wavelet compares a central peak with the signal on either side. I chose it to mark a few moments that stand out in the longer course of my research.
+  blog:
+    id: haar
+    note: The Haar wavelet compares two adjacent intervals. Stretch it to see broad changes or shrink it to see fine detail. The blog follows the same idea, explaining one concept at three levels of detail.
+  return:
+    id: bior24
+    note: A biorthogonal pair uses one wavelet to analyze a signal and another to reconstruct it. This is the analysis wavelet. Its partner brings the pieces back together, much like returning to the start of this page.
+
+# Each picture is drawn from the published curves credited in chapter_signal.
+research_art:
+  - id: bloom
+    title: A second spring
+    alt: A poppy with translucent vermilion petals and a dark center slowly opens and settles.
+    story: Four sensors recorded the same few seconds from around one ear. Each trace shapes the edges of two petals. Together they make a poppy.
+  - id: flight
+    title: A mind in flight
+    alt: A face in profile, eyes closed, dissolves into a flock of ink and copper birds.
+    story: A model sees a handful of signals. I want to keep the person in view. Four recordings from the same moment shape the flock around this imagined face.
+  - id: stillwater
+    title: The hills remember
+    alt: Mist rolls through blue green hills beneath a red sun, with swallows above the water.
+    story: These hills are the same few seconds, heard from four places. Each ridge follows a different sensor around one ear while a person listened to a sound.
+
+sound_of_thought:
+  title: The Sound of Thought
+  alt: A vermilion poppy opens and folds in pairs of petals. Its center glows gold during the sound interval.
+  story: For five seconds, someone listened to a sound. Four sensors around one ear recorded brain activity before, during and after. Each trace moves two petals. Larger swings open them wider.
+  timing: The center glows gold while the sound plays in the study. The animation is silent and runs at one third of the original speed.
+
+botanical_studies:
+  paper: scirep-2026
+  credit: Das et al., Figure 2c
+  garden:
+    title: Garden of Minds
+    alt: A meadow of 34 wildflowers sways in a breeze. Choose a bloom to see it up close.
+    story: Thirty-four people took part in our ear EEG study. Each flower grew from one dot in the paper. Pick a flower to see how it opens.
+  individuality:
+    title: Individuality
+    story: One flower from the garden greets you each time you visit. Its petals take their shape from a single measure of how the strength of a person’s brain rhythms varies with frequency.
+  mapping: A dot’s height shapes the curve of the petals. Its place among all 34 dots sets their number. The colors and breeze are imagined.
+
+flight_studies:
+  - id: listener
+    title: One Listener
+    alt: A person in profile with closed eyes. Four streams of swifts emerge from the silhouette, catching gold as they fly.
+    story: Four ear EEG traces from one listener guide four flocks. As a trace varies more, its birds fly faster and farther apart.
+    timing: Gold marks five seconds of sound. The flight plays silently at one third speed.
+    credit: Das et al., Figure 2a
+  - id: chorus
+    title: Thirty-Four Voices
+    alt: Thirty-four swifts in copper and blue rise from a single profile, each following a different arc.
+    story: Each bird represents one listener. How far it rises and dips comes from one dot in our ear EEG study.
+    timing: The dot measures how signal power falls with frequency. The colors and wingbeats are imagined.
+    credit: Das et al., Figure 2c

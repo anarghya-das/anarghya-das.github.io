@@ -1,0 +1,46 @@
+media:
+  input: uploads
+  output: /uploads
+  extensions: [png, jpg, jpeg, webp, avif, gif]
+content:
+  - name: posts
+    label: Blog
+    type: collection
+    path: posts
+    subfolders: false
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - {name: title, label: Title, type: string, required: true}
+      - {name: draft, label: Draft, type: boolean, default: true}
+      - name: date
+        label: Publication date
+        type: date
+        required: true
+        options: {format: yyyy-MM-dd}
+      - {name: summary, label: Search and social summary, type: text, required: true}
+      - {name: topic, label: Topic, type: string, required: true}
+      - name: authors
+        label: Authors
+        description: Leave empty for the site owner. For joint posts, list every author in order.
+        type: object
+        list: true
+        fields:
+          - {name: name, type: string, required: true}
+          - {name: affiliation, type: string}
+          - {name: url, label: Profile URL, type: string}
+      - {name: paper, label: Related publication ID (optional), type: string}
+      - {name: cover, label: Cover image, type: image}
+      - {name: alt, label: Cover description, type: string}
+      - name: body
+        label: Article or Everyday explanation
+        type: rich-text
+        required: true
+      - {name: engineering, label: Engineering explanation (optional), type: rich-text}
+      - {name: research, label: Research explanation (optional), type: rich-text}

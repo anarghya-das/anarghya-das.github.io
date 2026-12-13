@@ -1,0 +1,10 @@
+---
+import type { Story } from '../lib/posts'
+import { postPath } from '../lib/urls'
+interface Props { story: Story }
+const {story}=Astro.props
+---
+<a class="preview story" href={postPath(story.id)}>
+  <span class="meta">{story.draft?'Draft / ':''}{story.topic}</span>
+  <span class="title">{story.title}<small>{story.summary}</small></span>
+</a>

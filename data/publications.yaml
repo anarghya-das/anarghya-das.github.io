@@ -1,0 +1,392 @@
+- id: information-2026
+  authors: "X. Zhang, L. Pan, W. Bo, Anarghya Das, W. Xu"
+  title: "Matching Speech Models to ADRD Subtypes: An Exploratory Benchmark"
+  venue: Information
+  venue_short: Information
+  year: 2026
+  date: "December 1, 2026"
+  volume: "17"
+  issue: "12"
+  pages: "1222"
+  status: published
+  first_author: false
+  type: journal
+  doi: 10.3390/info17121222
+  code: https://github.com/zxy340/GloVoAD-Benchmark
+  tags:
+    - ADRD
+    - speech models
+    - benchmark
+    - dementia
+    - interpretability
+    - confounding
+  pdf: information-17-01222.pdf
+- id: scirep-2026
+  authors: "Anarghya Das, E. Rivera Rosario, Y. Zhong, W. Bo, A. Gherardi, W. Sun, W. Xu"
+  title: Wearable ear-EEG can record brain activity during auditory tasks in hyperacusis
+  venue: Scientific Reports
+  venue_short: Sci. Rep.
+  year: 2026
+  date: "November 20, 2026"
+  status: published
+  first_author: true
+  corresponding_author: true
+  type: journal
+  project: synapse
+  doi: 10.1038/s41598-026-80432-1
+  tags:
+    - ear-EEG
+    - hyperacusis
+    - auditory processing
+    - wearable
+  pdf: xu-sr2026.pdf
+- id: imwut-2026
+  authors: "S. Hou, W. Bo, L. Cao, V. Shijo, C. Liu, X. Zhang, Anarghya Das, L.-Y. Guo, W. Xu"
+  title: "Speech Annotation and Transcription Enhancer (SATE): An Automated System for Child Language Sample Analysis"
+  venue: "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+  venue_short: IMWUT
+  year: 2026
+  date: September 2026
+  volume: "10"
+  issue: "3"
+  pages: "Article 107, 37 pages"
+  status: published
+  first_author: false
+  type: journal
+  doi: 10.1145/3832036
+  tags:
+    - child language
+    - speech annotation
+    - transcription
+    - language sample analysis
+  pdf: xu-imwut2026.pdf
+- id: icibm-2026
+  authors: "X. Zhang, W. Bo, Anarghya Das, L. Pan, W. Xu"
+  title: "Matching Speech Models to ADRD Subtypes: A Mechanistic Benchmark"
+  venue: 14th International Conference on Intelligent Biology and Medicine
+  venue_short: ICIBM
+  year: 2026
+  date: "August 3, 2026"
+  status: published
+  first_author: false
+  type: abstract
+  publisher: "https://icibm2026.iaibm.org/assets/ICIBM2026_Program_Book.pdf#page=94"
+  publisher_label: Program (p. 94)
+  tags:
+    - ADRD
+    - speech models
+    - benchmark
+    - dementia
+  extended_by: information-2026
+- id: humansys-2026-safety
+  authors: "K. Dandapat, T. A. Master, Anarghya Das, W. Bo, M. Lei, E. Liu, L. A. Cavuoto, S. Bhattacharjya, H. Subryan, W. Xu"
+  title: Separating Safety from Preference in Clinical LLM Evaluation
+  venue: "4th International Workshop on Human-Centered Sensing, Modeling, and Intelligent Systems (co-located with ACM MobiCom)"
+  venue_short: HumanSys
+  year: 2026
+  date: "October 30, 2026"
+  pages: "125-128"
+  status: published
+  first_author: false
+  type: workshop
+  project: mrehab
+  doi: 10.1145/3842436.3843811
+  tags:
+    - LLM
+    - clinical evaluation
+    - safety
+    - alignment
+  pdf: xu-humansys2026b.pdf
+- id: humansys-2026-mrehab
+  authors: "E. Liu, K. Dandapat, T. A. Master, Anarghya Das, A. Gherardi, W. Bo, L. A. Cavuoto, S. Bhattacharjya, H. Subryan, W. Ji, W. Xu"
+  title: "From Community Feedback to Measurement Redesign: Iterating mRehab for Accessible Home-Based Stroke Rehabilitation"
+  venue: "4th International Workshop on Human-Centered Sensing, Modeling, and Intelligent Systems (co-located with ACM MobiCom)"
+  venue_short: HumanSys
+  year: 2026
+  date: "October 30, 2026"
+  pages: "45-48"
+  status: published
+  first_author: false
+  type: workshop
+  project: mrehab
+  doi: 10.1145/3842436.3843796
+  tags:
+    - stroke rehabilitation
+    - accessibility
+    - participatory design
+  pdf: xu-humansys2026a.pdf
+- id: mobicom-2026-demo
+  authors: "K. Dandapat, Anarghya Das, T. A. Master, H. Patel, A. Gherardi, M. Szigeti, P. Reddipogu, W. Bo, M. Lei, L. A. Cavuoto, S. Bhattacharjya, H. Subryan, W. Xu"
+  title: "Demo: mRehab: A Clinically Grounded Smartphone System for Home Rehabilitation"
+  venue: "32nd Annual International Conference on Mobile Computing and Networking, Demo Track"
+  venue_short: MobiCom
+  year: 2026
+  date: "October 26-30, 2026"
+  pages: "1807-1809"
+  status: published
+  first_author: false
+  type: demo
+  project: mrehab
+  doi: 10.1145/3795866.3848473
+  tags:
+    - stroke rehabilitation
+    - smartphone
+    - demo
+  award: ACM MobiCom 2026 Student Research Competition Runner-up Award
+  pdf: xu-mobicom2026-d.pdf
+- id: chase-2026
+  authors: "V. Shijo, Anarghya Das, W. Bo, S. Hou, L.-Y. Guo, J. Xia, W. Xu"
+  title: "PULSE: A Principled Framework for Multimodal Speech Sound Disorder Assessment Using Ultrasound Tongue Imaging"
+  venue: "IEEE/ACM Conference on Connected Health: Applications, Systems and Engineering Technologies"
+  venue_short: CHASE
+  year: 2026
+  date: August 2026
+  status: published
+  first_author: false
+  type: conference
+  doi: 10.1109/CHASE69719.2026.00047
+  tags:
+    - speech sound disorder
+    - ultrasound tongue imaging
+    - multimodal
+    - assessment
+  pdf: pulse-chase2026.pdf
+- id: aaa-2026-poster
+  authors: "E. Rivera Rosario, Anarghya Das, W. Xu, W. Sun"
+  title: The Use of an Around-the-Ear EEG for Identifying Tinnitus and Hyperacusis Markers
+  venue: American Academy of Audiology Annual Convention
+  venue_short: AAA
+  year: 2026
+  date: April 2026
+  number: PP1311
+  status: published
+  first_author: false
+  type: abstract
+  project: synapse
+  publisher: https://aaa2026.eventscribe.net/fsPopup.asp?PresentationID=1772473&mode=presInfo
+  publisher_label: Conference
+  tags:
+    - ear-EEG
+    - tinnitus
+    - hyperacusis
+    - poster
+  award: Professional Poster Award
+- id: jbhi-2025
+  authors: "Anarghya Das, P. Soni, H. Zhao, M.-C. Huang, W. Xu"
+  title: "Optimizing Deep Neural Networks for EEG-Based Speech Recognition: A Multimodal Approach to Assistive Communication"
+  venue: IEEE Journal of Biomedical and Health Informatics
+  venue_short: JBHI
+  year: 2025
+  date: December 2025
+  volume: "29"
+  issue: "12"
+  pages: "8735-8742"
+  status: published
+  first_author: true
+  type: journal
+  project: neurospeech
+  doi: 10.1109/JBHI.2025.3618998
+  tags:
+    - EEG
+    - speech recognition
+    - multimodal
+    - deep learning
+    - assistive technology
+    - SHAP
+    - explainability
+    - interpretability
+  pdf: xu-jbhi2025.pdf
+- id: acrm-2025-poster
+  authors: "Anarghya Das, T. A. Master, W. Bo, W. Ji, A. Gherardi, R. Kumar, S. Bhattacharjya, L. A. Cavuoto, H. Subryan, W. Xu"
+  title: "mRehab: A Community-engaging Study of an AI-powered Mobile Rehabilitation System"
+  venue: American Congress of Rehabilitation Medicine Annual Conference
+  venue_short: ACRM
+  year: 2025
+  date: October 2025
+  status: published
+  first_author: true
+  type: abstract
+  project: mrehab
+  publisher: https://www.sciencedirect.com/science/article/abs/pii/S0003999326002972
+  tags:
+    - stroke rehabilitation
+    - stakeholder evaluation
+    - poster
+  pdf: xu-acrm2025-p.pdf
+  poster: mRehab_Poster-ACRM.pdf
+  note: "Conference poster. Abstract in Archives of Physical Medicine and Rehabilitation, 107(5), e88."
+- id: bci-meeting-2025
+  authors: "Anarghya Das, M. Li, W. Xu"
+  title: "MindVoice: A Multimodal Framework for EEG-Based Speech Decoding"
+  venue: 11th International Brain-Computer Interface Meeting
+  venue_short: BCI Meeting
+  year: 2025
+  date: "June 2-5, 2025"
+  status: published
+  first_author: true
+  type: abstract
+  project: mindvoice
+  doi: 10.3217/978-3-99161-050-2-065
+  tags:
+    - EEG
+    - speech decoding
+    - multimodal
+    - brain-computer interface
+  pdf: xu-bci2025.pdf
+  poster: MindVoice-BCIMeeting.pdf
+- id: jmir-2025
+  authors: "Anarghya Das, J. Feng, M. Brin, P. Cioe, R. Schnall, M. Huang, W. Xu"
+  title: "A Robust Cross-Platform Solution With the Sense2Quit System to Enhance Smoking Gesture Recognition: Model Development and Validation Study"
+  venue: Journal of Medical Internet Research
+  venue_short: JMIR
+  year: 2025
+  volume: "27"
+  pages: e67186
+  status: published
+  first_author: true
+  type: journal
+  project: sense2quit
+  doi: 10.2196/67186
+  tags:
+    - smoking cessation
+    - gesture recognition
+    - mobile health
+    - cross-platform
+  pdf: jmir.pdf
+- id: aibe-2025
+  authors: "R. Schnall, M.-C. Huang, M. Brin, P. A. Cioe, J. Liu, Anarghya Das, S. Fontalvo, W. Xu"
+  title: Feasibility and Acceptability of the Sense2Quit App for Improving Smoking Cessation in PWH
+  venue: AIDS and Behavior
+  venue_short: AIBE
+  year: 2025
+  date: June 2025
+  volume: "29"
+  issue: "6"
+  pages: "1920-1929"
+  status: published
+  first_author: false
+  type: journal
+  project: sense2quit
+  doi: 10.1007/s10461-025-04659-1
+  tags:
+    - smoking cessation
+    - HIV
+    - mobile health
+    - feasibility study
+  pdf: xu-aibe2025.pdf
+- id: smarthealth-2024
+  authors: "Anarghya Das, P. Soni, M.-C. Huang, F. Lin, W. Xu"
+  title: "Multimodal speech recognition using EEG and audio signals: A novel approach for enhancing ASR systems"
+  venue: Elsevier Smart Health
+  venue_short: SH
+  year: 2024
+  date: June 2024
+  volume: "32"
+  pages: "100477"
+  status: published
+  first_author: true
+  type: journal
+  project: neurospeech
+  doi: 10.1016/j.smhl.2024.100477
+  tags:
+    - EEG
+    - audio
+    - speech recognition
+    - multimodal
+    - ASR
+  pdf: smarthealth.pdf
+- id: bsn-2023
+  authors: "Anarghya Das, W. Xu"
+  title: Towards Analysis-aware EEG Compression in Wearable Computing
+  venue: IEEE International Conference on Wearable and Implantable Body Sensor Networks
+  venue_short: "BSN'23"
+  year: 2023
+  date: October 2023
+  status: published
+  first_author: true
+  type: conference
+  project: eeg-compression
+  doi: 10.1109/BSN58485.2023.10331060
+  code: https://github.com/anarghya-das/eeg_compression
+  tags:
+    - EEG
+    - compression
+    - wearable
+    - wavelet
+    - BCI
+  pdf: Towards_Analysis-aware_EEG_Compression_in_Wearable_Computing.pdf
+- id: vanet-2023
+  authors: "T. Chen, A. Gherardi, Anarghya Das, H. Li, C. Xu, W. Xu"
+  title: "VANet: An intuitive light-weight deep learning solution towards Ventricular Arrhythmia detection"
+  venue: Elsevier Smart Health
+  venue_short: SH
+  year: 2023
+  date: June 2023
+  volume: "28"
+  pages: "100388"
+  status: published
+  first_author: false
+  type: journal
+  doi: 10.1016/j.smhl.2023.100388
+  tags:
+    - ECG
+    - arrhythmia
+    - deep learning
+    - TinyML
+    - IoT
+  pdf: vanet.pdf
+- id: jpm-2023
+  authors: "Prabir Kumar Das, Anarghya Das"
+  title: "Prediction, Risk Assessment and Comparison of Selected Emerging Markets' Stock Indices During COVID-19 Pandemic Using the Coherent Measure"
+  venue: The Journal of Prediction Markets
+  venue_short: JPM
+  year: 2023
+  volume: "16"
+  issue: "3"
+  pages: "81-97"
+  status: published
+  first_author: false
+  type: journal
+  doi: 10.5750/jpm.v16i3.1974
+  tags:
+    - stock market
+    - COVID-19
+    - risk assessment
+    - prediction
+- id: smarthealth-2022
+  authors: "H. Li, H. Chen, C. Xu, Anarghya Das, X. Chen, Z. Li, J. Xiao, M.-C. Huang, W. Xu"
+  title: Privacy computing using deep compression learning techniques for neural decoding
+  venue: Elsevier Smart Health
+  venue_short: SH
+  year: 2022
+  date: March 2022
+  volume: "23"
+  pages: "100229"
+  status: published
+  first_author: false
+  type: journal
+  doi: 10.1016/j.smhl.2021.100229
+  tags:
+    - privacy
+    - compression
+    - neural decoding
+    - BCI
+    - deep learning
+  pdf: privacy-preserving.pdf
+- id: ijds-2021
+  authors: "P. K. Das, Anarghya Das"
+  title: Application of nonlinear stochastic single source of error state space models in the forecasting of mobile subscribers in India
+  venue: International Journal of Data Science
+  venue_short: IJDS
+  year: 2021
+  volume: "5"
+  issue: "4"
+  pages: "333-357"
+  status: published
+  first_author: false
+  type: journal
+  doi: 10.1504/IJDS.2020.115874
+  tags:
+    - forecasting
+    - state space models
+    - data science

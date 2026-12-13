@@ -1,0 +1,41 @@
+- id: aaa-poster-award
+  title: "Professional Poster Award, American Academy of Audiology (AAA) Annual Convention"
+  year: 2026
+  description: "One of 10 winners selected from 320 submissions worldwide, for a wearable ear-EEG system to screen tinnitus and hyperacusis. Co-authored with Elizabeth Rivera Rosario, who presented the poster. Jointly supervised by Wei Sun and Wenyao Xu.\n"
+- id: neurable-grant
+  title: Neurable Research Grant
+  description: "Awarded for a project to develop objective biomarkers for sound sensitivity disorders, such as hyperacusis and misophonia, by integrating brain activity with pupillometry.\n"
+- id: ieee-rising-stars
+  title: IEEE Rising Stars Award
+  year: 2025
+  description: "Runner-up in the advanced category of the project showcase, presenting MindVoice: EEG-Enhanced Voice Assistance for Older Adults.\n"
+- id: 3mt-finalist
+  title: UB Three Minute Thesis (3MT) Finalist
+  year: 2025
+  description: "Secured a Top 10 finalist position in the 3MT competition with the presentation \"MindVoice: A Future Driven by Thought\".\n"
+  video: https://www.youtube.com/watch?v=2Ecigldi_gM
+- id: teaching-award
+  title: Excellence in Teaching Award for Graduate Teaching Assistants
+  description: "Recognizes outstanding performance and dedication in graduate-level teaching. Demonstrated ability to simplify complex concepts for diverse student groups.\n"
+- id: ieee-epics-award
+  title: IEEE EPICS Grant Award
+  year: 2023
+  description: "Awarded $1,420 for the MindVoice project, focused on creating assistive technology that combines brain and voice data.\n"
+- id: magna-cum-laude
+  title: Magna Cum Laude
+  year: 2021
+  description: Graduated with high honors from University at Buffalo.
+- id: honors-scholar
+  title: University Honors Scholar
+  year: 2021
+  description: Completed the University Honors program at University at Buffalo.
+- id: mobicom-src-2026
+  title: ACM MobiCom Student Research Competition
+  year: 2026
+  description: The mRehab demo team earned a runner-up award for its home rehabilitation system.
+- id: bci-travel
+  title: International BCI Society Young Talent Travel Grant
+  description: Supported participation in the International BCI Meeting.
+- id: chase-travel
+  title: IEEE/ACM NSF CHASE Student Travel Award
+  description: "Supported participation in the Conference on Connected Health, Applications, Systems and Engineering Technologies."

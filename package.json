@@ -1,0 +1,39 @@
+{
+  "name": "anarghya-portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "scripts": {
+    "build": "astro build && node scripts/verify.mjs",
+    "build:ub": "SITE_URL=https://www.acsu.buffalo.edu/~anarghya/ UB_BUILD=1 npm run build",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "check": "astro check",
+    "predev": "node scripts/assets.mjs",
+    "prebuild": "node scripts/assets.mjs",
+    "post": "node scripts/blog.mjs new",
+    "blog:export": "node scripts/blog.mjs export",
+    "test": "node --test scripts/*.test.mjs",
+    "review": "REVIEW_DRAFTS=1 npm run build",
+    "review:serve": "REVIEW_DRAFTS=1 astro preview --host 127.0.0.1",
+    "blog:accept": "node scripts/blog.mjs accept"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.1",
+    "markdown-it": "^15.0.3",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^24.19.5",
+    "parse5": "^8.1.1",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,21 @@
+---
+import Site from '../layouts/Site.astro'
+import { person, awards, highlights } from '../lib/data'
+import { paperPath } from '../lib/urls'
+const entries=[...awards].sort((a,b)=>(b.year||0)-(a.year||0))
+---
+<Site page="recognition" description={'Awards, grants and honors received by '+person.name+' for research, teaching and scholarship.'}>
+  <div class="heading page-title"><h1>Recognition<span>.</span></h1><span class="meta">Awards and grants</span></div>
+  {entries.map(award=>{
+    const paper=highlights.find(item=>item.award.id===award.id)?.paper
+    return <section class="distinction" id={award.id}>
+      <span class="meta">{award.year}</span>
+      <div><h2>{award.title}</h2><p>{award.description}</p>
+        {(paper||award.video) && <div class="actions">
+          {paper && <a href={paperPath(paper.id)}>Related publication</a>}
+          {award.video && <a href={award.video} target="_blank" rel="noopener noreferrer">Watch the talk</a>}
+        </div>}
+      </div>
+    </section>
+  })}
+</Site>

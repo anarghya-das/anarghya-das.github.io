@@ -1,0 +1,13 @@
+---
+import Site from '../../layouts/Site.astro'
+import Teaser from '../../components/Teaser.astro'
+import { stories } from '../../lib/posts'
+import { path } from '../../lib/urls'
+---
+<Site page="blog" description="Research explained for different audiences, from everyday questions about brain signals to the methods behind the papers.">
+  <div class="heading page-title"><h1>Blog<span>.</span></h1><a href={path('rss.xml')}>RSS feed</a></div>
+  <div class="posts">
+    {stories.map(story=><Teaser story={story}/>)}
+    {!stories.length&&<p>No posts yet.</p>}
+  </div>
+</Site>

@@ -1,0 +1,76 @@
+---
+import '../../portfolio.css'
+import '../../scroll.css'
+import { person, role, affiliation, site } from '../lib/data'
+import { shortcuts } from '../lib/illustrations'
+import { path, canonical, deployment } from '../lib/urls'
+import type { Story } from '../lib/posts'
+const navigation={research:'Research',publications:'Publications',recognition:'Recognition',blog:'Blog'}
+interface Props {
+  page: keyof typeof navigation | 'home'
+  description?: string
+  story?: Story
+  schema?: object
+}
+const {page,description=site.intro,story,schema}=Astro.props
+const home=page==='home'
+const title=home?person.name+' | Wearable sensing and AI':(story?.title||navigation[page])+' | '+person.name
+const route=home?'':story?'blog/'+story.id+'/':page+'/'
+const url=canonical(route)
+const image=canonical('social/'+(story?.id||'home')+'.png')
+const profile={
+  '@type':'Person','@id':canonical('#person'),name:person.name,url:canonical(),
+  jobTitle:role.title,affiliation:{'@type':'Organization',name:affiliation},
+  sameAs:[person.github,person.linkedin,person.google_scholar,person.orcid].filter(Boolean)
+}
+const entity=story?{
+  '@type':'BlogPosting',headline:story.title,datePublished:story.date,description,image,url,
+  author:story.authors.map(a=>({'@type':'Person',name:a.name,
+    url:a.url===path()?canonical():a.url||undefined,
+    affiliation:a.affiliation?{'@type':'Organization',name:a.affiliation}:undefined})),
+  citation:story.paper?.doi?'https://doi.org/'+story.paper.doi:undefined
+}:home?{'@type':'ProfilePage',mainEntity:profile,url}:schema||{'@type':'CollectionPage',name:navigation[page],url,description}
+const review=process.env.REVIEW_DRAFTS==='1'
+const analytics=!review&&import.meta.env.PUBLIC_GA_ID?.trim()
+const verification=import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim()
+if(analytics&&!/^G-[A-Z0-9]+$/.test(analytics))throw Error('Invalid GA4 measurement ID')
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title}</title>
+    {review&&<meta name="robots" content="noindex,nofollow"/>}
+    <meta name="description" content={description}/>
+    <link rel="canonical" href={url}/>
+    <link rel="alternate" type="application/rss+xml" title={person.name+' | Blog'} href={path('rss.xml')}/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:url" content={url}/>
+    <meta property="og:image" content={image}/>
+    <meta property="og:type" content={story?'article':'website'}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    {verification && <meta name="google-site-verification" content={verification}/>}
+    <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org',...entity}).replaceAll('<','\\u003c')}/>
+    <script is:inline defer src={path('portfolio.js')}></script>
+    <script is:inline defer src={path('scroll.js')}></script>
+    {analytics && <script is:inline defer src={path('analytics.js')} data-id={analytics} data-host={deployment.hostname}></script>}
+  </head>
+  <body>
+    <main id="top">
+      <header>
+        <a class="mark" href={path()} aria-label="Home" aria-current={home?'page':undefined}><span>@</span>das</a>
+        <nav aria-label="Main">
+          {Object.entries(navigation).map(([key,label])=><a href={path(key+'/')} aria-current={page===key?'page':undefined}>{label}</a>)}
+        </nav>
+      </header>
+      <slot/>
+      {home?<footer data-chapter="return" aria-label="End of page"><a href="#top">Back to top</a></footer>:
+        <footer>
+          <div><h2>Get in touch</h2><p>{site.contact}</p><Fragment set:html={shortcuts}/></div>
+          <a href={path()}>Home</a>
+        </footer>}
+    </main>
+  </body>
+</html>

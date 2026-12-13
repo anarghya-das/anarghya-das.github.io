@@ -1,0 +1,41 @@
+- id: mindvoice-engineering
+  short_title: MindVoice
+  technologies:
+    - Custom PCB
+    - Embedded AI
+    - EEG
+    - Audio Capture
+    - PyTorch
+    - Protocol Design
+  description: "Custom wireless PCB with embedded AI for simultaneous EEG and audio capture, deployed in two international pilot studies for speech decoding from brain activity.\n"
+  related_publications:
+    - jbhi-2025
+    - bci-meeting-2025
+    - smarthealth-2024
+- id: synapse-engineering
+  short_title: SYNAPSE
+  technologies:
+    - CEEGrid
+    - OpenBCI
+    - IR Pupillometry
+    - PsychoPy
+    - Soundproof Chamber
+    - Psychoacoustics
+  description: "Multimodal data collection system integrating ear-EEG, IR pupillometry, and psychophysics in a soundproof chamber for objective sound sensitivity assessment.\n"
+  related_publications:
+    - scirep-2026
+    - aaa-2026-poster
+- id: mrehab-engineering
+  short_title: mRehab
+  technologies:
+    - Mobile App
+    - 3D Printing
+    - Motion Sensing
+    - AI Feedback
+    - Stakeholder Evaluation
+  description: "Smartphone app with 3D-printed instrumented household objects and AI-powered real-time feedback for in-home stroke rehabilitation.\n"
+  related_publications:
+    - acrm-2025-poster
+    - humansys-2026-mrehab
+    - humansys-2026-safety
+    - mobicom-2026-demo

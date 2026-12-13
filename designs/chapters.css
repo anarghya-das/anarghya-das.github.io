@@ -1,0 +1,51 @@
+/* Keep the signal beside the wordmark and reserve the page for the research. */
+.guide{display:flex;align-items:center;flex:1;margin-left:clamp(12px,1.8cqw,22px)}
+.guide .current{display:none;color:var(--soft)}
+.signal{display:flex;gap:8px;align-items:center;min-height:44px}
+.signal canvas{display:block;width:76px;height:32px}
+.signal-info{display:grid;place-items:center;width:19px;height:19px;border:1px solid var(--line);border-radius:50%;font:italic 14px/1 Georgia,serif;color:var(--soft)}
+.signal:is(:hover,:focus-visible) .signal-info{color:var(--accent);border-color:currentColor}
+.stops{display:flex;justify-content:center;margin-inline:auto}
+.stops button{display:grid;place-items:center;width:32px;height:32px}
+.stops button::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--line)}
+.stops button:is([aria-current],:hover)::before{background:var(--accent)}
+.stops [aria-current]::before{outline:1px solid var(--accent);outline-offset:3px}
+
+.chapters header{padding-block:clamp(12px,2.25cqw,25px)}
+.viewport:not(.chapters) .guide{display:none}
+@media(max-width:850px){
+  .chapters header{flex-wrap:wrap;padding:17px 0 0;row-gap:16px}
+  .guide{order:1;flex:0 0 100%;margin:0;gap:10px;border-top:1px solid var(--line);padding-block:5px}
+  .signal{gap:6px}
+  .signal canvas{width:clamp(44px,15vw,92px);height:48px}
+  .guide .current{display:block;min-width:0;font-size:clamp(12px,3.3vw,14px);line-height:1.2}
+  .stops{margin:0 0 0 auto}
+  .stops button{width:clamp(22px,6vw,32px);height:40px}
+}
+@media(max-width:360px){
+  .guide{gap:6px}
+  .stops button{width:20px}
+}
+
+/* Signal details appear only when requested. */
+#ear-detail{width:min(92vw,765px);max-height:90dvh;padding:clamp(18px,4vw,36px);border:1px solid #d9d2c6;border-radius:16px;background:#f9f6ee;color:#26231d;--accent:#ae371a}
+#ear-detail::backdrop{background:#30261c52}
+#ear-detail h2{font-size:clamp(24px,5vw,38px);margin-right:36px}
+#ear-detail p{margin-top:12px;max-width:42em}
+#ear-detail .credit{font-size:14px;color:#655f55;max-width:none}
+#ear-detail .credit a{color:var(--accent)}
+#ear-detail a:hover{text-decoration:underline}
+#ear-detail form{float:right}
+#ear-detail form button{font-size:24px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #d9d2c6;line-height:1}
+.full-trial{width:100%;height:clamp(265px,40vw,370px);margin:15px 0;display:block}
+.signal-options{display:flex;align-items:center;gap:clamp(10px,3vw,22px);margin:0 35px 24px 0;flex-wrap:wrap}
+.signal-options button{min-height:34px;padding:0;font-size:clamp(13px,2.2vw,16px)}
+.signal-options [aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -1px currentColor}
+.function-view{display:block;width:100%;height:clamp(150px,34vw,260px)}
+.equation{font:italic clamp(17px,3vw,22px) Georgia,serif;margin:0 0 1em}
+.reference{font-size:14px;color:var(--accent)}
+.wavelet-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1.4vw,18px);margin-bottom:20px}
+.wavelet-options button{color:#655f55;opacity:.62;border-bottom:1px solid var(--line,#d9d2c6);padding:5px 0}
+.wavelet-options button:is([aria-pressed=true],:hover){opacity:1;border-color:var(--accent)}
+.wavelet-options canvas{display:block;width:100%;height:clamp(35px,6vw,55px)}
+.paper-source{margin-right:1.5em;color:var(--accent);font-size:14px}

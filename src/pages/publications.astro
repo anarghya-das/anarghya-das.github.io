@@ -1,0 +1,26 @@
+---
+import Site from '../layouts/Site.astro'
+import Publication from '../components/Publication.astro'
+import { person, papers } from '../lib/data'
+import { canonical } from '../lib/urls'
+const filters=[['all','All'],['lead','First author'],['journal','Journals'],['conference','Conferences'],['abstract','Abstracts']]
+const schema={'@type':'CollectionPage',name:'Publications',url:canonical('publications/'),
+  mainEntity:{'@type':'ItemList',itemListElement:papers.map((p,i)=>({
+    '@type':'ListItem',position:i+1,item:{'@type':'ScholarlyArticle',headline:p.title,
+      url:canonical('publications/#pub-'+p.id),sameAs:p.doi?'https://doi.org/'+p.doi:p.publisher,
+      datePublished:p.status==='published'?String(p.year):undefined,
+      author:p.authors.split(', ').map(name=>({'@type':'Person',name}))}
+  }))}}
+---
+<Site page="publications" description={'Papers, abstracts, code and citations by '+person.name+' on neural sensing, machine learning and wearable health technology.'} schema={schema}>
+  <div class="heading page-title"><h1>Publications<span>.</span></h1>
+    <a href={person.google_scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a>
+  </div>
+  <div id="library">
+    <div class="search"><input aria-label="Search publications" type="search" placeholder="Search papers, authors, years"/><output aria-live="polite"></output></div>
+    <div class="filters" role="group" aria-label="Filter publications">
+      {filters.map(([id,label])=><button data-filter={id} aria-pressed={id==='all'}>{label}</button>)}
+    </div>
+    {papers.map(p=><Publication paper={p}/>)}
+  </div>
+</Site>
