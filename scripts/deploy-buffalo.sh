@@ -2,10 +2,13 @@
 # Upload the Buffalo build (dist-ub/) to UB's personal web server over SFTP,
 # then check that the public site serves exactly what was uploaded.
 #
-#   scripts/deploy-buffalo.sh [--dry-run] [--no-verify] <build-dir>
+#   scripts/deploy-buffalo.sh [--dry-run] [--prune] [--no-verify] <build-dir>
 #
-# --dry-run    Log in, list the remote directory, report what would be uploaded.
-#              Nothing is written.
+# --dry-run    Log in, list the remote directory, report what would be uploaded
+#              (and, with --prune, what would be deleted). Nothing is written.
+# --prune      After the upload has been verified, delete remote files and folders
+#              that are not in the build, so the server matches it exactly.
+#              Hidden entries, links and unusual names are never touched.
 # --no-verify  Skip the public-site comparison after the upload.
 #
 # Environment:
@@ -16,10 +19,14 @@
 #   UB_REMOTE_DIR   Target, relative to the home directory.   default: public_html
 #   UB_KNOWN_HOSTS  Pinned host keys.              default: scripts/buffalo_known_hosts
 #   UB_SITE_URL     Public URL of UB_REMOTE_DIR.   default: https://www.acsu.buffalo.edu/~anarghya/
+#   UB_PRUNE_MAX    Refuse to prune more entries than this.   default: 1500
+#   UB_PRUNE_LIST   Set to 1 to print every entry --prune would delete.
 #   UB_SSH_EXTRA    Extra ssh options, space separated (for tests).
 #
-# The upload never deletes remote files. Assets go first and HTML last, so a
+# Without --prune nothing is deleted. Assets go first and HTML last, so a
 # visitor never gets a page that points at assets which have not arrived yet.
+# Pruning happens last, only after every uploaded file has been compared with
+# what the public site serves.
 
 set -euo pipefail
 
@@ -30,9 +37,11 @@ usage() {
 
 dry_run=0
 verify=1
+prune=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) dry_run=1 ;;
+    --prune) prune=1 ;;
     --no-verify) verify=0 ;;
     -h | --help) usage ;;
     --) shift; break ;;
@@ -53,6 +62,10 @@ site=${UB_SITE_URL:-https://www.acsu.buffalo.edu/~anarghya/}
 site=${site%/}/
 
 die() { echo "error: $*" >&2; exit 1; }
+
+if [ "$prune" = 1 ] && [ "$verify" = 0 ]; then
+  die "--prune needs the verification step, so it cannot be combined with --no-verify"
+fi
 
 [ -d "$1" ] || die "$1 is not a directory"
 src=$(cd "$1" && pwd)
@@ -113,6 +126,105 @@ fi
 
 run_sftp() { sftp "${sftp_opts[@]}" -b "$1" "$user@$host"; }
 
+# ---- Prune helpers (--prune) --------------------------------------------------
+# A remote name is only deleted if it is plain: no hidden names, no glob or quote
+# characters, no leading or trailing space. Everything else is reported and left.
+safe_remote_name() {
+  local re='^[A-Za-z0-9_~@+,=()-][A-Za-z0-9._~@+,= ()-]*$'
+  [[ $1 =~ $re ]] && [[ $1 != *' ' ]]
+}
+
+# Print "<type><TAB><path>" for everything under $remote, one sftp session per
+# directory level. Types: d folder, f file, s anything left alone (links, odd names).
+# Hidden entries are not listed by sftp, so they can never be pruned.
+remote_tree() {
+  local -a level=("") next=()
+  local rel line cur type name path depth=0
+  while [ "${#level[@]}" -gt 0 ]; do
+    depth=$((depth + 1))
+    [ "$depth" -le 15 ] || die "remote tree is deeper than 15 levels, refusing to prune"
+    : > "$tmp/ls.batch"
+    for rel in "${level[@]}"; do
+      printf 'ls -l "%s"\n' "$remote${rel:+/$rel}" >> "$tmp/ls.batch"
+    done
+    run_sftp "$tmp/ls.batch" > "$tmp/ls.out" 2>&1 || { tail -5 "$tmp/ls.out" >&2; die "could not list the remote directory"; }
+    next=()
+    cur=""
+    while IFS= read -r line; do
+      case "$line" in
+        'sftp> ls -l "'*)
+          cur=${line#'sftp> ls -l "'}
+          cur=${cur%'"'}
+          cur=${cur#"$remote"}
+          cur=${cur#/}
+          continue ;;
+        'sftp> '* | '') continue ;;
+      esac
+      type=${line:0:1}
+      name=$(printf '%s\n' "$line" | sed -E 's/^([^ ]+ +){8}//')
+      # Some sftp clients print bare names, newer ones print the full path.
+      name=${name##*/}
+      path=${cur:+$cur/}$name
+      if ! safe_remote_name "$name"; then
+        printf 's\t%s\n' "$path"
+        continue
+      fi
+      case "$type" in
+        d) printf 'd\t%s\n' "$path"; next+=("$path") ;;
+        -) printf 'f\t%s\n' "$path" ;;
+        *) printf 's\t%s\n' "$path" ;;
+      esac
+    done < "$tmp/ls.out"
+    level=("${next[@]+"${next[@]}"}")
+  done
+}
+
+n_stale=0
+plan_prune() {
+  local max=${UB_PRUNE_MAX:-1500} n_odd
+  [ "$(find "$src" -type f | wc -l)" -ge 20 ] || die "the build has fewer than 20 files, refusing to prune"
+  (cd "$src" && find . -mindepth 1 | sed 's|^\./||') > "$tmp/build.paths"
+  remote_tree > "$tmp/remote.tsv"
+  # Remote entries that the build does not contain.
+  awk -F'\t' 'NR == FNR { keep[$0] = 1; next } !($2 in keep) && ($1 == "f" || $1 == "d")' \
+    "$tmp/build.paths" "$tmp/remote.tsv" > "$tmp/stale.tsv"
+  awk -F'\t' 'NR == FNR { keep[$0] = 1; next } !($2 in keep) && $1 == "s"' \
+    "$tmp/build.paths" "$tmp/remote.tsv" > "$tmp/odd.tsv"
+  n_stale=$(wc -l < "$tmp/stale.tsv" | tr -d ' ')
+  n_odd=$(wc -l < "$tmp/odd.tsv" | tr -d ' ')
+  echo "Prune:  $n_stale remote entries are not in the build; $n_odd more are left alone (links or unusual names)."
+  if [ "$n_stale" -gt 0 ]; then
+    if [ "${UB_PRUNE_LIST:-0}" = 1 ]; then
+      cut -f2 "$tmp/stale.tsv" | LC_ALL=C sort | sed 's/^/  delete  /'
+    else
+      echo "        by top-level entry:"
+      cut -f2 "$tmp/stale.tsv" | awk -F/ '{ c[$1]++ } END { for (k in c) printf "          %s (%d)\n", k, c[k] }' | LC_ALL=C sort | head -60
+    fi
+  fi
+  [ "$n_stale" -le "$max" ] || die "$n_stale entries would be deleted, more than UB_PRUNE_MAX=$max. Refusing."
+}
+
+run_prune() {
+  local failed
+  if [ "$n_stale" -eq 0 ]; then
+    echo "Nothing to prune."
+    return 0
+  fi
+  {
+    awk -F'\t' '$1 == "f" { print $2 }' "$tmp/stale.tsv" | LC_ALL=C sort |
+      while IFS= read -r p; do printf -- '-rm "%s/%s"\n' "$remote" "$p"; done
+    # Folders last, deepest first.
+    awk -F'\t' '$1 == "d" { n = gsub("/", "/", $2); print n "\t" $2 }' "$tmp/stale.tsv" | sort -rn | cut -f2 |
+      while IFS= read -r p; do printf -- '-rmdir "%s/%s"\n' "$remote" "$p"; done
+  } > "$tmp/prune.batch"
+  run_sftp "$tmp/prune.batch" > "$tmp/prune.out" 2>&1 || { tail -20 "$tmp/prune.out" >&2; die "sftp prune failed"; }
+  failed=$(grep -v '^sftp>' "$tmp/prune.out" | grep -c -E 'Failure|Couldn|denied|No such' || true)
+  echo "Pruned $((n_stale - failed)) of $n_stale stale entries."
+  if [ "$failed" -gt 0 ]; then
+    echo "::warning::$failed stale entries could not be removed, for example folders that still hold hidden files."
+  fi
+}
+
 # ---- Plan the upload ----------------------------------------------------------
 batch="$tmp/upload.batch"
 n_dirs=0
@@ -137,12 +249,20 @@ n_assets=$(( $(grep -c '^put ' "$batch" || true) - n_html ))
 echo "Target: $user@$host:$remote  (public: $site)"
 echo "Plan:   $n_assets assets, $n_html pages, $n_dirs directories"
 
+# Decide what to prune before anything is changed, so a listing problem or the
+# safety limit stops the run while the server is still untouched.
+if [ "$prune" = 1 ]; then plan_prune; fi
+
 # ---- Dry run ------------------------------------------------------------------
 if [ "$dry_run" = 1 ]; then
   printf 'pwd\nls -l "%s"\n' "$remote" > "$tmp/probe.batch"
   run_sftp "$tmp/probe.batch" > "$tmp/probe.out" 2>&1 || { cat "$tmp/probe.out" >&2; die "could not log in or list $remote"; }
-  head -40 "$tmp/probe.out"
-  echo "Dry run complete. Login, pinned host key and remote directory all work. Nothing was uploaded."
+  if [ "$prune" = 1 ]; then
+    echo "Dry run complete. Login, pinned host key and remote directory all work. Nothing was uploaded or deleted."
+  else
+    head -40 "$tmp/probe.out"
+    echo "Dry run complete. Login, pinned host key and remote directory all work. Nothing was uploaded."
+  fi
   exit 0
 fi
 
@@ -180,3 +300,6 @@ if [ "$mismatch" -gt 0 ]; then
   die "uploaded, but $mismatch of $checked files differ from what $site serves"
 fi
 echo "Verified: all $checked files on $site match the build."
+
+# ---- Prune --------------------------------------------------------------------
+if [ "$prune" = 1 ]; then run_prune; fi

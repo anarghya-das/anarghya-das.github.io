@@ -9,6 +9,10 @@ on:
         description: Buffalo only logs in and lists the remote directory. Nothing is uploaded.
         type: boolean
         default: false
+      buffalo_prune:
+        description: Buffalo also deletes files that are not in the build. With the dry run, it only lists them.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -80,6 +84,9 @@ jobs:
       cancel-in-progress: false
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.buffalo_dry_run }}
+      # Mirror mode: delete what the build no longer contains. Set the repository
+      # variable BUFFALO_PRUNE to "true" to do this on every release.
+      PRUNE: ${{ vars.BUFFALO_PRUNE == 'true' || (github.event_name == 'workflow_dispatch' && inputs.buffalo_prune) }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -113,11 +120,10 @@ jobs:
           UB_PASSWORD: ${{ secrets.UB_PASSWORD }}
           UB_USER: ${{ vars.UB_USER }}
         run: |
-          if [ "$DRY_RUN" = "true" ]; then
-            scripts/deploy-buffalo.sh --dry-run dist-ub
-          else
-            scripts/deploy-buffalo.sh dist-ub
-          fi
+          args=()
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          if [ "$PRUNE" = "true" ]; then args+=(--prune); fi
+          scripts/deploy-buffalo.sh "${args[@]}" dist-ub
       - name: Summarize
         if: success() && env.DRY_RUN != 'true'
         run: |
