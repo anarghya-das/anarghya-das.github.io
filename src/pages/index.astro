@@ -4,13 +4,17 @@ import Teaser from '../components/Teaser.astro'
 import Publication from '../components/Publication.astro'
 import { site, person, role, affiliation, featured, highlights, papers, record } from '../lib/data'
 import { stories } from '../lib/posts'
-import { path, paperPath } from '../lib/urls'
+import { path, paperPath, postPath } from '../lib/urls'
 import { drawing, shortcuts, escape, link } from '../lib/illustrations'
 import { researchArt } from '../../designs/art.js'
 import { trialMotion } from '../../designs/trial-motion.js'
 import signals from '../../figures/ear-eeg.json'
 const listener=site.flight_studies.find((work:{id:string})=>work.id==='listener')
-const artwork=researchArt({site,record,signals,escape,link,motion:trialMotion(signals),works:[listener]})
+const makingOf=stories.find(story=>story.id==='one-listener')
+const artwork=researchArt({
+  site,record,signals,escape,link,motion:trialMotion(signals),works:[listener],
+  storyUrl:makingOf?postPath(makingOf.id):''
+})
 ---
 <Site page="home">
   <div class="intro" data-chapter="intro">

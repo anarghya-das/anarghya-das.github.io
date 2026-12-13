@@ -1,0 +1,65 @@
+# Anarghya Das | Portfolio design
+
+The site should feel like a quiet research journal. A visitor should be able to skim a project, find the evidence behind it and follow a question into a longer explanation. Use generous space, fine rules and expressive serif headings to set the pace. Let the research supply the illustration.
+
+## Visual identity
+
+- Set **@das** in italic serif type. Color the @ and the period after the homepage name with the accent. Keep the header compact and the portrait circular, in full color and separate from the artwork.
+- Use one continuous page surface. Separate entries with a thin rule and whitespace. Reserve outlined pills for actions and rounded panels for things that need a boundary, such as code and the artwork note.
+- Keep links descriptive. Use “See how it was created” for the animation and “Explore research” for the project list. Omit trailing arrows. Separate venue and year with a comma.
+
+## Light and Charcoal
+
+[portfolio.css](portfolio.css) defines the shared colors. Use the variables below in components. When adding a color, name its purpose and define both values together.
+
+| CSS variable | Light | Charcoal | Purpose |
+| --- | --- | --- | --- |
+| `--sheet` | `#f9f6ee` | `#201e1c` | Page, sticky header and artwork note |
+| `--ink` | `#26231d` | `#f7ebd8` | Headings, body text and primary marks |
+| `--soft` | `#655f55` | `#c3b6a6` | Metadata, captions and supporting text |
+| `--line` | `#d9d2c6` | `#49423c` | Dividers and control borders |
+| `--accent` | `#ae371a` | `#f3a477` | Links, icons, focus, selection and scroll progress |
+| `--code-bg` | `#f1ede4` | `#2b2825` | Inline code and code blocks |
+| `--trace-1` | `#19364a` | `#98bcb5` | L4 and its flock |
+| `--trace-2` | `#b33b1c` | `#e28c6a` | L5 and its flock |
+| `--trace-3` | `#276171` | `#80b1b0` | L7 and its flock |
+| `--trace-4` | `#bf5425` | `#df764e` | L8 and its flock |
+
+Keep copper and peach accents sparse. In *One Listener*, the change to gold marks the sound window. Preserve original colors in photographs and published figures. Give research plates a white backing so printed labels remain legible on Charcoal.
+
+[The theme script](src/lib/theme.js) runs before first paint. It follows the system until the visitor chooses a mode with the sun or moon beside Blog. The choice is stored under `das-portfolio-theme` and synchronized across tabs. The effective mode lives on `html[data-theme]`.
+
+Use `currentColor` for icons and CSS variables for SVG traces. Canvas layers need to redraw on `themechange`. Preserve the playback position, pause state and random seed. [Astro’s Shiki settings](astro.config.mjs) supply both syntax palettes. Let the shared stylesheet select the active colors.
+
+## Type and spacing
+
+| Role | Treatment |
+| --- | --- |
+| Name and headings | Iowan Old Style, Times New Roman, serif. Regular weight, tight spacing and balanced lines. |
+| Navigation, summaries and publication records | Helvetica Neue, Arial, sans-serif. Use sentence case and short labels. |
+| Article prose | Iowan Old Style, Georgia, serif. Scale from 18 to 24 px with 1.55 line height and a 36em reading measure. |
+| Metadata | Uppercase system monospace, 10 to 13 px with 0.07em tracking. Use for short labels only. |
+| Code | System monospace, 13 to 16 px with 1.65 line height. Long lines scroll inside the block. |
+
+Center the page in a 1120 px maximum width with `clamp(20px, 5vw, 68px)` side padding. Size sections relative to the content container. The homepage gives 56% of the introduction to text and 44% to the artwork. At 820 px of container width, the five contact links switch to a compact grid. At 550 px, the introduction stacks with the artwork below the text.
+
+## Page patterns
+
+- **Home** leads with identity, research interests and Scholar, Email, CV, GitHub and LinkedIn. Follow with research applications, recent publications, recognition and the latest post. End with Back to top.
+- **Research** gives each project a question, an objective, a figure when useful and links to related work. Distinguish what the study found from what remains uncertain.
+- **Publications** prioritizes scannable titles, venue, date and authors. Keep search, filters, paper downloads and citation actions easy to find. **Recognition** has its own page. Both pages and Research include Get in touch.
+- **Blog** pairs each title with a concise summary. Each article has its own URL. Use Everyday, Engineering and Research levels when each adds a distinct explanation. [Sharing controls](src/components/Share.astro) preserve the selected level. The blog and article footers contain only Home.
+
+## Motion and interaction
+
+The sticky header’s bottom rule doubles as a [reading progress indicator](scroll.css). Keep smaller transitions brief and use motion to explain a change. Respect reduced motion, expose playback controls and stop drawing while the artwork is offscreen.
+
+The [homepage artwork](designs/art.js) and [article replay](content/essays/one-listener/Replay.astro) share one renderer. Four measured traces guide the flocks. The profile, wingbeats and colors are artistic choices. When introducing another data-driven visual, explain what was measured, what was drawn and how the reader can explore it.
+
+## Before merging a visual change
+
+- Check both modes at phone, tablet and desktop widths. Include a 320 px viewport. Keep the header usable and wide code or tables within the article.
+- Navigate by keyboard. Keep the 2 px focus outline, label icon buttons and pair color changes with a visible or programmatic state.
+- Switch themes during playback and while paused. Check the trace colors, information panel, code blocks and saved preference after reload.
+- Test reduced motion and confirm the article still reads in order with JavaScript disabled.
+- Run `npm run check`, `npm test`, `npm run build:ub` and `npm run build`. See the [project README](README.md) for preview instructions.

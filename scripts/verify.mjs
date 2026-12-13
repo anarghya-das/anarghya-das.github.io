@@ -16,11 +16,19 @@ for(const file of readdirSync(out,{recursive:true})){
   if(!file.endsWith('.html'))continue
   const html=read(file)
   const ids=new Set()
+  let themeButtons=0
   const route=file.replace(/index\.html$/,'')
   docs.set(file,ids)
   const source=new URL(route,deployment)
   function visit(node){
     const a=Object.fromEntries((node.attrs||[]).map(({name,value})=>[name,value]))
+    if(node.tagName==='button'&&a.class==='theme-toggle'){
+      assert(a['aria-label']&&a['aria-pressed']!=null,file+' theme accessibility')
+      themeButtons++
+    }
+    if(node.tagName==='pre'&&a.class?.split(' ').includes('astro-code')){
+      assert(a.style?.includes('--shiki-light:')&&a.style.includes('--shiki-dark:'),file+' syntax themes')
+    }
     if(a.id){
       assert(!ids.has(a.id),'Duplicate ID in '+file+': '+a.id)
       ids.add(a.id)
@@ -31,6 +39,7 @@ for(const file of readdirSync(out,{recursive:true})){
   }
   visit(parse(html))
   if(html.includes('content="noindex"'))continue
+  assert.equal(themeButtons,1,file+' theme toggle')
   assert(html.includes('rel="canonical" href="'+canonical(route)+'"'),file+' canonical')
   assert(sitemap.includes('<loc>'+canonical(route)+'</loc>'),file+' sitemap')
   assert(html.includes('property="og:image"')&&html.includes('application/ld+json'),file+' metadata')

@@ -2,6 +2,8 @@
 
 Astro generates a static website. The production hosts need only a directory of files. The site uses TypeScript, Markdown, YAML, CSS, SVG and Canvas. No site database or server process is required.
 
+See the [design guide](design.md) for the light and Charcoal palettes, typography, page layouts, artwork and accessibility checks.
+
 ## Run locally
 
 Use Node.js 24 and npm at the root of this repository. The build is self-contained. It includes the data, published articles, artwork, photos, figures, CV, paper downloads and package lockfile.

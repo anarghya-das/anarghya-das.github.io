@@ -6,6 +6,9 @@ import { deployment, canonical } from './src/lib/urls.ts'
 
 export default defineConfig({
   output: 'static',
+  markdown: {
+    shikiConfig: { themes: { light: 'github-light-high-contrast', dark: 'github-dark' }, defaultColor: false }
+  },
   site: deployment.origin,
   base: deployment.pathname,
   outDir: process.env.REVIEW_DRAFTS==='1' ? './dist-review' : process.env.UB_BUILD ? './dist-ub' : './dist',

@@ -1,7 +1,18 @@
+/* Shared by the site, the SVG traces and the canvas renderer. */
+:root{
+  color-scheme:light;
+  --sheet:#f9f6ee;--ink:#26231d;--soft:#655f55;--line:#d9d2c6;--accent:#ae371a;
+  --code-bg:#f1ede4;--trace-1:#19364a;--trace-2:#b33b1c;--trace-3:#276171;--trace-4:#bf5425;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --sheet:#201e1c;--ink:#f7ebd8;--soft:#c3b6a6;--line:#49423c;--accent:#f3a477;
+  --code-bg:#2b2825;--trace-1:#98bcb5;--trace-2:#e28c6a;--trace-3:#80b1b0;--trace-4:#df764e;
+}
 *{box-sizing:border-box}
-body{margin:0;color:#26231d;font:16px/1.52 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.015em}
-main{--ink:#26231d;--accent:#ae371a;--soft:#655f55;--line:#d9d2c6;--sheet:#f9f6ee;container-type:inline-size;max-width:1120px;margin:auto;color:var(--ink);background:var(--sheet);padding:0 clamp(20px,5vw,68px);border-radius:var(--radius,0)}
-@media screen{body{background:#f9f6ee}}
+body{margin:0;color:var(--ink);background:var(--sheet);font:16px/1.52 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.015em}
+main{container-type:inline-size;max-width:1120px;margin:auto;color:var(--ink);background:var(--sheet);padding:0 clamp(20px,5vw,68px);border-radius:var(--radius,0)}
+
 h1,h2,h3,h4,p{margin:0;font-weight:400}
 button,a,summary{cursor:pointer;color:inherit;text-decoration:none}
 button,input{appearance:none;background:none;border:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit}
@@ -13,6 +24,13 @@ header,nav,.identity,.heading,footer,.actions,.levels,.search{display:flex;align
 header,.heading,footer,.search{justify-content:space-between}
 header{padding:3.1cqw 0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;background:var(--sheet)}
 nav{gap:3.3cqw}
+.theme-toggle{display:grid;place-items:center;width:40px;height:40px;margin:-8px -10px;border-radius:50%;color:var(--soft)}
+.theme-toggle:hover,.theme-toggle:focus-visible{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+:root:not([data-theme]) .theme-toggle,[data-theme="light"] .theme-toggle .sun,[data-theme="dark"] .theme-toggle .moon{display:none}
+@media print{
+  :root[data-theme]{color-scheme:light;--sheet:white;--ink:black;--soft:#444;--line:#ccc;--accent:#853419;--code-bg:#f5f5f5}
+  .theme-toggle{display:none}
+}
 nav,.heading a,.actions,.levels,.search{font-size:clamp(13px,1.82cqw,17px)}
 .mark{font:italic 2em/.9 'Times New Roman',serif;letter-spacing:-.065em;padding-right:.2em}
 .intro{display:grid;grid-template-columns:56% 44%;align-items:center;padding:4.7cqw 0 5.4cqw}
@@ -27,7 +45,7 @@ h1{font-size:9.05cqw;letter-spacing:-.065em;margin:2cqw 0}
 .shortcuts{display:flex;gap:clamp(6px,1.1cqw,12px);margin-top:clamp(20px,2.7cqw,30px);font-size:clamp(13px,1.65cqw,16px)}
 .shortcuts a{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:0 .75em;border:1px solid var(--line);border-radius:2em}
 .shortcuts svg{color:var(--accent);width:1.28em;height:1.28em}
-.shortcuts a:is(:hover,:focus-visible){color:var(--accent);border-color:currentColor;background:#ae371a06}
+.shortcuts a:is(:hover,:focus-visible){color:var(--accent);border-color:currentColor;background:color-mix(in srgb,var(--accent) 5%,transparent)}
 section,details,article,.explanation{scroll-margin-top:calc(6.2cqw + 48px)}
 .overview+.overview{margin-top:6.3cqw}
 .heading{padding-bottom:1.6cqw;align-items:baseline;gap:8px}
@@ -51,6 +69,7 @@ summary::-webkit-details-marker{display:none}
 .paper .title,.story .title{font-size:clamp(15px,2.22cqw,21px);line-height:1.36;text-wrap:pretty}
 
 .search{padding:2cqw 0;gap:1em;color:var(--soft)}
+.search input::placeholder{color:var(--soft);opacity:1}
 .search input{flex:1;min-width:0;padding:.4em 0;color:var(--ink)}
 .actions{flex-wrap:wrap;gap:1em 2em}
 .actions{margin-top:2cqw}
@@ -82,7 +101,9 @@ footer>a{display:inline-flex;align-items:center;min-height:44px;color:var(--acce
 }
 @container(max-width:550px){
  header{padding:20px 0}
- nav{gap:3cqw;font-size:clamp(12px,3.6cqw,15px)}
+ nav{gap:2.7cqw;font-size:clamp(12px,3.55cqw,15px)}
+ .theme-toggle{width:34px;margin-inline:-6px -8px}
+ .theme-toggle svg{width:17px}
  .mark{font-size:1.65em}
  .intro{grid-template-columns:1fr;padding:8cqw 0}
  .identity{gap:4cqw}
@@ -110,7 +131,6 @@ footer>a{display:inline-flex;align-items:center;min-height:44px;color:var(--acce
 }
 @container(max-width:330px){
  section,details,article,.explanation{scroll-margin-top:100px}
- nav{font-size:11.5px}
  .heading{flex-wrap:wrap}
  .heading h2{font-size:23px}
  .levels{gap:3cqw;font-size:12px}
@@ -172,7 +192,7 @@ nav [aria-current]{color:var(--accent);text-decoration:underline;text-underline-
 .study .tools{margin:1.2em 3em 0 0;font-size:clamp(13px,1.7cqw,16px);line-height:1.7}
 figure{margin:3cqw 0}
 .plate{display:block;cursor:zoom-in}
-.plate img{display:block;width:100%;height:auto}
+.plate img{background:white;display:block;width:100%;height:auto}
 #mrehab .plate{max-width:70%}
 figcaption,.story small,.article-nav,.distinction p{color:var(--soft)}
 figcaption{margin-top:.65em;text-wrap:pretty}
@@ -218,7 +238,7 @@ article{border:0;padding:5cqw 0;max-width:84cqw;margin:auto}
  .page-title .meta{font-size:10px}
 }
 @container(max-width:355px){
- nav{gap:2.4cqw}
+ nav{gap:2.2cqw;font-size:clamp(11px,3.6cqw,12.5px)}
  .mark{font-size:1.42em}
  .heading{flex-wrap:wrap}
  .levels{gap:1.1em}
@@ -237,6 +257,13 @@ article{border:0;padding:5cqw 0;max-width:84cqw;margin:auto}
 .byline a,.explanation a{color:var(--accent);text-decoration:underline;text-underline-offset:.16em}
 .explanation :is(ul,ol,blockquote){max-width:36em;font:clamp(18px,2.65cqw,24px)/1.55 'Iowan Old Style',Georgia,serif}
 .explanation :is(pre,table){overflow-x:auto;display:block;padding:1em 0}
+.explanation :not(pre)>code{font-size:.88em;background:var(--code-bg);padding:.12em .28em;border-radius:.25em}
+.explanation .astro-code :is(code,span){font-family:inherit}
+.explanation :is(.astro-code,.astro-code span){color:var(--shiki-light)}
+@media screen{
+  [data-theme="dark"] .explanation :is(.astro-code,.astro-code span){color:var(--shiki-dark)}
+}
+.explanation pre.astro-code{background:var(--code-bg);padding:1.2em 1.35em;border-radius:9px;font:clamp(13px,1.65cqw,16px)/1.65 ui-monospace,monospace;letter-spacing:0;tab-size:2}
 .explanation :is(h2,h3){margin-top:1.3em}
 .explanation{overflow-wrap:anywhere}
 .explanation img,.cover{display:block;max-width:100%;height:auto;margin:1.5em auto}

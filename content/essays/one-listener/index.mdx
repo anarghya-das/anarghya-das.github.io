@@ -1,0 +1,116 @@
+import Replay from './Replay.astro'
+import { path } from '../../../src/lib/urls'
+
+During our [ear EEG study](https://doi.org/10.1038/s41598-026-80432-1), 34 adults listened to sounds through headphones while thin strips of electrodes around their ears recorded tiny changes in voltage. For the animation on my <a href={path()}>homepage</a>, I went back to 7.5 seconds from one of those sessions.
+
+We published those seconds in Figure 2a of our paper. The four lines below come from four positions around the same listener’s left ear during one trial of the Aversive Sound Test. We chose this trial because its baseline amplitude was close to the median. In *One Listener*, each of those four lines guides a flock of 88 birds.
+
+Watch what happens just before the first flash of gold. The birds are already moving at different speeds. Their pace comes from the recording. The gold tells you when the sound played.
+
+<Replay />
+
+Try the first two time buttons. Watch L8, the bottom trace, just before the sound and again just after it. The gold comes in as the line settles down. How could I show the difference between those two moments in the flight of a bird?
+
+## Give each flock a path and a pace
+
+I used each line twice. First I laid it across the picture from left to right. Then I read it in time to decide how the flock should move.
+
+For the path, I sampled each line at 768 evenly spaced positions. I made three copies with different amounts of smoothing. Imagine tracing the line with a fingertip, then with a pencil. The fingertip follows the broad bends. The pencil catches the little ones.
+
+The broadest curve bends the route the birds follow. The finer curves add texture to the colored threads behind them. Here’s the path calculation in a slightly shorter form. `k` numbers the four flocks from 0 to 3, and `u` runs from 0 at the face to 1 at the far edge.
+
+```js
+function sweep(k, u, detail = 1) {
+  const [fine, medium, slow] = profiles[k]
+  const arc = 140 + 64 * k - (52 + 11 * k) * u
+  const bend = 34 * Math.sin(6.8 * u + 1.31 * k)
+  const texture = 5 * medium(u) + 2 * fine(u)
+  return arc + bend + 16 * slow(u) + detail * texture
+}
+```
+
+The arc and the sine wave are my drawing decisions. Setting `detail` to zero for the birds keeps them from jerking up and down with every small wiggle. The threads keep all three scales.
+
+## What counts as a restless quarter second?
+
+Imagine three voltage readings of −8, 0 and +8 microvolts. Their average is zero. Three readings of zero have exactly the same average. I wanted the birds to fly faster and spread out in the first case.
+
+I used **standard deviation** to measure how far the readings wander from their local average. Squaring each difference gives a peak and a dip of the same size equal weight. Taking the square root at the end brings the answer back to microvolts (µV).
+
+I sampled the published curves every 8 milliseconds, matching the recording’s 125 Hz sampling rate. Then I split the 7.5 seconds into 30 quarter-second windows per channel. Each window gives me one number.
+
+```js
+function variation(block) {
+  const mean = block.reduce((sum, v) => sum + v, 0) / block.length
+  const variance = block.reduce(
+    (sum, v) => sum + (v - mean) ** 2, 0
+  ) / block.length
+  return Math.round(Math.sqrt(variance))
+}
+```
+
+On L8, the window from −0.25 seconds to sound onset gives **8 µV**. In the next quarter second, it drops to **2 µV**. From 2.25 to 2.50 seconds after onset, it reaches **9 µV**. Those are the three windows you can jump to in the replay. The birds can already be moving quickly before the gold arrives.
+
+## Make the motion continuous
+
+L8 ranges from 2 to 9 µV across its 30 windows. L5 ranges from 2 to 6 µV. I scale each channel to its own range, so both flocks get a chance to fill the space. Comparing their speeds won’t tell you which electrode measured the larger voltage.
+
+The replay shows the rounded value for the current window. If I changed the birds’ speed abruptly every quarter second, they’d lurch forward in little steps. A cubic B-spline blends four neighboring values into a smooth curve. I call the height of that curve `level`. The curve wraps around at the end, so the last window eases back into the first.
+
+Each bird gets a starting position and a sideways offset called `spread`. As the level rises, I stretch that offset. The bird also drifts a little on its own. Here, `travel` is the fraction of the route the flock has covered so far.
+
+```js
+const u = (travel + bird.start) % 1
+const drift = Math.sin(2 * Math.PI * u + bird.drift)
+const x = 148 + 354 * u
+const y = sweep(k, u, 0)
+        + bird.spread * (0.62 + 0.75 * level)
+        + 8 * drift
+```
+
+For a bird with a spread of 40 drawing units, the middle term grows from about 25 to 55 as the level goes from zero to one. Birds on opposite sides of the path move farther apart.
+
+Speed took one more step. If I multiplied elapsed time by the current speed, a sudden slowdown could send a bird backward. Instead I add up small forward steps. Here’s the calculation for one flock. The function `amplitude` evaluates the spline 450 times around the loop.
+
+```js
+const distance = [0]
+for (let i = 0; i < 450; i++) {
+  const t = 7.5 * (i + 0.5) / 450
+  const step = 0.23 + amplitude(row, t)
+  distance.push(distance[i] + step)
+}
+const progress = distance.map(d => d / distance[450])
+```
+
+The extra 0.23 keeps the birds moving through quiet stretches. Dividing by the total distance gives every flock exactly one trip across the image per loop. Between those points, the renderer interpolates the progress to get `travel`. Each bird starts at a different place and fades at the edges, so you never see it jump back to the face.
+
+## Draw the birds, then turn on the light
+
+I drew the profile by hand with curves on an HTML canvas. The face and the fine threads sit on separate layers that I can reuse every frame. On top of them I draw 88 birds per flock, 352 in all. A fixed random seed gives each bird a repeatable size, starting point and wingbeat.
+
+Look closely at a larger bird. The tip of each wing trails the shoulder. A small offset in the same cosine wave makes the wing look flexible.
+
+```js
+const shoulder = 0.77 + 0.19 * Math.cos(beat) + side * bank
+const tip = 0.82 + 0.34 * Math.cos(beat - 0.53) + side * bank
+```
+
+## Why the gold arrives late
+
+I slowed the trial to one third of its original speed. One second before the sound, five seconds of sound and a second and a half afterward become a **22.5-second silent loop**. The gold washes over the specks and a subset of the birds between seconds 3 and 18 of the animation.
+
+The code below uses time measured from the start of the excerpt. The sound begins at second 1 and ends at second 6 on that clock. I fade the color over 0.12 seconds at each edge so the change looks like a wash of light.
+
+```js
+const t = (seconds / 3) % 7.5
+const edge = Math.min(t - 1, 6 - t)
+const glow = Math.max(0, Math.min(1, edge / 0.12))
+```
+
+That first second of the recording matters to me. If I’d started the film at the first flash of gold, it would have been easy to read every burst of movement as a reaction to the sound. Watch the beginning again. The listener’s recording was changing all along.
+
+## Explore the source
+
+The four traces are adapted from [Das et al., Scientific Reports, Figure 2a](https://doi.org/10.1038/s41598-026-80432-1) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I recentered, resampled and smoothed the plotted curves for this artwork. The silhouette, birds and colors are illustrations.
+
+The code examples above are shortened for readability. You can follow [the four traces](https://github.com/anarghya-das/anarghya-das.github.io/blob/main/figures/ear-eeg.json) through [the quarter-second measurements](https://github.com/anarghya-das/anarghya-das.github.io/blob/main/designs/trial-motion.js) to [the canvas renderer](https://github.com/anarghya-das/anarghya-das.github.io/blob/main/designs/art.js). For the experiment behind the picture, read <a href={path('blog/ear-eeg/')}>What can we record from behind the ear?</a>

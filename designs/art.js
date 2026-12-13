@@ -1,5 +1,5 @@
 // The homepage print and optional studies use published figure data.
-export function researchArt({site,record,signals,escape,link,works,showChoices=false,motion=/** @type {number[][] | null} */ (null),flock=null}){
+export function researchArt({site,record,signals,escape,link,works,storyUrl='',showChoices=false,motion=/** @type {number[][] | null} */ (null),flock=null}){
   const credit=site.chapter_signal
   const source=record(credit.paper)
   const single=works.length===1
@@ -14,27 +14,29 @@ export function researchArt({site,record,signals,escape,link,works,showChoices=f
       ${works.map(work=>`<div data-note="${work.id}" data-alt="${escape(work.alt)}" hidden>
         <h2>${escape(work.title)}</h2><p>${escape(work.story)}</p>
         ${work.timing?`<p>${escape(work.timing)}</p>`:''}
-        <small>Adapted from ${attribution(work)} (${link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')})</small>
+        ${storyUrl?`<a href="${escape(storyUrl)}">See how it was created</a>`:
+          `<small>Adapted from ${attribution(work)} (${link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')})</small>`}
       </div>`).join('')}
     </div>
     ${showChoices?`<div class="prints" role="group" aria-label="Choose a print">${works.map(work=>`<button type="button" data-print="${work.id}">${escape(work.title)}</button>`).join('')}</div>`:''}
   </div>
   <style>
-  .print{position:relative;isolation:isolate;margin:auto;max-width:540px;width:100%;min-width:0;container-type:inline-size;--paper:#f9f6ee;--ink:#26231d;--rust:#ae371a;--edge:#d9d2c6;color:var(--ink)}
+  .print{position:relative;isolation:isolate;margin:auto;max-width:540px;width:100%;min-width:0;container-type:inline-size;color:var(--ink)}
   .print canvas{width:100%;height:auto;display:block;aspect-ratio:1}
   .print button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
   .print-tools{position:absolute;right:0;bottom:48px;display:flex;gap:7px}
-  .print-tools button{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:1px solid var(--edge);color:#655f55;background:var(--paper)}
-  .print button:hover,.print button[aria-expanded=true]{color:var(--rust);border-color:currentColor}
+  .print-tools button{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:1px solid var(--line);color:var(--soft);background:var(--sheet)}
+  .print button:hover,.print button[aria-expanded=true]{color:var(--accent);border-color:currentColor}
   .print .about{font:italic bold 17px/1 Georgia,serif}
-  #print-note{position:absolute;right:0;bottom:90px;width:min(100%,330px);border:1px solid var(--edge);border-radius:12px;padding:17px;background:var(--paper);box-shadow:0 10px 30px #33221312;box-sizing:border-box}
-  #print-note h2{font:26px/1.1 'Iowan Old Style',Georgia,serif;letter-spacing:-.03em;margin:0;color:var(--rust)}
+  #print-note{position:absolute;right:0;bottom:90px;width:min(100%,330px);border:1px solid var(--line);border-radius:12px;padding:17px;background:var(--sheet);box-shadow:0 10px 30px #33221312;box-sizing:border-box}
+  #print-note h2{font:26px/1.1 'Iowan Old Style',Georgia,serif;letter-spacing:-.03em;margin:0;color:var(--accent)}
   #print-note p{font:15px/1.45 'Helvetica Neue',Arial,sans-serif;margin:8px 0 12px;max-width:none}
-  #print-note small{display:block;color:#655f55;font:12px/1.42 'Helvetica Neue',Arial,sans-serif}
-  #print-note a{color:var(--rust);text-decoration:underline;text-underline-offset:.15em}
-  .prints{display:flex;align-items:center;justify-content:space-evenly;gap:6px;min-height:44px;white-space:nowrap;color:#786e60;font:italic clamp(13px,4.05cqw,18px)/1.25 'Iowan Old Style',Georgia,serif}
+  #print-note small{display:block;color:var(--soft);font:12px/1.42 'Helvetica Neue',Arial,sans-serif}
+  #print-note a{color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
+  #print-note [data-note]>a{font-size:14px;display:inline-block;padding:.25em 0}
+  .prints{display:flex;align-items:center;justify-content:space-evenly;gap:6px;min-height:44px;white-space:nowrap;color:var(--soft);font:italic clamp(13px,4.05cqw,18px)/1.25 'Iowan Old Style',Georgia,serif}
   .prints button{padding:10px 0}
-  .prints [aria-pressed=true]{color:var(--rust);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+  .prints [aria-pressed=true]{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
   @container(max-width:350px){.print-tools button{width:30px;height:30px}.prints{font-size:3.95cqw;gap:3px}}
   @container(max-width:350px){
     #print-note{padding:12px}
@@ -340,12 +342,26 @@ function drawPrints(traces,motion,flock){
     c.restore()
   }
 
+  // The portrait and birds are painted on cached layers, outside the CSS cascade.
+  function paintColors(){
+    const style=getComputedStyle(root)
+    const dyes=[1,2,3,4].map(i=>style.getPropertyValue('--trace-'+i).trim())
+    return document.documentElement.dataset.theme==='dark'?{
+      dyes,face:['#938572','#827868','#746457b8'],light:'#ffdea1',shadow:'#261e1a',
+      grain:'#524639',highlight:'#dfcfaf',detail:'#30251e',lashes:'#32251d',glint:'#ffcc88',
+      cool:'#dad2be',warm:'#f4b186',spark:'#ffd882',gold:'#ffce77'
+    }:{
+      dyes,face:['#213345','#24435a','#385669ad'],light:'#f7d7aa',shadow:'#142031',
+      grain:'#142938',highlight:'#b4b3a1',detail:'#142634',lashes:'#182936',glint:'#f3be78',
+      cool:'#203349',warm:'#a33c21',spark:'#ffbd47',gold:'#d88b26'
+    }
+  }
   function silhouette(){
     // This profile is drawn by hand. Density falls away into four paths.
     const face=new Path2D('M105 489 C136 464 159 443 158 413 Q159 392 140 392 C114 392 85 403 82 378 Q80 368 85 358 Q86 351 76 346 Q68 340 77 332 L84 328 Q66 325 66 319 Q65 316 74 308 Q84 294 69 290 C52 287 39 285 48 271 Q78 237 84 218 Q86 209 80 198 C69 154 108 85 180 68 Q317 24 396 153 Q458 260 339 359 Q306 393 335 438 L383 493 Z')
     return layer(c=>{
       c.clip(face)
-      const wash=grad(c,62,244,394,196,[[0,'#213345'],[.32,'#24435a'],[.58,'#385669ad'],[.79,'#9b3e1500'],[1,'#9b3e1500']])
+      const wash=grad(c,62,244,394,196,[[0,colors.face[0]],[.32,colors.face[1]],[.58,colors.face[2]],[.79,'#9b3e1500'],[1,'#9b3e1500']])
       c.fillStyle=wash
       c.fillRect(0,0,520,520)
       // Fine cross-hatched grain and light along the cheek, brow and throat.
@@ -355,14 +371,14 @@ function drawPrints(traces,motion,flock){
         const strong=bell(x,115,43)*bell(y,220,17)+bell(x,191,40)*bell(y,373,25)
         const fade=sat((354-x+26*cos(y*.047))/168)
         c.globalAlpha=(.06+.45*rand())*fade
-        c.fillStyle=rand()<light*.95?'#f7d7aa':strong>.3?'#142031':rand()>.45?'#142938':'#b4b3a1'
+        c.fillStyle=rand()<light*.95?colors.light:strong>.3?colors.shadow:rand()>.45?colors.grain:colors.highlight
         c.fillRect(x,y,rand()*1.5+.23,.25+rand()*.7)
       }
       c.globalAlpha=1
-      c.fillStyle='#142634'
+      c.fillStyle=colors.detail
       c.fill(new Path2D('M76 231 Q99 240 139 220 Q119 242 92 236 L84 236 Z M87 209 Q109 189 146 196 L120 196 Q99 204 87 209 M67 325 Q90 324 103 319 Q83 330 67 325 M74 290 Q95 290 99 281 Q96 292 74 290'))
       for(let i=0;i<9;i++){
-        c.strokeStyle='#182936'
+        c.strokeStyle=colors.lashes
         c.lineWidth=.7
         c.beginPath()
         c.moveTo(96+i*2.8,235-i*.55)
@@ -379,7 +395,7 @@ function drawPrints(traces,motion,flock){
       c.beginPath()
       c.moveTo(90,236)
       c.quadraticCurveTo(110,238,137,222)
-      c.strokeStyle='#f3be78'
+      c.strokeStyle=colors.glint
       c.lineWidth=1.2
       c.stroke()
     })
@@ -485,7 +501,7 @@ function drawPrints(traces,motion,flock){
   function listener(){
     const face=silhouette()
     const clocks=channels.map(travelClock)
-    const dyes=['#19364a','#b33b1c','#276171','#bf5425']
+    const {dyes}=colors
     function sweep(k,u,detail=1){
       const [fine,medium,slow]=profiles[k]
       return 140+64*k-(52+k*11)*u+sin(u*6.8+k*1.31)*34
@@ -511,7 +527,7 @@ function drawPrints(traces,motion,flock){
     const streams=channels.map((_,k)=>list(count,i=>({
       start:(i+rand())/count,spread:normal()*40,drift:rand()*TAU,
       size:1+rand()**3*10,heading:normal()*.34,beats:6+floor(rand()*6),
-      color:rand()<.56?dyes[k]:rand()<.5?'#203349':'#a33c21',
+      color:rand()<.56?dyes[k]:rand()<.5?colors.cool:colors.warm,
       gold:rand()<.32
     })))
     const dust=list(640,()=>({u:rand()**1.8,offset:normal()*35,r:rand()**2*1.35+.22,phase:rand()*TAU}))
@@ -529,7 +545,7 @@ function drawPrints(traces,motion,flock){
       for(let k=0;k<4;k++){
         const level=amplitude(channels[k],t)
         const travel=clocks[k](t)
-        const dustColor=tint(dyes[k],'#ffbd47',glow)
+        const dustColor=tint(dyes[k],colors.spark,glow)
         for(let i=k;i<dust.length;i+=4){
           const d=dust[i],u=d.u
           const x=149+303*u+6*cos(phase+d.phase)
@@ -545,7 +561,7 @@ function drawPrints(traces,motion,flock){
           const r=b.size*(.18+1.36*u)
           const a=b.heading-.33+.36*cos(6.8*u+k*1.31)
           ink.globalAlpha=sat((y-20)/35)*sat(u*4)*sat((1-u)*6)*(.85+.14*drift)
-          swallow(x,y,r,a,b.beats*phase+b.drift,.16*drift,b.gold?tint(b.color,'#d88b26',glow):b.color)
+          swallow(x,y,r,a,b.beats*phase+b.drift,.16*drift,b.gold?tint(b.color,colors.gold,glow):b.color)
         }
       }
       ink.globalAlpha=1
@@ -698,8 +714,36 @@ function drawPrints(traces,motion,flock){
     }
   }
   const painters={listener,chorus,bloom,flight,stillwater}
-  let paint,visible=false,playing=!reduced.matches,frame,last=0,time=0
+  let colors,paint,active,visible=false,playing=!reduced.matches,frame,last=0,time=0
+  // The article adds a scrubber. Keep playback and its trace cursor on one clock.
+  const replay=root.closest('[data-listener-replay]')
+  const slider=replay?.querySelector('input')
+  const cursor=replay?.querySelector('[data-cursor]')
+  const readout=replay?.querySelector('[data-time]')
+  const variation=replay?.querySelector('[data-variation]')
+  if(slider){
+    const seek=seconds=>{
+      playing=false
+      time=seconds*3
+      update()
+    }
+    slider.oninput=()=>seek(slider.valueAsNumber)
+    for(const button of replay.querySelectorAll('[data-jump]')){
+      button.onclick=()=>seek(Number(button.dataset.jump)+1)
+    }
+  }
   function draw(){
+    if(slider){
+      const t=(time/3)%7.5
+      const label=(t-1).toFixed(2)+' s'
+      slider.value=t
+      const sd=motion[3][floor(t*4)]
+      variation.textContent=sd
+      slider.setAttribute('aria-valuetext',label+' relative to sound onset, L8 variation '+sd+' microvolts')
+      cursor.setAttribute('x1',t*100)
+      cursor.setAttribute('x2',t*100)
+      readout.textContent=label
+    }
     ink.setTransform(2,0,0,2,0,0)
     ink.clearRect(0,0,520,520)
     ink.save()
@@ -733,11 +777,18 @@ function drawPrints(traces,motion,flock){
     for(const item of captions)item.hidden=item!==caption
     for(const button of choices)button.setAttribute('aria-pressed',String(button.dataset.print===name))
     canvas.setAttribute('aria-label',caption.dataset.alt)
-    seed=123456
+    active=painters[name]
     time=motion&&reduced.matches?10.125:0
-    paint=painters[name]()
+    repaint()
+  }
+  function repaint(){
+    // Recreate the same flock at the current instant, even while paused.
+    seed=123456
+    colors=paintColors()
+    paint=active()
     update()
   }
+  document.addEventListener('themechange',repaint)
   choices.forEach(button=>button.onclick=()=>{
     choose(button.dataset.print)
     try{history.replaceState(null,'','#'+button.dataset.print)}catch{}
