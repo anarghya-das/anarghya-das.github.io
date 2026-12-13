@@ -36,13 +36,22 @@ Use `currentColor` for icons and CSS variables for SVG traces. Canvas layers nee
 
 | Role | Treatment |
 | --- | --- |
-| Name and headings | Iowan Old Style, Times New Roman, serif. Regular weight, tight spacing and balanced lines. |
-| Navigation, summaries and publication records | Helvetica Neue, Arial, sans-serif. Use sentence case and short labels. |
-| Article prose | Iowan Old Style, Georgia, serif. Scale from 18 to 24 px with 1.55 line height and a 36em reading measure. |
-| Metadata | Uppercase system monospace, 10 to 13 px with 0.07em tracking. Use for short labels only. |
-| Code | System monospace, 13 to 16 px with 1.65 line height. Long lines scroll inside the block. |
+| Name, headings and project titles | Iowan Old Style (`--serif`), regular weight with tight spacing and balanced lines. |
+| Affiliation and authorship | Iowan Old Style italic. Keep “corresponding author” together on the line below “First &”. |
+| Navigation, summaries and publication records | Source Sans 3 (`--sans`). Use 17 px body text with 1.52 line height. Set paper titles in medium weight. |
+| Article prose | Iowan Old Style, 18 to 24 px with 1.55 line height and a 36em reading measure. |
+| Venue, year and short labels | IBM Plex Mono (`--mono`), medium weight, uppercase, 10 to 13 px. Use 0.07em tracking or 0.04em in publication records. |
+| Code | IBM Plex Mono, regular weight, 13 to 16 px with 1.65 line height. Long lines scroll inside the block. |
+
+Use the font variables in [portfolio.css](portfolio.css) in both themes. Use Iowan Old Style when installed. Fall back to Source Serif 4, then Georgia and the system serif. The build serves the open fonts and their licenses locally. [type.css](type.css) defines the available weights and styles.
 
 Center the page in a 1120 px maximum width with `clamp(20px, 5vw, 68px)` side padding. Size sections relative to the content container. The homepage gives 56% of the introduction to text and 44% to the artwork. At 820 px of container width, the five contact links switch to a compact grid. At 550 px, the introduction stacks with the artwork below the text.
+
+## CV and résumés
+
+Use pure white (`#FFFFFF`) for PDF pages. Keep the Light palette for text, icons, links and dividers. Set the name in 36 pt Iowan Old Style, section headings in 17 pt and subheadings in 14 pt. Reserve Iowan Old Style italic for emphasis such as project affiliations and publication venues. Use Source Sans 3 for body text and contact links. Set dates and locations in 8.5 pt IBM Plex Mono and page numbers in 8 pt.
+
+Keep a single reading order. Pair each contact icon with a selectable text link. Omit a document label beside the name. Embed the fonts and check that names, contact details, employers, roles and dates extract as readable text. Keep each résumé within two pages.
 
 ## Page patterns
 

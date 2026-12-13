@@ -15,7 +15,7 @@ const authors=p.authors.split(person.name)
 </a> : <section class="record" id={'pub-'+p.id} data-group={group} data-lead={String(p.first_author)} data-tags={[p.venue,p.doi,...(p.tags||[])].join(' ')}>
   <div class="record-meta">
     <span class="meta">{metadata}</span>
-    {p.first_author && <span class="lead">{p.corresponding_author?'First & corresponding author':'First author'}</span>}
+    {p.first_author && <span class="lead">{p.corresponding_author ? <>First &amp; <span class="role">corresponding author</span></> : 'First author'}</span>}
   </div>
   <div class="record-body">
     <h2>{p.title}</h2>

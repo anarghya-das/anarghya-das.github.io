@@ -27,14 +27,14 @@ export function researchArt({site,record,signals,escape,link,works,storyUrl='',s
   .print-tools{position:absolute;right:0;bottom:48px;display:flex;gap:7px}
   .print-tools button{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:1px solid var(--line);color:var(--soft);background:var(--sheet)}
   .print button:hover,.print button[aria-expanded=true]{color:var(--accent);border-color:currentColor}
-  .print .about{font:italic bold 17px/1 Georgia,serif}
+  .print .about{font:italic bold 17px/1 var(--serif)}
   #print-note{position:absolute;right:0;bottom:90px;width:min(100%,330px);border:1px solid var(--line);border-radius:12px;padding:17px;background:var(--sheet);box-shadow:0 10px 30px #33221312;box-sizing:border-box}
-  #print-note h2{font:26px/1.1 'Iowan Old Style',Georgia,serif;letter-spacing:-.03em;margin:0;color:var(--accent)}
-  #print-note p{font:15px/1.45 'Helvetica Neue',Arial,sans-serif;margin:8px 0 12px;max-width:none}
-  #print-note small{display:block;color:var(--soft);font:12px/1.42 'Helvetica Neue',Arial,sans-serif}
+  #print-note h2{font:26px/1.1 var(--serif);letter-spacing:-.03em;margin:0;color:var(--accent)}
+  #print-note p{font:15px/1.45 var(--sans);margin:8px 0 12px;max-width:none}
+  #print-note small{display:block;color:var(--soft);font:12px/1.42 var(--sans)}
   #print-note a{color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
   #print-note [data-note]>a{font-size:14px;display:inline-block;padding:.25em 0}
-  .prints{display:flex;align-items:center;justify-content:space-evenly;gap:6px;min-height:44px;white-space:nowrap;color:var(--soft);font:italic clamp(13px,4.05cqw,18px)/1.25 'Iowan Old Style',Georgia,serif}
+  .prints{display:flex;align-items:center;justify-content:space-evenly;gap:6px;min-height:44px;white-space:nowrap;color:var(--soft);font:italic clamp(13px,4.05cqw,18px)/1.25 var(--serif)}
   .prints button{padding:10px 0}
   .prints [aria-pressed=true]{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
   @container(max-width:350px){.print-tools button{width:30px;height:30px}.prints{font-size:3.95cqw;gap:3px}}

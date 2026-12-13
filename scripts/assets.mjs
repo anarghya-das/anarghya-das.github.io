@@ -11,6 +11,21 @@ const out=process.env.REVIEW_DRAFTS==='1'?'.review-assets':'.assets'
 await rm(out,{force:true,recursive:true})
 await mkdir(join(out,'figures'),{recursive:true})
 await writeLibrary(papers,'.',out)
+const fontDir=join(out,'fonts')
+await mkdir(fontDir)
+await copyFile('type.css',join(fontDir,'type.css'))
+for (const [family,variants] of Object.entries({
+  'source-sans-3':['wght-normal','wght-italic'],
+  'source-serif-4':['wght-normal','wght-italic'],
+  'ibm-plex-mono':['400-normal','500-normal'],
+})){
+  const dir=join('node_modules',family==='ibm-plex-mono'?'@fontsource':'@fontsource-variable',family)
+  await copyFile(join(dir,'LICENSE'),join(fontDir,family+'-LICENSE.txt'))
+  for (const variant of variants) {
+    const name=family+'-latin-'+variant+'.woff2'
+    await copyFile(join(dir,'files',name),join(fontDir,name))
+  }
+}
 for(const file of ['portrait.jpeg','scroll.js','portfolio.js','analytics.js'])
   await copyFile(file,join(out,file))
 await copyFile('downloads/anarghya_cv.pdf',join(out,'anarghya_cv.pdf'))

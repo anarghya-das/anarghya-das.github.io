@@ -44,6 +44,7 @@ if(analytics&&!/^G-[A-Z0-9]+$/.test(analytics))throw Error('Invalid GA4 measurem
     <meta name="color-scheme" content="light"/>
     <script is:inline set:html={theme}/>
     <title>{title}</title>
+    <link rel="stylesheet" href={path('fonts/type.css')}/>
     {review&&<meta name="robots" content="noindex,nofollow"/>}
     <meta name="description" content={description}/>
     <link rel="canonical" href={url}/>
