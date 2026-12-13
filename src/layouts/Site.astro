@@ -15,10 +15,10 @@ interface Props {
 }
 const {page,description=site.intro,story,schema}=Astro.props
 const home=page==='home'
-const title=home?person.name+' | Wearable sensing and AI':(story?.title||navigation[page])+' | '+person.name
+const title=home?person.name+' | '+site.tagline:(story?.title||navigation[page])+' | '+person.name
 const route=home?'':story?'blog/'+story.id+'/':page+'/'
 const url=canonical(route)
-const image=canonical('social/'+(story?.id||'home')+'.png')
+const image=canonical(story?'social/post-'+story.id+'.png':'social/profile.png')
 const profile={
   '@type':'Person','@id':canonical('#person'),name:person.name,url:canonical(),
   jobTitle:role.title,affiliation:{'@type':'Organization',name:affiliation},
@@ -52,6 +52,9 @@ if(analytics&&!/^G-[A-Z0-9]+$/.test(analytics))throw Error('Invalid GA4 measurem
     <meta property="og:description" content={description}/>
     <meta property="og:url" content={url}/>
     <meta property="og:image" content={image}/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
+    <meta property="og:image:alt" content={story?story.title+' | '+story.authors.map(a=>a.name).join(', '):person.name+' | '+site.tagline}/>
     <meta property="og:type" content={story?'article':'website'}/>
     <meta name="twitter:card" content="summary_large_image"/>
     {verification && <meta name="google-site-verification" content={verification}/>}

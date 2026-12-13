@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parse } from 'parse5'
+import sharp from 'sharp'
 import assert from 'node:assert/strict'
 import { canonical, deployment } from '../src/lib/urls.ts'
 import { stories } from '../src/lib/posts.ts'
@@ -17,11 +18,13 @@ for(const file of readdirSync(out,{recursive:true})){
   const html=read(file)
   const ids=new Set()
   let themeButtons=0
+  let preview
   const route=file.replace(/index\.html$/,'')
   docs.set(file,ids)
   const source=new URL(route,deployment)
   function visit(node){
     const a=Object.fromEntries((node.attrs||[]).map(({name,value})=>[name,value]))
+    if(a.property==='og:image')preview=a.content
     if(node.tagName==='button'&&a.class==='theme-toggle'){
       assert(a['aria-label']&&a['aria-pressed']!=null,file+' theme accessibility')
       themeButtons++
@@ -42,7 +45,12 @@ for(const file of readdirSync(out,{recursive:true})){
   assert.equal(themeButtons,1,file+' theme toggle')
   assert(html.includes('rel="canonical" href="'+canonical(route)+'"'),file+' canonical')
   assert(sitemap.includes('<loc>'+canonical(route)+'</loc>'),file+' sitemap')
-  assert(html.includes('property="og:image"')&&html.includes('application/ld+json'),file+' metadata')
+  assert(html.includes('application/ld+json'),file+' metadata')
+  const story=stories.find(s=>route==='blog/'+s.id+'/')
+  const card=story?'social/post-'+story.id+'.png':'social/profile.png'
+  assert.equal(preview,canonical(card),file+' link preview')
+  const {width,height}=await sharp(join(out,card)).metadata()
+  assert.deepEqual([width,height],[1200,630],file+' preview size')
 }
 for(const [from,to] of links){
   if(to.origin!==deployment.origin)continue

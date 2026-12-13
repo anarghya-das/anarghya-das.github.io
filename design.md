@@ -51,6 +51,12 @@ Center the page in a 1120 px maximum width with `clamp(20px, 5vw, 68px)` side pa
 - **Publications** prioritizes scannable titles, venue, date and authors. Keep search, filters, paper downloads and citation actions easy to find. **Recognition** has its own page. Both pages and Research include Get in touch.
 - **Blog** pairs each title with a concise summary. Each article has its own URL. Use Everyday, Engineering and Research levels when each adds a distinct explanation. [Sharing controls](src/components/Share.astro) preserve the selected level. The blog and article footers contain only Home.
 
+## Link previews
+
+[Social cards](scripts/cards.mjs) are 1200 by 630 pixels and use the light palette. Home, Research, Publications, Recognition and the Blog index share the full-height portrait. Keep the name on two lines and use the tagline from the website data.
+
+Each article shows its own topic, headline and authors. With a cover, keep the subject near the center for the 490 by 630 crop on the right. Without a cover, give the headline the full width, add the publication date and draw a copper wavelet beside the byline. Its shape comes from the article slug and is decorative.
+
 ## Motion and interaction
 
 The sticky header’s bottom rule doubles as a [reading progress indicator](scroll.css). Keep smaller transitions brief and use motion to explain a change. Respect reduced motion, expose playback controls and stop drawing while the artwork is offscreen.
