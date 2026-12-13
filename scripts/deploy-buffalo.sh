@@ -278,12 +278,29 @@ if [ "$verify" = 0 ]; then
   exit 0
 fi
 
+curl_opts=(-fsS --connect-timeout 10 --max-time 30)
+
+# Fail fast if the public site cannot be reached at all. Without this, every
+# file would spend its whole retry budget on a connection that never opens.
+reachable=0
+for attempt in 1 2 3; do
+  if curl "${curl_opts[@]}" -o /dev/null "${site}index.html" 2> "$tmp/curl.err"; then
+    reachable=1
+    break
+  fi
+  sleep 3
+done
+if [ "$reachable" = 0 ]; then
+  tail -2 "$tmp/curl.err" >&2
+  die "uploaded, but ${site} cannot be reached from here, so it was not verified. Nothing was pruned. In CI this usually means the tailnet access rule blocks HTTPS to the web server."
+fi
+
 mismatch=0
 checked=0
 while IFS= read -r f; do
   ok=0
   for attempt in 1 2 3 4 5 6; do
-    if curl -fsS --max-time 30 -o "$tmp/fetched" "$site$f" 2> /dev/null && cmp -s "$tmp/fetched" "$src/$f"; then
+    if curl "${curl_opts[@]}" -o "$tmp/fetched" "$site$f" 2> /dev/null && cmp -s "$tmp/fetched" "$src/$f"; then
       ok=1
       break
     fi
@@ -293,6 +310,10 @@ while IFS= read -r f; do
   if [ "$ok" = 0 ]; then
     echo "MISMATCH: $site$f" >&2
     mismatch=$((mismatch + 1))
+    # A few mismatches are worth a full report. Dozens mean something systemic.
+    if [ "$mismatch" -ge 5 ]; then
+      die "uploaded, but stopped verifying after $mismatch mismatches. Nothing was pruned."
+    fi
   fi
 done < <(cd "$src" && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
 
