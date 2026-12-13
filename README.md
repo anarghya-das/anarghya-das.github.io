@@ -29,6 +29,37 @@ Run `npm run post -- "How does ear EEG work?"`. This creates a draft under `cont
 - Run `npm run review` and `npm run review:serve` for a loopback preview with drafts. Rebuild after changes. Keep `dist-review` private. Only files with an explicit `draft: false` enter normal builds. Dates order posts and do not schedule publication.
 - To unpublish, mark a post as a draft or remove its file and rebuild. When replacing files on a manual host, remove the old generated post and unused media there too.
 
+## Interactive articles and visual essays
+
+Use one command per new article from this repository. Each starts as a draft.
+
+| Format | Command | Best for |
+| --- | --- | --- |
+| Markdown | `npm run post -- "Field notes"` | Text, figures and contributor drafts |
+| MDX | `npm run post -- --mdx "Reading a signal"` | Markdown with interactive Astro components |
+| Astro | `npm run post -- --astro "Inside a signal"` | A custom layout with the full width of the site |
+
+For MDX and Astro, open the new folder in `content/essays/`. Its name determines the URL. Edit `post.yaml` for title, date, topic, summary and draft status. The same optional authors, cover, alt and paper fields work across formats. Keep each slug unique across the whole blog.
+
+Write the article in `index.mdx` or `index.astro`. The site supplies the title, author line, navigation, metadata and paper links. Begin with prose or a second-level heading. A new essay includes a working example you can remove. Here is a minimal MDX body.
+
+```mdx
+import PhaseMixer from '../../../src/components/PhaseMixer.astro'
+
+## When waves meet
+
+Move the slider until the sum disappears.
+
+<PhaseMixer phase={90} />
+```
+
+For a three-level explainer, add `engineering.mdx` and `research.mdx` beside the index. Each level can also be a custom `.astro` component. Use one file per level. See [the phase cancellation draft](content/essays/phase-cancellation/) for a mixed example. The index becomes Everyday. Omit the extra files for a single article.
+
+- Use relative image imports for essay illustrations. For internal links, import `path` from `../../../src/lib/urls` and use `<a href={path('research/')}>Research</a>` so Buffalo's URL prefix works. Give custom elements and headings unique IDs across levels.
+- Run `npm run drafts` and open the local URL printed in the terminal. Visit `/blog/phase-cancellation/` for the example. Stop with Ctrl+C and rerun after edits. For live editing, use `REVIEW_DRAFTS=1 npm run dev -- --host 127.0.0.1` and restart after metadata changes.
+- For publication, set `draft: false`, check both builds and push the reviewed website changes to `main`. A public Git commit exposes the source of any drafts included in it.
+- MDX and Astro can execute code. Review changes before running them. The separate editorial export, `BLOG_DIR` previews and acceptance commands only handle Markdown and its media. Add interactive elements in the website repository after editorial review.
+
 ## Collaborators and Pages CMS
 
 The local editorial configuration lives in `content/blog/.pages.yml`. To prepare a new private content repository, run `npm run blog:export -- /path/to/new-folder`. This copies only the editor configuration, Markdown posts and uploads, including drafts. Without a target path the command creates an ignored `editor` folder. Use the contents of that folder as the root of a separate private repository. Connect [Pages CMS](https://pagescms.org/docs/guides/collaborators/) to that repository only. Invite contributors there. Editors can change or delete the exposed entries. They do not need access to this portfolio or its deployment credentials.

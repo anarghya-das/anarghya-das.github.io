@@ -1,4 +1,5 @@
 ---
+import essays from 'virtual:essays'
 import Site from '../../layouts/Site.astro'
 import Resources from '../../components/Resources.astro'
 import { stories, type Story } from '../../lib/posts'
@@ -9,10 +10,13 @@ export function getStaticPaths(){
 interface Props { story: Story }
 const {story}=Astro.props
 const {id,topic,title,authors,levels,paper,date,cover,alt,multi}=story
+const panels=await Promise.all(levels.map(async level=>({
+  ...level, Content:level.component?(await essays[level.component]()).default:null
+})))
 const published=new Date(date).toLocaleDateString('en-US',{dateStyle:'long',timeZone:'UTC'})
 ---
 <Site page="blog" description={story.summary} story={story}>
-  <article id={id}>
+  <article id={id} class:list={{essay:levels[0].component?.endsWith('.astro')}}>
     <div class="article-nav"><a href={path('blog/')}>All posts</a><span class="meta">{story.draft?'Draft / ':''}{topic}</span></div>
     <h1>{title}</h1>
     <div class="byline">
@@ -23,9 +27,9 @@ const published=new Date(date).toLocaleDateString('en-US',{dateStyle:'long',time
     {multi&&<div hidden class="levels" role="group" aria-label="Choose an explanation">
       {levels.map((level,i)=><button type="button" aria-pressed={i===0} aria-controls={level.id}>{level.label}</button>)}
     </div>}
-    {levels.map(level=><div class="explanation" id={level.id}>
-      {multi&&<noscript><h2>{level.label}</h2></noscript>}
-      <Fragment set:html={level.html}/>
+    {panels.map(({id,label,Content,html})=><div class="explanation" id={id}>
+      {multi&&<noscript><h2>{label}</h2></noscript>}
+      {Content?<Content/>:<Fragment set:html={html}/>}
     </div>)}
     <div class="basis">
       {paper&&<><h3 class="meta">Based on our paper</h3><a href={paperPath(paper.id)}>{paper.title}</a></>}

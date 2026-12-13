@@ -34,7 +34,7 @@ const localPreview=location.protocol==='file:'||location.hostname.endsWith('.loc
 const shareLabel=localPreview?'Copy explanation':document.querySelector('.levels')?'Copy link to this level':'Copy article link'
 function showLevel(level){
   const article=level.closest('article')
-  for(const button of article.querySelectorAll('[aria-controls]')){
+  for(const button of article.querySelectorAll('.levels button[aria-controls]')){
     const panel=document.getElementById(button.getAttribute('aria-controls'))
     panel.hidden=level!==panel
     panel.classList.toggle('chosen',level===panel)

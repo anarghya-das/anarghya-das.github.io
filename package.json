@@ -16,11 +16,13 @@
     "post": "node scripts/blog.mjs new",
     "blog:export": "node scripts/blog.mjs export",
     "test": "node --test scripts/*.test.mjs",
+    "drafts": "npm run review && npm run review:serve",
     "review": "REVIEW_DRAFTS=1 npm run build",
     "review:serve": "REVIEW_DRAFTS=1 astro preview --host 127.0.0.1",
     "blog:accept": "node scripts/blog.mjs accept"
   },
   "dependencies": {
+    "@astrojs/mdx": "^8.2.0",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.1",

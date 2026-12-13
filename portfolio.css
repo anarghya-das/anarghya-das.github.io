@@ -240,3 +240,4 @@ article{border:0;padding:5cqw 0;max-width:84cqw;margin:auto}
 .explanation :is(h2,h3){margin-top:1.3em}
 .explanation{overflow-wrap:anywhere}
 .explanation img,.cover{display:block;max-width:100%;height:auto;margin:1.5em auto}
+article.essay{max-width:none}

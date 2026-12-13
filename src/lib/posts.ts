@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, lstatSync } from 'node:fs'
+import { readFileSync, readdirSync, lstatSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parse } from 'yaml'
 import MarkdownIt from 'markdown-it'
@@ -12,8 +12,11 @@ const author=z.object({
   name:text, affiliation:z.string().optional(), url:z.union([z.literal(''),z.url({protocol:/^https?$/})]).optional()
 })
 const post=z.object({
+  draft:z.unknown().optional(),
   title:text, summary:text, topic:text, date:z.iso.date(), authors:z.array(author).optional(),
-  paper:z.string().optional(), cover:z.string().optional(), alt:z.string().optional(),
+  paper:z.string().optional(), cover:z.string().optional(), alt:z.string().optional()
+})
+const extraLevels=z.object({
   engineering:z.string().optional(), research:z.string().optional()
 })
 // Collect only images used by published entries. Never copy the entire uploads folder.
@@ -38,7 +41,19 @@ markdown.renderer.rules.link_open=(tokens,i,options,env,renderer)=>{
   if(href.startsWith('/'))token.attrSet('href',path(href.slice(1)))
   return link?link(tokens,i,options,env,renderer):renderer.renderToken(tokens,i,options)
 }
-export function readPost(file:string,dir=blogDir,includeDrafts=process.env.REVIEW_DRAFTS==='1'){
+type Level={label:string,id:string,html?:string,component?:string}
+const slug=/^[a-z0-9]+(-[a-z0-9]+)*$/
+const review=process.env.REVIEW_DRAFTS==='1'
+function story(id:string,meta:unknown,levels:Level[],images:Set<string>){
+  if(!slug.test(id))throw Error('Invalid post slug: '+id)
+  const {draft,cover,alt,authors,paper,...fields}=post.parse(meta)
+  if(cover&&!alt?.trim())throw Error('Missing cover description in '+id)
+  return {...fields,id,draft:draft!==false,
+    levels,multi:levels.length>1,images,cover:cover?upload(cover,images):undefined,alt,
+    authors:authors?.length?authors:[{name:person.name,url:path()}],
+    paper:paper?record(paper):undefined}
+}
+export function readPost(file:string,dir=blogDir,includeDrafts=review){
   const images=new Set<string>()
   const id=file.slice(0,-3)
   const source=join(dir,'posts',file)
@@ -51,11 +66,7 @@ export function readPost(file:string,dir=blogDir,includeDrafts=process.env.REVIE
   // Explicit approval is required. Missing or malformed draft flags stay private.
   const draft=meta?.draft!==false
   if(draft && !includeDrafts)return []
-  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id))throw Error('Invalid post slug: '+file)
-  const fields=post.parse(meta)
-  const {cover,alt,engineering,research}=fields
-  if(cover&&!alt?.trim())throw Error('Missing cover description in '+file)
-  const multi=!!(engineering?.trim()||research?.trim())
+  const {engineering,research}=extraLevels.parse(meta)
   const levels=[
     {label:'Everyday',body:text.parse(match[2]),index:1},
     {label:'Engineering',body:engineering,index:2},
@@ -63,12 +74,45 @@ export function readPost(file:string,dir=blogDir,includeDrafts=process.env.REVIE
   ].filter(level=>level.body?.trim()).map(({label,body,index})=>({
     label,html:markdown.render(body!,{images}),id:id+'-'+index
   }))
-  const authors:z.infer<typeof author>[]=fields.authors?.length?fields.authors:[{name:person.name,url:path()}]
-  return [{...fields,id,draft,levels,multi,authors,images,cover:cover?upload(cover,images):undefined,
-    paper:fields.paper?record(fields.paper):undefined}]
+  return [story(id,meta,levels,images)]
 }
-export const stories=readdirSync(join(blogDir,'posts')).filter(f=>f.endsWith('.md')).flatMap(file=>{
-  try{return readPost(file)}catch(error){throw Error('Error in '+file+': '+error)}
-}).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))
+export type Story=ReturnType<typeof story>
+
+// Only the site's own source tree may supply executable article components.
+export function readEssays(root:string,includeDrafts=review){
+  if(!existsSync(root))return []
+  if(!lstatSync(root).isDirectory())throw Error('Invalid essay directory')
+  return readdirSync(root).filter(id=>!id.startsWith('.')).flatMap(id=>{
+    const dir=join(root,id)
+    if(!slug.test(id)||!lstatSync(dir).isDirectory())throw Error('Invalid essay folder: '+id)
+    const file=join(dir,'post.yaml')
+    if(!lstatSync(file).isFile())throw Error('Invalid metadata for '+id)
+    const meta=parse(readFileSync(file,'utf8'))
+    if(meta?.draft!==false&&!includeDrafts)return []
+    if(meta.engineering!=null||meta.research!=null)throw Error('Use separate level files in '+id)
+    const levels=['Everyday','Engineering','Research'].flatMap((label,i)=>{
+      const name=i===0?'index':label.toLowerCase()
+      const files=['mdx','astro'].map(ext=>name+'.'+ext).filter(f=>existsSync(join(dir,f)))
+      if(!files.length&&i>0)return []
+      if(files.length!==1||!lstatSync(join(dir,files[0])).isFile())
+        throw Error('Expected one '+name+'.mdx or '+name+'.astro file in '+id)
+      return [{label,id:id+'-'+(i+1),component:id+'/'+files[0]}]
+    })
+    return [story(id,meta,levels,new Set())]
+  })
+}
+
+export function catalog(dir:string,essays?:string){
+  const posts=readdirSync(join(dir,'posts')).filter(f=>f.endsWith('.md')).flatMap(file=>{
+    try{return readPost(file,dir)}catch(error){throw Error('Error in '+file+': '+error)}
+  })
+  const all=essays?[...posts,...readEssays(essays)]:posts
+  const ids=new Set<string>()
+  for(const item of all){
+    if(ids.has(item.id))throw Error('Duplicate blog slug: '+item.id)
+    ids.add(item.id)
+  }
+  return all.sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))
+}
+export const stories=catalog(blogDir,process.env.BLOG_DIR?undefined:resolve('content/essays'))
 export const images=new Set(stories.flatMap(story=>[...story.images]))
-export type Story=typeof stories[number]
