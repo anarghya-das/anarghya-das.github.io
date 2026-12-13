@@ -62,8 +62,8 @@ if(analytics&&!/^G-[A-Z0-9]+$/.test(analytics))throw Error('Invalid GA4 measurem
   </head>
   <body>
     <main id="top">
-      <header>
-        <a class="mark" href={path()} aria-label="Home" aria-current={home?'page':undefined}><span>@</span>das</a>
+      <header class:list={{'inner-header':!home}}>
+        {!home&&<a class="mark" href={path()} aria-label={person.name+', home'}>{person.name}</a>}
         <nav aria-label="Main">
           {Object.entries(navigation).map(([key,label])=><a href={path(key+'/')} aria-current={page===key?'page':undefined}>{label}</a>)}
           <button type="button" class="theme-toggle" aria-label="Dark mode" aria-pressed="false">

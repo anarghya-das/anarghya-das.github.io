@@ -4,7 +4,8 @@ The site should feel like a quiet research journal. A visitor should be able to 
 
 ## Visual identity
 
-- Set **@das** in italic serif type. Color the @ and the period after the homepage name with the accent. Keep the header compact and the portrait circular, in full color and separate from the artwork.
+- On the homepage, show the name once in the introduction and accent the final period. Keep the portrait circular, in full color and separate from the artwork.
+- On inner pages, set **Anarghya Das** in italic serif type as the home link. On narrow screens the name and theme toggle share the first row, with navigation below.
 - Use one continuous page surface. Separate entries with a thin rule and whitespace. Reserve outlined pills for actions and rounded panels for things that need a boundary, such as code and the artwork note.
 - Keep links descriptive. Use “See how it was created” for the animation and “Explore research” for the project list. Omit trailing arrows. Separate venue and year with a comma.
 

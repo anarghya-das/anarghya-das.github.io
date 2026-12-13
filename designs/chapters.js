@@ -14,7 +14,7 @@ function createChapterGuide(header,scroller,requestDraw){
     </button>
     <div class="current"></div>
     <div class="stops">${titles.map((label,i)=>`<button aria-label="${label}" title="${label}" data-index="${i}"></button>`).join('')}</div>`)
-  header.querySelector('.mark').after(guide)
+  header.querySelector('nav').before(guide)
   const stops=Array.from(guide.querySelectorAll('.stops button'))
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let active=-1,targets=[]
