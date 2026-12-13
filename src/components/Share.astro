@@ -1,0 +1,116 @@
+---
+import { profileIcons } from '../lib/illustrations'
+import { canonical } from '../lib/urls'
+import { shareLinks } from '../lib/sharing'
+interface Props { id:string, title:string, draft:boolean }
+const {id,title,draft}=Astro.props
+const review=draft||process.env.REVIEW_DRAFTS==='1'
+const url=review?'':canonical('blog/'+id+'/')
+const links=shareLinks(title,url)
+const icons={
+  LinkedIn:profileIcons.LinkedIn,
+  Email:profileIcons.Email,
+  X:'<path d="M3 3h5.4L21 21h-5.4zM21 3l-7.8 8.7M3 21l7.8-8.7"/>'
+}
+const channels=['LinkedIn','X','Email'] as const
+const copyLabel=review?'Copy explanation':'Copy link'
+---
+<div class="sharing" role="group" aria-label={review?'Preview tools':'Share article'} data-url={url} data-title={title}>
+  {!review&&<span class="meta">Share</span>}
+  <button type="button" hidden data-share="copy" aria-label={copyLabel} title={copyLabel}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 13.8a5 5 0 0 0 7.2.2l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7M14 10.2a5 5 0 0 0-7.2-.2l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/>
+    </svg>
+    <span>{copyLabel}</span>
+  </button>
+  {!review&&channels.map(name=>{
+    const label=name==='Email'?'Share by email':'Share on '+name
+    return <a href={links[name]} data-share={name} title={label} aria-label={label}
+      target={name==='Email'?undefined:'_blank'} rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[name]}/>
+      {name!=='X'&&<span>{name}</span>}
+    </a>
+  })}
+  {!review&&<button type="button" hidden data-share="native" title="More sharing options" aria-label="More sharing options">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>
+      <path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>
+    </svg>
+    <span>More</span>
+  </button>}
+  <output aria-live="polite"></output>
+  <textarea hidden readonly aria-label="Select and copy"></textarea>
+</div>
+
+<script>
+  import { shareLinks } from '../lib/sharing'
+  for(const group of document.querySelectorAll<HTMLElement>('.sharing')){
+    const article=group.closest('article')!
+    const {url='',title=''}=group.dataset
+    const copy=group.querySelector<HTMLButtonElement>('[data-share="copy"]')!
+    const more=group.querySelector<HTMLButtonElement>('[data-share="native"]')
+    const status=group.querySelector('output')!
+    const fallback=group.querySelector('textarea')!
+    const current=()=>article.querySelector<HTMLElement>('.explanation:not([hidden])')!
+    const address=()=>article.querySelector('.levels')?url+'#'+current().id:url
+    let timer:number
+    function notify(message:string){
+      clearTimeout(timer)
+      status.textContent=message
+      timer=window.setTimeout(()=>status.textContent='',3000)
+    }
+    function refresh(){
+      status.textContent=''
+      fallback.hidden=true
+      if(!url)return
+      const links=shareLinks(title,address())
+      for(const link of group.querySelectorAll('a')){
+        link.href=links[link.dataset.share as keyof typeof links]
+      }
+    }
+    article.addEventListener('levelchange',refresh)
+    refresh()
+    copy.hidden=false
+    copy.onclick=async()=>{
+      const level=current()
+      const payload=url?address():[title,level.innerText,article.querySelector<HTMLAnchorElement>('.basis>a')?.href].filter(Boolean).join('\n\n')
+      try{
+        await navigator.clipboard.writeText(payload)
+        if(current()===level)notify(url?'Link copied':'Explanation copied')
+      }catch{
+        if(current()!==level)return
+        fallback.value=payload
+        fallback.hidden=false
+        fallback.focus()
+        fallback.select()
+        notify('Copy the selected text')
+      }
+    }
+    fallback.onblur=()=>fallback.hidden=true
+    if(more&&typeof navigator.share==='function'){
+      more.hidden=false
+      more.onclick=async()=>{
+        try{await navigator.share({title,url:address()})}
+        catch(error){
+          if(!(error instanceof Error&&error.name==='AbortError'))notify('Try Copy link instead')
+        }
+      }
+    }
+  }
+</script>
+<style>
+  .sharing{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(12px,2.6cqw,28px);margin-top:3cqw;font-size:clamp(14px,1.75cqw,16px)}
+  .sharing :is(a,button){display:inline-flex;align-items:center;gap:.45em;min-height:44px}
+  svg{width:19px;height:19px;fill:none;color:var(--accent);stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  output{color:var(--soft);font-size:.9em}
+  output:empty{display:none}
+  textarea{flex-basis:100%;min-width:0;resize:vertical;padding:.6em;font:inherit;background:var(--sheet);color:var(--ink)}
+  @container (max-width: 640px){
+    .sharing{gap:.3em;justify-content:space-between;max-width:365px;margin-top:1.5em}
+    .sharing:not([data-url=""]) :is(a,button){justify-content:center;min-width:44px;border:1px solid var(--line);border-radius:50%}
+    .sharing:not([data-url=""]) :is(a,button) span{display:none}
+    .sharing :is(a,button):hover{border-color:currentColor}
+    output{flex-basis:100%}
+  }
+  @media print{.sharing{display:none}}
+</style>

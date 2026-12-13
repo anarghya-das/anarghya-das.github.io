@@ -18,7 +18,7 @@ export function drawing(type){
 }
 const email=`mailto:${escape(person.email_academic)}`
 const cv='download="Anarghya-Das-CV.pdf" href="'+path('anarghya_cv.pdf')+'"'
-const profileIcons={
+export const profileIcons={
   Scholar:'<path d="M1.5 9 12 3.8 22.5 9 12 14.2Z"/><path d="M5.5 11.2v5.6q6.5 5.2 13 0v-5.6M22.5 9v7"/>',
   Email:'<rect x="2.3" y="4.8" width="19.4" height="14.4" rx="2.4"/><path d="m3 6 9 7 9-7"/>',
   CV:'<path d="M13.5 2.5H6.3q-1.8 0-1.8 1.8v15.4q0 1.8 1.8 1.8h11.4q1.8 0 1.8-1.8V8.5Z"/><path d="M13.5 2.5v6h6M8.5 12.5h7m-7 4h5"/>',

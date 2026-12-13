@@ -1,6 +1,7 @@
 ---
 import essays from 'virtual:essays'
 import Site from '../../layouts/Site.astro'
+import Share from '../../components/Share.astro'
 import Resources from '../../components/Resources.astro'
 import { stories, type Story } from '../../lib/posts'
 import { path, paperPath } from '../../lib/urls'
@@ -31,12 +32,11 @@ const published=new Date(date).toLocaleDateString('en-US',{dateStyle:'long',time
       {multi&&<noscript><h2>{label}</h2></noscript>}
       {Content?<Content/>:<Fragment set:html={html}/>}
     </div>)}
-    <div class="basis">
-      {paper&&<><h3 class="meta">Based on our paper</h3><a href={paperPath(paper.id)}>{paper.title}</a></>}
-      <div class="actions">
-        {paper&&<Resources paper={paper}/>}
-        <button type="button" class="share">Copy link</button>
-      </div>
-    </div>
+    <Share id={id} title={title} draft={story.draft}/>
+    {paper&&<div class="basis">
+      <h3 class="meta">Based on our paper</h3>
+      <a href={paperPath(paper.id)}>{paper.title}</a>
+      <div class="actions"><Resources paper={paper}/></div>
+    </div>}
   </article>
 </Site>

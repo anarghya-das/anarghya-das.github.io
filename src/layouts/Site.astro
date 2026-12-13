@@ -66,7 +66,10 @@ if(analytics&&!/^G-[A-Z0-9]+$/.test(analytics))throw Error('Invalid GA4 measurem
         </nav>
       </header>
       <slot/>
-      {home?<footer data-chapter="return" aria-label="End of page"><a href="#top">Back to top</a></footer>:
+      {home||page==='blog'?
+        <footer data-chapter="return" aria-label="End of page">
+          {home?<a href="#top">Back to top</a>:<a href={path()}>Home</a>}
+        </footer>:
         <footer>
           <div><h2>Get in touch</h2><p>{site.contact}</p><Fragment set:html={shortcuts}/></div>
           <a href={path()}>Home</a>

@@ -30,8 +30,6 @@ if(search){
   revealPaper()
 }
 
-const localPreview=location.protocol==='file:'||location.hostname.endsWith('.localhost')||location.hostname==='localhost'||location.hostname==='127.0.0.1'
-const shareLabel=localPreview?'Copy explanation':document.querySelector('.levels')?'Copy link to this level':'Copy article link'
 function showLevel(level){
   const article=level.closest('article')
   for(const button of article.querySelectorAll('.levels button[aria-controls]')){
@@ -40,36 +38,13 @@ function showLevel(level){
     panel.classList.toggle('chosen',level===panel)
     button.setAttribute('aria-pressed',String(!panel.hidden))
   }
-  article.querySelector('.share').textContent=shareLabel
+  article.dispatchEvent(new Event('levelchange'))
 }
 for(const button of document.querySelectorAll('.levels button')){
   button.onclick=()=>{
     const panel=document.getElementById(button.getAttribute('aria-controls'))
     showLevel(panel)
     try{history.replaceState(null,'','#'+panel.id)}catch{}
-  }
-}
-for(const button of document.querySelectorAll('.share')){
-  button.textContent=shareLabel
-  button.onclick=async()=>{
-    const article=button.closest('article')
-    const level=article.querySelector('.explanation:not([hidden])')
-    const url=new URL(location.href)
-    if(article.querySelector('.levels'))url.hash=level.id
-    const payload=localPreview?[article.querySelector('h1').textContent,level.innerText,article.querySelector('.basis>a')?.href].filter(Boolean).join('\n\n'):url.href
-    try{
-      await navigator.clipboard.writeText(payload)
-      button.textContent=localPreview?'Explanation copied':'Link copied'
-    }catch{
-      const input=document.createElement('textarea')
-      input.value=payload
-      input.readOnly=true
-      input.setAttribute('aria-label','Select and copy')
-      input.onblur=()=>input.remove()
-      button.after(input)
-      input.focus()
-      input.select()
-    }
   }
 }
 // Keep every explanation readable when scripting is disabled.
