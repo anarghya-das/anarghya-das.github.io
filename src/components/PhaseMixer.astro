@@ -1,86 +1,199 @@
 ---
-import { waves } from '../lib/phase'
-interface Props { phase?:number }
-const {phase=60}=Astro.props
-const {traces,peak}=waves(phase)
+import { waves } from "../lib/phase";
+interface Props {
+  phase?: number;
+}
+const { phase = 60 } = Astro.props;
+const { traces, peak } = waves(phase);
 ---
+
 <phase-mixer>
   <figure>
-    <div class="legend"><span>Two inputs</span><span>Phase shift <strong>{phase}°</strong></span></div>
-    <svg viewBox="0 0 720 412" role="img" aria-label="Two sine waves above their sum, drawn at the same scale">
-      <path class="axes" d="M0 54H720 M0 160H720 M0 314H720"/>
-      {traces.map(d=><path class="wave" d={d}/>)}
+    <div class="legend">
+      <span>Two inputs</span>
+      <span>
+        Phase shift <strong>{phase}°</strong>
+      </span>
+    </div>
+    <svg
+      viewBox="0 0 720 412"
+      role="img"
+      aria-label="Two sine waves above their sum, drawn at the same scale"
+    >
+      <path class="axes" d="M0 54H720 M0 160H720 M0 314H720" />
+      {traces.map((d) => (
+        <path class="wave" d={d} />
+      ))}
     </svg>
-    <div class="legend total"><span>Sum</span><span>Peak amplitude <strong>{peak}</strong></span></div>
+    <div class="legend total">
+      <span>Sum</span>
+      <span>
+        Peak amplitude <strong>{peak}</strong>
+      </span>
+    </div>
     <div hidden class="controls">
-      <label>Phase shift
-        <input type="range" min="0" max="360" step="1" value={phase} aria-valuetext={phase+' degrees, peak amplitude '+peak}/>
+      <label>
+        Phase shift
+        <input
+          type="range"
+          min="0"
+          max="360"
+          step="1"
+          value={phase}
+          aria-valuetext={phase + " degrees, peak amplitude " + peak}
+        />
       </label>
       <button type="button">Play cycle</button>
     </div>
-    <figcaption>Each input has a peak of 1. The sum can reach 2 or disappear completely.</figcaption>
+    <figcaption>
+      Each input has a peak of 1. The sum can reach 2 or disappear completely.
+    </figcaption>
   </figure>
 </phase-mixer>
 <script>
-  import { waves } from '../lib/phase'
+  import { waves } from "../lib/phase";
   class PhaseMixer extends HTMLElement {
-    frame=0
-    connectedCallback(){
-      const input=this.querySelector('input')!
-      const play=this.querySelector('button')!
-      const [degrees,amplitude]=this.querySelectorAll('strong')
-      const paths=this.querySelectorAll('.wave')
-      const stop=()=>{
-        cancelAnimationFrame(this.frame)
-        this.frame=0
-        play.textContent='Play cycle'
-      }
-      const update=()=>{
-        const phase=input.valueAsNumber
-        const {traces,peak}=waves(phase)
-        paths[1].setAttribute('d',traces[1])
-        paths[2].setAttribute('d',traces[2])
-        degrees.textContent=phase+'°'
-        amplitude.textContent=peak
-        input.setAttribute('aria-valuetext',phase+' degrees, peak amplitude '+peak)
-      }
-      input.oninput=()=>{stop();update()}
-      play.onclick=()=>{
-        if(this.frame)return stop()
-        const start=performance.now(), initial=input.valueAsNumber
-        play.textContent='Pause'
-        const tick=(now:number)=>{
-          if(!this.getClientRects().length||document.hidden)return stop()
-          const step=Math.min(360,Math.max(0,Math.floor((now-start)/25)))
-          const next=step===360?initial:(initial+step)%360
-          if(input.valueAsNumber!==next){input.valueAsNumber=next;update()}
-          if(step===360)return stop()
-          this.frame=requestAnimationFrame(tick)
-        }
-        this.frame=requestAnimationFrame(tick)
-      }
-      update()
-      this.querySelector<HTMLElement>('.controls')!.hidden=false
+    frame = 0;
+    connectedCallback() {
+      const input = this.querySelector("input")!;
+      const play = this.querySelector("button")!;
+      const [degrees, amplitude] = this.querySelectorAll("strong");
+      const paths = this.querySelectorAll(".wave");
+      const stop = () => {
+        cancelAnimationFrame(this.frame);
+        this.frame = 0;
+        play.textContent = "Play cycle";
+      };
+      const update = () => {
+        const phase = input.valueAsNumber;
+        const { traces, peak } = waves(phase);
+        paths[1].setAttribute("d", traces[1]);
+        paths[2].setAttribute("d", traces[2]);
+        degrees.textContent = phase + "°";
+        amplitude.textContent = peak;
+        input.setAttribute(
+          "aria-valuetext",
+          phase + " degrees, peak amplitude " + peak,
+        );
+      };
+      input.oninput = () => {
+        stop();
+        update();
+      };
+      play.onclick = () => {
+        if (this.frame) return stop();
+        const start = performance.now(),
+          initial = input.valueAsNumber;
+        play.textContent = "Pause";
+        const tick = (now: number) => {
+          if (!this.getClientRects().length || document.hidden) return stop();
+          const step = Math.min(
+            360,
+            Math.max(0, Math.floor((now - start) / 25)),
+          );
+          const next = step === 360 ? initial : (initial + step) % 360;
+          if (input.valueAsNumber !== next) {
+            input.valueAsNumber = next;
+            update();
+          }
+          if (step === 360) return stop();
+          this.frame = requestAnimationFrame(tick);
+        };
+        this.frame = requestAnimationFrame(tick);
+      };
+      update();
+      this.querySelector<HTMLElement>(".controls")!.hidden = false;
     }
-    disconnectedCallback(){cancelAnimationFrame(this.frame)}
+    disconnectedCallback() {
+      cancelAnimationFrame(this.frame);
+    }
   }
-  customElements.define('phase-mixer',PhaseMixer)
+  customElements.define("phase-mixer", PhaseMixer);
 </script>
 <style>
-  phase-mixer{display:block;max-width:48rem;margin:2em auto;font-variant-numeric:tabular-nums}
-  figure{border-block:1px solid var(--line);padding:1.2em 0}
-  .legend,.controls,label{display:flex;align-items:center;justify-content:space-between;gap:1em}
-  .legend,figcaption{font-size:clamp(13px,1.7cqw,16px);color:var(--soft)}
-  .total,.total strong{color:var(--accent)}
-  strong{color:var(--ink);font-weight:500;display:inline-block;min-width:4ch;text-align:right}
-  svg{display:block;width:100%;margin:.65em 0;fill:none}
-  path{stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
-  .axes{stroke:var(--line);stroke-width:1}
-  .wave:nth-of-type(3){stroke:var(--soft);stroke-dasharray:4 4}
-  .wave:last-child{stroke:var(--accent);stroke-width:2.4}
-  .controls{margin:1.25em 0 .75em;font-size:clamp(14px,1.7cqw,17px)}
-  label{flex:1;min-width:0;white-space:nowrap}
-  input{appearance:auto;flex:1;min-width:0;width:100%;height:44px;accent-color:var(--accent);cursor:pointer}
-  button{border:1px solid var(--line);border-radius:2em;min-height:44px;min-width:7em;color:var(--accent)}
-  button:hover{border-color:currentColor}
+  phase-mixer {
+    display: block;
+    max-width: 48rem;
+    margin: 2em auto;
+    font-variant-numeric: tabular-nums;
+  }
+  figure {
+    border-block: 1px solid var(--line);
+    padding: 1.2em 0;
+  }
+  .legend,
+  .controls,
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+  }
+  .legend,
+  figcaption {
+    font-size: clamp(13px, 1.7cqw, 16px);
+    color: var(--soft);
+  }
+  .total,
+  .total strong {
+    color: var(--accent);
+  }
+  strong {
+    color: var(--ink);
+    font-weight: 500;
+    display: inline-block;
+    min-width: 4ch;
+    text-align: right;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    margin: 0.65em 0;
+    fill: none;
+  }
+  path {
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+  .axes {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .wave:nth-of-type(3) {
+    stroke: var(--soft);
+    stroke-dasharray: 4 4;
+  }
+  .wave:last-child {
+    stroke: var(--accent);
+    stroke-width: 2.4;
+  }
+  .controls {
+    margin: 1.25em 0 0.75em;
+    font-size: clamp(14px, 1.7cqw, 17px);
+  }
+  label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  input {
+    appearance: auto;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  button {
+    border: 1px solid var(--line);
+    border-radius: 2em;
+    min-height: 44px;
+    min-width: 7em;
+    color: var(--accent);
+  }
+  button:hover {
+    border-color: currentColor;
+  }
 </style>

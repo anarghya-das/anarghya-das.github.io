@@ -1,0 +1,10 @@
+node_modules/
+.astro/
+.assets/
+.review-assets/
+.runtime/
+dist/
+dist-ub/
+dist-review/
+out/
+figures/

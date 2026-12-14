@@ -35,11 +35,11 @@ Run `npm run post -- "How does ear EEG work?"`. This creates a draft under `cont
 
 Use one command per new article from this repository. Each starts as a draft.
 
-| Format | Command | Best for |
-| --- | --- | --- |
-| Markdown | `npm run post -- "Field notes"` | Text, figures and contributor drafts |
-| MDX | `npm run post -- --mdx "Reading a signal"` | Markdown with interactive Astro components |
-| Astro | `npm run post -- --astro "Inside a signal"` | A custom layout with the full width of the site |
+| Format   | Command                                       | Best for                                        |
+| -------- | --------------------------------------------- | ----------------------------------------------- |
+| Markdown | `npm run post -- "Field notes"`             | Text, figures and contributor drafts            |
+| MDX      | `npm run post -- --mdx "Reading a signal"`  | Markdown with interactive Astro components      |
+| Astro    | `npm run post -- --astro "Inside a signal"` | A custom layout with the full width of the site |
 
 For MDX and Astro, open the new folder in `content/essays/`. Its name determines the URL. Edit `post.yaml` for title, date, topic, summary and draft status. The same optional authors, cover, alt and paper fields work across formats. Keep each slug unique across the whole blog.
 

@@ -1,42 +1,93 @@
 ---
-import essays from 'virtual:essays'
-import Site from '../../layouts/Site.astro'
-import Share from '../../components/Share.astro'
-import Resources from '../../components/Resources.astro'
-import { stories, type Story } from '../../lib/posts'
-import { path, paperPath } from '../../lib/urls'
-export function getStaticPaths(){
-  return stories.map(story=>({params:{slug:story.id},props:{story}}))
+import essays from "virtual:essays";
+import Site from "../../layouts/Site.astro";
+import Share from "../../components/Share.astro";
+import Resources from "../../components/Resources.astro";
+import { stories, type Story } from "../../lib/posts";
+import { path, paperPath } from "../../lib/urls";
+export function getStaticPaths() {
+  return stories.map((story) => ({
+    params: { slug: story.id },
+    props: { story },
+  }));
 }
-interface Props { story: Story }
-const {story}=Astro.props
-const {id,topic,title,authors,levels,paper,date,cover,alt,multi}=story
-const panels=await Promise.all(levels.map(async level=>({
-  ...level, Content:level.component?(await essays[level.component]()).default:null
-})))
-const published=new Date(date).toLocaleDateString('en-US',{dateStyle:'long',timeZone:'UTC'})
+interface Props {
+  story: Story;
+}
+const { story } = Astro.props;
+const { id, topic, title, authors, levels, paper, date, cover, alt, multi } =
+  story;
+const panels = await Promise.all(
+  levels.map(async (level) => ({
+    ...level,
+    Content: level.component ? (await essays[level.component]()).default : null,
+  })),
+);
+const published = new Date(date).toLocaleDateString("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
 ---
+
 <Site page="blog" description={story.summary} story={story}>
-  <article id={id} class:list={{essay:levels[0].component?.endsWith('.astro')}}>
-    <div class="article-nav"><a href={path('blog/')}>All posts</a><span class="meta">{story.draft?'Draft / ':''}{topic}</span></div>
+  <article
+    id={id}
+    class:list={{ essay: levels[0].component?.endsWith(".astro") }}
+  >
+    <div class="article-nav">
+      <a href={path("blog/")}>All posts</a>
+      <span class="meta">
+        {story.draft ? "Draft / " : ""}
+        {topic}
+      </span>
+    </div>
     <h1>{title}</h1>
     <div class="byline">
-      <span>{authors.map((author,i)=><>{i>0 && (i===authors.length-1?' and ':', ')}{author.url?<a href={author.url}>{author.name}</a>:author.name}{author.affiliation&&' ('+author.affiliation+')'}</>)}</span>
+      <span>
+        {authors.map((author, i) => (
+          <>
+            {i > 0 && (i === authors.length - 1 ? " and " : ", ")}
+            {author.url ? <a href={author.url}>{author.name}</a> : author.name}
+            {author.affiliation && " (" + author.affiliation + ")"}
+          </>
+        ))}
+      </span>
       <time datetime={date}>{published}</time>
     </div>
-    {cover&&<img class="cover" src={cover} alt={alt}/>}
-    {multi&&<div hidden class="levels" role="group" aria-label="Choose an explanation">
-      {levels.map((level,i)=><button type="button" aria-pressed={i===0} aria-controls={level.id}>{level.label}</button>)}
-    </div>}
-    {panels.map(({id,label,Content,html})=><div class="explanation" id={id}>
-      {multi&&<noscript><h2>{label}</h2></noscript>}
-      {Content?<Content/>:<Fragment set:html={html}/>}
-    </div>)}
-    <Share id={id} title={title} draft={story.draft}/>
-    {paper&&<div class="basis">
-      <h3 class="meta">Based on our paper</h3>
-      <a href={paperPath(paper.id)}>{paper.title}</a>
-      <div class="actions"><Resources paper={paper}/></div>
-    </div>}
+    {cover && <img class="cover" src={cover} alt={alt} />}
+    {multi && (
+      <div
+        hidden
+        class="levels"
+        role="group"
+        aria-label="Choose an explanation"
+      >
+        {levels.map((level, i) => (
+          <button type="button" aria-pressed={i === 0} aria-controls={level.id}>
+            {level.label}
+          </button>
+        ))}
+      </div>
+    )}
+    {panels.map(({ id, label, Content, html }) => (
+      <div class="explanation" id={id}>
+        {multi && (
+          <noscript>
+            <h2>{label}</h2>
+          </noscript>
+        )}
+        {Content ? <Content /> : <Fragment set:html={html} />}
+      </div>
+    ))}
+    <Share id={id} title={title} draft={story.draft} />
+    {paper && (
+      <div class="basis">
+        <h3 class="meta">Based on our paper</h3>
+        <a href={paperPath(paper.id)}>{paper.title}</a>
+        <div class="actions">
+          <Resources paper={paper} />
+        </div>
+      </div>
+    )}
   </article>
 </Site>

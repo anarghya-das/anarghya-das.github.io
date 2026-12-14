@@ -1,35 +1,62 @@
-import { defineConfig } from 'astro/config'
-import mdx from '@astrojs/mdx'
-import { stories } from './src/lib/posts.ts'
-import sitemap from '@astrojs/sitemap'
-import { deployment, canonical } from './src/lib/urls.ts'
+import { defineConfig } from "astro/config";
+import mdx from "@astrojs/mdx";
+import { stories } from "./src/lib/posts.ts";
+import sitemap from "@astrojs/sitemap";
+import { deployment, canonical } from "./src/lib/urls.ts";
 
 export default defineConfig({
-  output: 'static',
+  output: "static",
   markdown: {
-    shikiConfig: { themes: { light: 'github-light-high-contrast', dark: 'github-dark' }, defaultColor: false }
+    shikiConfig: {
+      themes: { light: "github-light-high-contrast", dark: "github-dark" },
+      defaultColor: false,
+    },
   },
   site: deployment.origin,
   base: deployment.pathname,
-  outDir: process.env.REVIEW_DRAFTS==='1' ? './dist-review' : process.env.UB_BUILD ? './dist-ub' : './dist',
-  publicDir: process.env.REVIEW_DRAFTS==='1' ? './.review-assets' : './.assets',
-  trailingSlash: 'always',
-  build: { format: 'directory' },
+  outDir:
+    process.env.REVIEW_DRAFTS === "1"
+      ? "./dist-review"
+      : process.env.UB_BUILD
+        ? "./dist-ub"
+        : "./dist",
+  publicDir:
+    process.env.REVIEW_DRAFTS === "1" ? "./.review-assets" : "./.assets",
+  trailingSlash: "always",
+  build: { format: "directory" },
   // Keep drafts out of Vite's import graph, including their scripts and media.
-  vite: { plugins: [{
-    name: 'essay-components',
-    resolveId(id) { if(id==='virtual:essays')return '\0virtual:essays' },
-    load(id) {
-      if(id!=='\0virtual:essays')return
-      const entries=stories.flatMap(s=>s.levels).flatMap(({component})=>
-        component?[`"${component}": () => import("/content/essays/${component}")`]:[])
-      return 'export default {'+entries.join(',')+'}'
-    }
-  }] },
-  integrations: [mdx(),sitemap({
-    serialize(item) {
-      item.url = canonical(new URL(item.url).pathname.slice(deployment.pathname.length))
-      return item
-    }
-  })],
-})
+  vite: {
+    plugins: [
+      {
+        name: "essay-components",
+        resolveId(id) {
+          if (id === "virtual:essays") return "\0virtual:essays";
+        },
+        load(id) {
+          if (id !== "\0virtual:essays") return;
+          const entries = stories
+            .flatMap((s) => s.levels)
+            .flatMap(({ component }) =>
+              component
+                ? [
+                    `"${component}": () => import("/content/essays/${component}")`,
+                  ]
+                : [],
+            );
+          return "export default {" + entries.join(",") + "}";
+        },
+      },
+    ],
+  },
+  integrations: [
+    mdx(),
+    sitemap({
+      serialize(item) {
+        item.url = canonical(
+          new URL(item.url).pathname.slice(deployment.pathname.length),
+        );
+        return item;
+      },
+    }),
+  ],
+});

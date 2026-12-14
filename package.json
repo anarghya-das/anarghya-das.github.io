@@ -14,6 +14,8 @@
     "check": "astro check",
     "predev": "node scripts/assets.mjs",
     "prebuild": "node scripts/assets.mjs",
+    "format": "prettier --write \"**/*.{astro,css,js,json,mjs,ts}\"",
+    "format:check": "prettier --check \"**/*.{astro,css,js,json,mjs,ts}\"",
     "post": "node scripts/blog.mjs new",
     "blog:export": "node scripts/blog.mjs export",
     "test": "node --test scripts/*.test.mjs",
@@ -40,6 +42,8 @@
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^24.19.5",
     "parse5": "^8.1.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3"
   }
 }

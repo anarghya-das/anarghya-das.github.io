@@ -1,11 +1,29 @@
 ---
-import PhaseMixer from '../../../src/components/PhaseMixer.astro'
+import PhaseMixer from "../../../src/components/PhaseMixer.astro";
 ---
+
 <h2>What can a single measurement identify?</h2>
-<p>Suppose a sensor records the sum of two sources. At 180°, two equal oscillations produce the same trace as two silent sources. Move the slider a few degrees away from 180° to see how quickly that ambiguity changes.</p>
+<p>
+  Suppose a sensor records the sum of two sources. At 180°, two equal
+  oscillations produce the same trace as two silent sources. Move the slider a
+  few degrees away from 180° to see how quickly that ambiguity changes.
+</p>
 <PhaseMixer phase={180} />
-<p>For any measured sum, we can add a waveform to one source and subtract it from the other without changing the measurement. Separating the sources requires more information, such as another independent measurement or assumptions about the signals.</p>
-<aside>This illustration uses two ideal sine waves. It contains no participant recordings.</aside>
+<p>
+  For any measured sum, we can add a waveform to one source and subtract it from
+  the other without changing the measurement. Separating the sources requires
+  more information, such as another independent measurement or assumptions about
+  the signals.
+</p>
+<aside>
+  This illustration uses two ideal sine waves. It contains no participant
+  recordings.
+</aside>
 <style>
-  aside{border-left:2px solid var(--accent);padding-left:1em;color:var(--soft);margin:2em 0}
+  aside {
+    border-left: 2px solid var(--accent);
+    padding-left: 1em;
+    color: var(--soft);
+    margin: 2em 0;
+  }
 </style>

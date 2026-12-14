@@ -1,51 +1,89 @@
 ---
-import Site from '../layouts/Site.astro'
-import Teaser from '../components/Teaser.astro'
-import Publication from '../components/Publication.astro'
-import { site, person, role, affiliation, featured, highlights, papers, record } from '../lib/data'
-import { stories } from '../lib/posts'
-import { path, paperPath, postPath } from '../lib/urls'
-import { drawing, shortcuts, escape, link } from '../lib/illustrations'
-import { researchArt } from '../../designs/art.js'
-import { trialMotion } from '../../designs/trial-motion.js'
-import signals from '../../figures/ear-eeg.json'
-const listener=site.flight_studies.find((work:{id:string})=>work.id==='listener')
-const makingOf=stories.find(story=>story.id==='one-listener')
-const artwork=researchArt({
-  site,record,signals,escape,link,motion:trialMotion(signals),works:[listener],
-  storyUrl:makingOf?postPath(makingOf.id):''
-})
+import Site from "../layouts/Site.astro";
+import Teaser from "../components/Teaser.astro";
+import Publication from "../components/Publication.astro";
+import {
+  site,
+  person,
+  role,
+  affiliation,
+  featured,
+  highlights,
+  papers,
+  record,
+} from "../lib/data";
+import { stories } from "../lib/posts";
+import { path, paperPath, postPath } from "../lib/urls";
+import { drawing, shortcuts, escape, link } from "../lib/illustrations";
+import { researchArt } from "../../designs/art.js";
+import { trialMotion } from "../../designs/trial-motion.js";
+import signals from "../../figures/ear-eeg.json";
+const listener = site.flight_studies.find(
+  (work: { id: string }) => work.id === "listener",
+);
+const makingOf = stories.find((story) => story.id === "one-listener");
+const artwork = researchArt({
+  site,
+  record,
+  signals,
+  escape,
+  link,
+  motion: trialMotion(signals),
+  works: [listener],
+  storyUrl: makingOf ? postPath(makingOf.id) : "",
+});
 ---
+
 <Site page="home">
   <div class="intro" data-chapter="intro">
     <div>
       <div class="identity">
-        <div class="portrait"><img alt={person.name} src={path('portrait.jpeg')}/></div>
-        <div><div class="meta">{role.title}</div><em>{affiliation}</em></div>
+        <div class="portrait">
+          <img alt={person.name} src={path("portrait.jpeg")} />
+        </div>
+        <div>
+          <div class="meta">{role.title}</div>
+          <em>{affiliation}</em>
+        </div>
       </div>
-      <h1>{person.name}<span>.</span></h1>
+      <h1>
+        {person.name}
+        <span>.</span>
+      </h1>
       <p>{site.intro}</p>
-      <Fragment set:html={shortcuts}/>
+      <Fragment set:html={shortcuts} />
     </div>
-    <Fragment set:html={"<!-- artwork -->"+artwork+"<!-- /artwork -->"}/>
+    <Fragment set:html={"<!-- artwork -->" + artwork + "<!-- /artwork -->"} />
   </div>
   <section class="overview" data-chapter="research">
-    <div class="heading"><h2>Research applications</h2><a href={path('research/')}>Explore research</a></div>
-    {featured.map(item=><a class="project preview" href={path('research/#'+item.id)}>
-      <Fragment set:html={drawing(item.illustration)}/><span class="project-name">{item.project.short_title}</span>
-      <span class="goal">{item.goal}</span></a>)}
+    <div class="heading">
+      <h2>Research applications</h2>
+      <a href={path("research/")}>Explore research</a>
+    </div>
+    {featured.map((item) => (
+      <a class="project preview" href={path("research/#" + item.id)}>
+        <Fragment set:html={drawing(item.illustration)} />
+        <span class="project-name">{item.project.short_title}</span>
+        <span class="goal">{item.goal}</span>
+      </a>
+    ))}
   </section>
   <section class="overview" data-chapter="publications">
-    <div class="heading"><h2>Recent publications</h2><a href={path('publications/')}>View all ({papers.length})</a></div>
-    {papers.slice(0,3).map(p=><Publication paper={p} preview/>)}
+    <div class="heading">
+      <h2>Recent publications</h2>
+      <a href={path("publications/")}>View all ({papers.length})</a>
+    </div>
+    {papers.slice(0, 3).map((p) => (
+      <Publication paper={p} preview />
+    ))}
   </section>
-  <section class="overview recognition" id="recognition" data-chapter="recognition">
-    <div class="heading"><h2>Recognition</h2><a href={path('recognition/')}>All honors</a></div>
-    {highlights.map(({award,paper,label,detail})=><a class="distinction" href={paperPath(paper.id)}>
-      <span class="meta">{award.year}</span><div><h3>{label}</h3><p>{detail||award.description}</p></div></a>)}
-  </section>
-  {stories.length>0 && <section class="overview" data-chapter="blog">
-    <div class="heading"><h2>Blog</h2><a href={path('blog/')}>All posts</a></div>
-    <Teaser story={stories[0]}/>
-  </section>}
+  {stories.length > 0 && (
+    <section class="overview" data-chapter="blog">
+      <div class="heading">
+        <h2>Blog</h2>
+        <a href={path("blog/")}>All posts</a>
+      </div>
+      <Teaser story={stories[0]} />
+    </section>
+  )}
 </Site>

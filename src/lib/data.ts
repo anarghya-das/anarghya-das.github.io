@@ -1,65 +1,149 @@
-import { readFileSync } from 'node:fs'
-import { parse } from 'yaml'
-import { z } from 'zod'
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
+import { z } from "zod";
 
-const text = z.string().trim().min(1)
-const id = text.regex(/^[a-z0-9-]+$/)
-const data = (name: string) => parse(readFileSync('data/'+name+'.yaml','utf8'))
+const text = z.string().trim().min(1);
+const id = text.regex(/^[a-z0-9-]+$/);
+const data = (name: string) =>
+  parse(readFileSync("data/" + name + ".yaml", "utf8"));
 const contact = z.object({
-  name:text, email_academic:z.email(), github:z.url(), linkedin:z.url(),
-  google_scholar:z.url(), orcid:z.url().optional()
-})
-export const person = contact.parse(data('contact'))
-export const role = z.object({title:text,institution:text}).parse(
-  data('appointments').find((a:{status:string})=>a.status==='current'))
-export const affiliation = role.institution.split(' (')[0]
-export const site = data('website')
-export const media = z.array(z.object({project:text.optional(),url:z.url()})).parse(data('media'))
-export const awards = z.array(z.object({
-  id,title:text,year:z.number().optional(),description:text,video:z.url().optional()
-})).parse(data('awards'))
+  name: text,
+  email_academic: z.email(),
+  github: z.url(),
+  linkedin: z.url(),
+  google_scholar: z.url(),
+  orcid: z.url().optional(),
+});
+export const person = contact.parse(data("contact"));
+export const role = z
+  .object({ title: text, institution: text })
+  .parse(
+    data("appointments").find(
+      (a: { status: string }) => a.status === "current",
+    ),
+  );
+export const affiliation = role.institution.split(" (")[0];
+export const site = data("website");
+export const media = z
+  .array(z.object({ project: text.optional(), url: z.url() }))
+  .parse(data("media"));
+export const awards = z
+  .array(
+    z.object({
+      id,
+      title: text,
+      year: z.number().optional(),
+      description: text,
+      video: z.url().optional(),
+    }),
+  )
+  .parse(data("awards"));
 const publication = z.looseObject({
-  id,title:text,venue:text,venue_short:text.optional(),type:text,authors:text,
-  year:z.number().int(),date:text.optional(),status:text,project:text.optional(),
-  tags:z.array(text).optional(),first_author:z.boolean().default(false),
-  corresponding_author:z.boolean().optional(),extended_by:id.optional(),award:text.optional(),
-  doi:text.optional(),publisher:z.url().optional(),code:z.url().optional(),
-  pdf:text.optional(),poster:text.optional()
-})
-export type Paper = z.infer<typeof publication>
-const months='January February March April May June July August September October November December'.split(' ')
-const order=(p:Paper)=>12*p.year+months.indexOf(p.date?.split(' ')[0]||'')
-export const papers = z.array(publication).parse(data('publications').filter(
-  (p:{status:string})=>['accepted','published'].includes(p.status)
-)).sort((a,b)=>order(b)-order(a))
-export function record(key:string){
-  const paper=papers.find(p=>p.id===key)
-  if(!paper)throw Error('Unknown published work: '+key)
-  return paper
+  id,
+  title: text,
+  venue: text,
+  venue_short: text.optional(),
+  type: text,
+  authors: text,
+  year: z.number().int(),
+  date: text.optional(),
+  status: text,
+  project: text.optional(),
+  tags: z.array(text).optional(),
+  first_author: z.boolean().default(false),
+  corresponding_author: z.boolean().optional(),
+  extended_by: id.optional(),
+  award: text.optional(),
+  doi: text.optional(),
+  publisher: z.url().optional(),
+  code: z.url().optional(),
+  pdf: text.optional(),
+  poster: text.optional(),
+});
+export type Paper = z.infer<typeof publication>;
+const months =
+  "January February March April May June July August September October November December".split(
+    " ",
+  );
+const order = (p: Paper) =>
+  12 * p.year + months.indexOf(p.date?.split(" ")[0] || "");
+export const papers = z
+  .array(publication)
+  .parse(
+    data("publications").filter((p: { status: string }) =>
+      ["accepted", "published"].includes(p.status),
+    ),
+  )
+  .sort((a, b) => order(b) - order(a));
+export function record(key: string) {
+  const paper = papers.find((p) => p.id === key);
+  if (!paper) throw Error("Unknown published work: " + key);
+  return paper;
 }
-const projects = [...data('engineering'),...data('projects')]
-const projectInfo=z.object({
-  short_title:text,technologies:z.array(text),description:text,related_publications:z.array(text).optional()
-})
-export const featured = z.array(z.object({
-  project:id, illustration:text,goal:text,contribution:text.optional(),result:text.optional(),
-  figure:z.object({paper:id,alt:text,caption:text,credit:text}).optional()
-})).parse(site.featured).map(item=>{
-  const project=projectInfo.parse(projects.find(p=>p.id===item.project))
-  const id=item.project.replace(/-engineering$/,'')
-  const links=papers.filter(p=>p.project===id||project.related_publications?.includes(p.id))
-  return {...item,id,project,links}
-})
-export const highlights = z.array(z.object({
-  award:id, paper:id, label:text,detail:text.optional()
-})).parse(site.recognition).map(item=>{
-  const award=awards.find(a=>a.id===item.award)
-  if(!award)throw Error('Unknown award: '+item.award)
-  return {...item,award,paper:record(item.paper)}
-})
-export const examples=z.array(z.object({
-  paper:id,topic:text,question:text,finding:text,limit:text
-})).parse(site.interpretation).map(item=>({...item,paper:record(item.paper)}))
-export const openResearch=z.array(z.object({
-  title:text,paper:id,description:text
-})).parse(site.open_research)
+const projects = [...data("engineering"), ...data("projects")];
+const projectInfo = z.object({
+  short_title: text,
+  technologies: z.array(text),
+  description: text,
+  related_publications: z.array(text).optional(),
+});
+export const featured = z
+  .array(
+    z.object({
+      project: id,
+      illustration: text,
+      goal: text,
+      contribution: text.optional(),
+      result: text.optional(),
+      figure: z
+        .object({ paper: id, alt: text, caption: text, credit: text })
+        .optional(),
+    }),
+  )
+  .parse(site.featured)
+  .map((item) => {
+    const project = projectInfo.parse(
+      projects.find((p) => p.id === item.project),
+    );
+    const id = item.project.replace(/-engineering$/, "");
+    const links = papers.filter(
+      (p) => p.project === id || project.related_publications?.includes(p.id),
+    );
+    return { ...item, id, project, links };
+  });
+export const highlights = z
+  .array(
+    z.object({
+      award: id,
+      paper: id,
+      label: text,
+      detail: text.optional(),
+    }),
+  )
+  .parse(site.recognition)
+  .map((item) => {
+    const award = awards.find((a) => a.id === item.award);
+    if (!award) throw Error("Unknown award: " + item.award);
+    return { ...item, award, paper: record(item.paper) };
+  });
+export const examples = z
+  .array(
+    z.object({
+      paper: id,
+      topic: text,
+      question: text,
+      finding: text,
+      limit: text,
+    }),
+  )
+  .parse(site.interpretation)
+  .map((item) => ({ ...item, paper: record(item.paper) }));
+export const openResearch = z
+  .array(
+    z.object({
+      title: text,
+      paper: id,
+      description: text,
+    }),
+  )
+  .parse(site.open_research);

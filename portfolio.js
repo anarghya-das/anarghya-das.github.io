@@ -1,63 +1,88 @@
-const search=document.querySelector('.search')
-if(search){
-  const field=search.querySelector('input')
-  const records=Array.from(document.querySelectorAll('.record'))
-  const buttons=document.querySelectorAll('[data-filter]')
-  let group='all'
-  function filter(){
-    const terms=field.value.trim().toLowerCase().split(/\s+/)
-    let count=0
-    for(const record of records){
-      const text=(record.textContent+' '+record.dataset.tags).toLowerCase()
-      const match=group==='all'||group===record.dataset.group||(group==='lead'&&record.dataset.lead==='true')
-      record.hidden=!match||!terms.every(term=>text.includes(term))
-      if(!record.hidden)count++
+const search = document.querySelector(".search");
+if (search) {
+  const field = search.querySelector("input");
+  const records = Array.from(document.querySelectorAll(".record"));
+  const buttons = document.querySelectorAll("[data-filter]");
+  let group = "all";
+  function filter() {
+    const terms = field.value.trim().toLowerCase().split(/\s+/);
+    let count = 0;
+    for (const record of records) {
+      const text = (
+        record.textContent +
+        " " +
+        record.dataset.tags
+      ).toLowerCase();
+      const match =
+        group === "all" ||
+        group === record.dataset.group ||
+        (group === "lead" && record.dataset.lead === "true");
+      record.hidden = !match || !terms.every((term) => text.includes(term));
+      if (!record.hidden) count++;
     }
-    search.querySelector('output').textContent=count?count+' of '+records.length:'No matches'
-    for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.filter===group))
+    search.querySelector("output").textContent = count
+      ? count + " of " + records.length
+      : "No matches";
+    for (const button of buttons)
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.filter === group),
+      );
   }
-  for(const button of buttons)button.onclick=()=>{group=button.dataset.filter;filter()}
-  field.oninput=filter
-  window.addEventListener('pageshow',filter)
-  function revealPaper(){
-    const selected=document.getElementById(location.hash.slice(1))
-    if(!selected?.matches('.record'))return
-    if(selected.hidden){group='all';field.value='';filter()}
-    selected.scrollIntoView({block:'start'})
+  for (const button of buttons)
+    button.onclick = () => {
+      group = button.dataset.filter;
+      filter();
+    };
+  field.oninput = filter;
+  window.addEventListener("pageshow", filter);
+  function revealPaper() {
+    const selected = document.getElementById(location.hash.slice(1));
+    if (!selected?.matches(".record")) return;
+    if (selected.hidden) {
+      group = "all";
+      field.value = "";
+      filter();
+    }
+    selected.scrollIntoView({ block: "start" });
   }
-  window.addEventListener('hashchange',revealPaper)
-  filter()
-  revealPaper()
+  window.addEventListener("hashchange", revealPaper);
+  filter();
+  revealPaper();
 }
 
-function showLevel(level){
-  const article=level.closest('article')
-  for(const button of article.querySelectorAll('.levels button[aria-controls]')){
-    const panel=document.getElementById(button.getAttribute('aria-controls'))
-    panel.hidden=level!==panel
-    panel.classList.toggle('chosen',level===panel)
-    button.setAttribute('aria-pressed',String(!panel.hidden))
+function showLevel(level) {
+  const article = level.closest("article");
+  for (const button of article.querySelectorAll(
+    ".levels button[aria-controls]",
+  )) {
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    panel.hidden = level !== panel;
+    panel.classList.toggle("chosen", level === panel);
+    button.setAttribute("aria-pressed", String(!panel.hidden));
   }
-  article.dispatchEvent(new Event('levelchange'))
+  article.dispatchEvent(new Event("levelchange"));
 }
-for(const button of document.querySelectorAll('.levels button')){
-  button.onclick=()=>{
-    const panel=document.getElementById(button.getAttribute('aria-controls'))
-    showLevel(panel)
-    try{history.replaceState(null,'','#'+panel.id)}catch{}
-  }
+for (const button of document.querySelectorAll(".levels button")) {
+  button.onclick = () => {
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    showLevel(panel);
+    try {
+      history.replaceState(null, "", "#" + panel.id);
+    } catch {}
+  };
 }
 // Keep every explanation readable when scripting is disabled.
-for(const tabs of document.querySelectorAll('.levels')){
-  tabs.hidden=false
-  showLevel(tabs.closest('article').querySelector('.explanation'))
+for (const tabs of document.querySelectorAll(".levels")) {
+  tabs.hidden = false;
+  showLevel(tabs.closest("article").querySelector(".explanation"));
 }
-function loadLevel(){
-  const target=document.getElementById(location.hash.slice(1))
-  if(target?.matches('.explanation')){
-    showLevel(target)
-    window.scrollTo(0,0)
+function loadLevel() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches(".explanation")) {
+    showLevel(target);
+    window.scrollTo(0, 0);
   }
 }
-window.addEventListener('hashchange',loadLevel)
-loadLevel()
+window.addEventListener("hashchange", loadLevel);
+loadLevel();

@@ -1,10 +1,15 @@
 ---
-import type { Paper } from '../lib/data'
-import { resourceLinks } from '../../library.js'
-import { path } from '../lib/urls'
-import { link } from '../lib/illustrations'
-interface Props { paper: Paper }
-const {paper}=Astro.props
-const html=resourceLinks(paper,(url:string,label:string)=>link(url.startsWith('papers/')?path(url):url,label))
+import type { Paper } from "../lib/data";
+import { resourceLinks } from "../../library.js";
+import { path } from "../lib/urls";
+import { link } from "../lib/illustrations";
+interface Props {
+  paper: Paper;
+}
+const { paper } = Astro.props;
+const html = resourceLinks(paper, (url: string, label: string) =>
+  link(url.startsWith("papers/") ? path(url) : url, label),
+);
 ---
-<Fragment set:html={html}/>
+
+<Fragment set:html={html} />

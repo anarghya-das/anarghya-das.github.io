@@ -1,2 +1,11 @@
 /* Fill the existing header rule without changing the header's height. */
-header::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0));pointer-events:none}
+header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  pointer-events: none;
+}
