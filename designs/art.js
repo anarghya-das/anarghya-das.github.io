@@ -1,3 +1,5 @@
+import { electrodes } from "./trial-motion.js";
+
 // The homepage print and optional studies use published figure data.
 export function researchArt({
   site,
@@ -8,17 +10,21 @@ export function researchArt({
   works,
   storyUrl = "",
   showChoices = false,
+  replay = false,
   motion = /** @type {number[][] | null} */ (null),
   flock = null,
 }) {
   const credit = site.chapter_signal;
   const source = record(credit.paper);
   const single = works.length === 1;
+  const showFlockPicker =
+    !replay && works.some((work) => work.id === "listener");
   const attribution = (work) =>
     link("https://doi.org/" + source.doi, work.credit || credit.credit);
   return `<div class="print${showChoices ? "" : " listening"}" role="group" aria-label="${single ? escape(works[0].title) : "Moving prints"}">
     <canvas width="1040" height="1040" role="img"></canvas>
     <div class="print-tools">
+      ${showFlockPicker ? '<button type="button" class="clear-flock" hidden></button>' : ""}
       <button class="playback" type="button" aria-label="Pause animation"></button>
       <button class="about" type="button" aria-expanded="false" aria-label="About the artwork" aria-controls="print-note">i</button>
     </div>
@@ -30,6 +36,14 @@ export function researchArt({
           ) => `<div data-note="${work.id}" data-alt="${escape(work.alt)}" hidden>
         <h2>${escape(work.title)}</h2><p>${escape(work.story)}</p>
         ${work.timing ? `<p>${escape(work.timing)}</p>` : ""}
+        ${
+          showFlockPicker && work.id === "listener"
+            ? `<div class="flocks" role="group" aria-label="Highlight a flock">
+          <span>Follow a flock</span>
+          ${electrodes.map((label, i) => `<button type="button" data-channel="${i}" aria-pressed="false">${label}</button>`).join("")}
+        </div>`
+            : ""
+        }
         ${
           storyUrl
             ? `<a href="${escape(storyUrl)}">See how it was created</a>`
@@ -48,6 +62,11 @@ export function researchArt({
   .print-tools{position:absolute;right:0;bottom:48px;display:flex;gap:7px}
   .print-tools button{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;border:1px solid var(--line);color:var(--soft);background:var(--sheet)}
   .print button:hover,.print button[aria-expanded=true]{color:var(--accent);border-color:currentColor}
+  .print-tools .clear-flock{display:flex;gap:6px;width:auto;padding:0 11px;border-radius:2em;font:13px var(--mono);color:var(--accent)}
+  .print-tools [hidden]{display:none}
+  .flocks{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px;margin:0 0 9px;font:14px var(--sans)}
+  .flocks button{min-width:34px;min-height:36px;font:13px var(--mono);color:var(--accent)}
+  .flocks button[aria-pressed=true],.flocks button:hover{text-decoration:underline;text-underline-offset:4px}
   .print .about{font:italic bold 17px/1 var(--serif)}
   #print-note{position:absolute;right:0;bottom:90px;width:min(100%,330px);border:1px solid var(--line);border-radius:12px;padding:17px;background:var(--sheet);box-shadow:0 10px 30px #33221312;box-sizing:border-box}
   #print-note h2{font:26px/1.1 var(--serif);letter-spacing:-.03em;margin:0;color:var(--accent)}
@@ -71,7 +90,7 @@ export function researchArt({
   .listening #print-note{bottom:42px;max-height:max(235px,calc(100% - 46px))}
   @container(max-width:550px){.intro .listening{max-width:365px}}
   </style>
-  <script>(${drawPrints.toString()})(${JSON.stringify([signals.L4, signals.L5, signals.L7, signals.L8])},${JSON.stringify(motion)},${JSON.stringify(flock)})</script>`;
+  <script>(${drawPrints.toString()})(${JSON.stringify(electrodes.map((key) => signals[key]))},${JSON.stringify(motion)},${JSON.stringify(flock)})</script>`;
 }
 
 function drawPrints(traces, motion, flock) {
@@ -781,6 +800,20 @@ function drawPrints(traces, motion, flock) {
       return lerp(path[j], path[j + 1], x - j) / path[steps];
     };
   }
+  // Depth is illustrative. Keep it independent of the measured envelope and clock.
+  const gaze = { x: 0, y: 0, targetX: 0, targetY: 0 };
+  function center() {
+    gaze.targetX = gaze.targetY = 0;
+  }
+  if (root.querySelector('[data-note="listener"]')) {
+    canvas.addEventListener("pointermove", (event) => {
+      if (!playing || reduced.matches || event.pointerType !== "mouse") return;
+      const bounds = canvas.getBoundingClientRect();
+      gaze.targetX = (event.clientX - bounds.left) / bounds.width - 0.5;
+      gaze.targetY = (event.clientY - bounds.top) / bounds.height - 0.5;
+    });
+    canvas.addEventListener("pointerleave", center);
+  }
   function listener() {
     const face = silhouette();
     const clocks = channels.map(travelClock);
@@ -859,8 +892,10 @@ function drawPrints(traces, motion, flock) {
         phase = (t / 7.5) * TAU;
       const glow = sat(min(t - 1, 6 - t) / 0.12);
       ink.drawImage(face, 0, 0, 1040, 960, 0, 0, 520, 480);
+      ink.globalAlpha = selected < 0 ? 1 : 0.45;
       ink.drawImage(silk, 0, 0, 520, 520);
       for (let k = 0; k < 4; k++) {
+        const weight = selected < 0 || k === selected ? 1 : 0.09;
         const level = amplitude(channels[k], t);
         const travel = clocks[k](t);
         const dustColor = tint(dyes[k], colors.spark, glow);
@@ -872,18 +907,25 @@ function drawPrints(traces, motion, flock) {
             sweep(k, u) +
             d.offset * (0.62 + level * 0.65) +
             3 * sin(phase + d.phase);
-          ink.globalAlpha = sat((y - 20) / 30) * (0.34 + 0.46 * glow);
+          ink.globalAlpha = weight * sat((y - 20) / 30) * (0.34 + 0.46 * glow);
           dot(ink, x, y, d.r, dustColor);
         }
         for (const b of streams[k]) {
           const u = (travel + b.start) % 1;
           const drift = sin(TAU * u + b.drift);
-          const x = 148 + u * 354;
+          // Large birds pass closer to the viewer. The profile stays fixed.
+          const depth = (b.size - 3) / 8;
+          const offset = depth * u;
+          const x = 148 + u * 354 + 24 * gaze.x * offset;
           const y =
-            sweep(k, u, 0) + b.spread * (0.62 + 0.75 * level) + drift * 8;
-          const r = b.size * (0.18 + 1.36 * u);
+            sweep(k, u, 0) +
+            b.spread * (0.62 + 0.75 * level) +
+            drift * 8 +
+            18 * gaze.y * offset;
+          const r = b.size * (0.18 + 1.36 * u) * (1 + 0.13 * depth * drift);
           const a = b.heading - 0.33 + 0.36 * cos(6.8 * u + k * 1.31);
           ink.globalAlpha =
+            weight *
             sat((y - 20) / 35) *
             sat(u * 4) *
             sat((1 - u) * 6) *
@@ -1182,6 +1224,51 @@ function drawPrints(traces, motion, flock) {
     time = 0;
   // The article adds a scrubber. Keep playback and its trace cursor on one clock.
   const replay = root.closest("[data-listener-replay]");
+  const clear = root.querySelector(".clear-flock");
+  const controls = (replay || root).querySelectorAll("[data-channel]");
+  const lines = replay?.querySelectorAll("[data-trace]");
+  const label = replay?.querySelector("[data-electrode]");
+  let selected = -1;
+  // The essay compares three moments on L8 when no individual trace is selected.
+  const readingChannel = () => (selected < 0 ? 3 : selected);
+  function highlight(index) {
+    selected = index;
+    controls.forEach((button, i) =>
+      button.setAttribute("aria-pressed", String(i === index)),
+    );
+    lines?.forEach((line, i) =>
+      line.classList.toggle("dim", index >= 0 && i !== index),
+    );
+    if (clear) {
+      clear.hidden = index < 0;
+      if (index >= 0) {
+        const channel = controls[index].textContent;
+        clear.textContent = channel + " ×";
+        clear.setAttribute(
+          "aria-label",
+          "Show all flocks, currently following " + channel,
+        );
+      }
+    }
+    if (label) label.textContent = controls[index < 0 ? 3 : index].textContent;
+  }
+  for (const button of controls) {
+    button.onclick = () => {
+      const index = Number(button.dataset.channel);
+      highlight(selected === index ? -1 : index);
+      if (!replay) {
+        explain(false);
+        (selected < 0 ? info : clear).focus({ preventScroll: true });
+      }
+      draw();
+    };
+  }
+  if (clear)
+    clear.onclick = () => {
+      highlight(-1);
+      info.focus({ preventScroll: true });
+      draw();
+    };
   const slider = replay?.querySelector("input");
   const cursor = replay?.querySelector("[data-cursor]");
   const readout = replay?.querySelector("[data-time]");
@@ -1200,17 +1287,22 @@ function drawPrints(traces, motion, flock) {
   function draw() {
     if (slider) {
       const t = (time / 3) % 7.5;
-      const label = (t - 1).toFixed(2) + " s";
+      const stamp = (t - 1).toFixed(2) + " s";
       slider.value = t;
-      const sd = motion[3][floor(t * 4)];
+      const sd = motion[readingChannel()][floor(t * 4)];
       variation.textContent = sd;
       slider.setAttribute(
         "aria-valuetext",
-        label + " relative to sound onset, L8 variation " + sd + " microvolts",
+        stamp +
+          " relative to sound onset, " +
+          label.textContent +
+          " variation " +
+          sd +
+          " microvolts",
       );
       cursor.setAttribute("x1", t * 100);
       cursor.setAttribute("x2", t * 100);
-      readout.textContent = label;
+      readout.textContent = stamp;
     }
     ink.setTransform(2, 0, 0, 2, 0, 0);
     ink.clearRect(0, 0, 520, 520);
@@ -1222,6 +1314,8 @@ function drawPrints(traces, motion, flock) {
     if (now - last >= 1000 / 24) {
       if (last) time += (now - last) / 1000;
       last = now;
+      gaze.x = lerp(gaze.x, gaze.targetX, 0.18);
+      gaze.y = lerp(gaze.y, gaze.targetY, 0.18);
       draw();
     }
     frame = requestAnimationFrame(tick);
@@ -1257,6 +1351,7 @@ function drawPrints(traces, motion, flock) {
         String(button.dataset.print === name),
       );
     canvas.setAttribute("aria-label", caption.dataset.alt);
+    highlight(-1);
     active = painters[name];
     time = motion && reduced.matches ? 10.125 : 0;
     repaint();
@@ -1299,6 +1394,8 @@ function drawPrints(traces, motion, flock) {
     window.addEventListener("hashchange", () => choose(location.hash.slice(1)));
   document.addEventListener("visibilitychange", update);
   reduced.onchange = (e) => {
+    center();
+    gaze.x = gaze.y = 0;
     playing = !e.matches;
     update();
   };

@@ -6,6 +6,8 @@ import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { catalog, readEssays } from "../src/lib/posts.ts";
 import { waves } from "../src/lib/phase.ts";
+import { surfaceProjection } from "../src/lib/phase-surface.ts";
+import { electrodes, trialMotion } from "../designs/trial-motion.js";
 
 test("interactive drafts, custom Astro stories and Markdown share one catalog", async (t) => {
   const cwd = await mkdtemp(join(tmpdir(), "portfolio-essays-"));
@@ -63,4 +65,45 @@ test("phase mixer uses the same scale at reinforcement and cancellation", () => 
   assert.equal(waves(180).peak, "0.00");
   assert.match(waves(180).traces[2], /^(?:[ML]\d+ 314\.00)+$/);
   assert.equal(waves(360).peak, "2.00");
+});
+
+test("a half turn cancels at every point during playback", () => {
+  for (const travel of [0, Math.PI / 3, Math.PI, 5.5]) {
+    const { traces, sum } = waves(180, travel);
+    assert.notEqual(traces[0], traces[1]);
+    assert.ok(sum.every((value) => value === 0));
+    assert.ok(waves(0, travel).sum.some((value) => value > 1.99));
+  }
+});
+
+test("the projected sum stays in bounds and repeats the same waveform in depth", () => {
+  for (const depth of [0, 0.25, 0.5, 0.75, 1]) {
+    const project = surfaceProjection(depth);
+    const offset = project(0, 0, -1).sub(project(0, 0, 1));
+    for (const x of [0, 0.5, 1])
+      for (const y of [-2, 0, 2]) {
+        const front = project(x, y, 1),
+          back = project(x, y, -1);
+        for (const p of [front, back]) {
+          assert.ok(p.x >= 0 && p.x <= 720);
+          assert.ok(p.y >= 0 && p.y <= 300);
+        }
+        assert.ok(back.sub(front).distanceTo(offset) < 1e-10);
+      }
+  }
+});
+
+test("each flock reads the matching electrode at the three replay markers", async () => {
+  const signals = JSON.parse(await readFile("figures/ear-eeg.json", "utf8"));
+  const motion = trialMotion(signals);
+  const markers = [-0.12, 0.12, 2.38].map((t) => Math.floor((t + 1) * 4));
+  const readings = Object.fromEntries(
+    electrodes.map((key, i) => [key, markers.map((j) => motion[i][j])]),
+  );
+  assert.deepEqual(readings, {
+    L4: [3, 4, 7],
+    L5: [3, 3, 6],
+    L7: [3, 2, 6],
+    L8: [8, 2, 9],
+  });
 });

@@ -11,6 +11,9 @@ const out = process.env.REVIEW_DRAFTS === "1" ? ".review-assets" : ".assets";
 await rm(out, { force: true, recursive: true });
 await mkdir(join(out, "figures"), { recursive: true });
 await writeLibrary(papers, ".", out);
+if (stories.some((story) => story.id === "phase-cancellation")) {
+  await copyFile("node_modules/three/LICENSE", join(out, "three-LICENSE.txt"));
+}
 const fontDir = join(out, "fonts");
 await mkdir(fontDir);
 await copyFile("src/styles/type.css", join(fontDir, "type.css"));

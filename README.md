@@ -109,7 +109,7 @@ The optional `--concepts` build includes `art.html#bloom`, `art.html#flight` and
 
 One Listener is the standalone homepage artwork. The pause and info buttons sit beside the portrait illustration. The optional `--concepts` build preserves the links `flight.html#listener` and `flight.html#chorus` for viewing each print separately. Their captions live in `flight_studies` in `data/website.yaml`. Both use published figures from [Das et al.](https://doi.org/10.1038/s41598-026-80432-1) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
-In One Listener, each of four curves in Figure 2a shapes a flight path. The same 250 ms measurements used for the poppy below control each flock’s forward speed and spread. Gold marks the sound during the silent 22.5 second loop.
+In One Listener, each of four curves in Figure 2a shapes a flight path. The same 250 ms measurements used for the poppy below control each flock’s forward speed and spread. Gold marks the sound during the silent 22.5 second loop. Open the artwork note to follow one flock. In the article, select a channel label to highlight its birds and read the variation for that channel. Select it again to restore the full view. Bird size and pointer depth are illustrative.
 
 In Thirty-Four Voices, one bird represents each dot in Figure 2c. The relative heights from the garden set how far each bird rises and falls. The 18 second rhythm, positions, colors and wingbeats are artistic choices. The dots are summary measures, so this view does not replay recordings.
 

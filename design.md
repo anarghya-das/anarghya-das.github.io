@@ -5,6 +5,7 @@ The site should feel like a quiet research journal. A visitor should be able to 
 ## Visual identity
 
 - On the homepage, show the name once in the introduction and accent the final period. Keep the portrait circular, in full color and separate from the artwork.
+- The [homepage mark](src/components/HomeMark.astro) links back to the top. Its copper wavelet and single swift are decorative. Hover or keyboard focus sends one ripple through the lines and one beat through the wings. When the large name passes behind the sticky header, replace the mark with the italic name. Keep the header height fixed. With reduced motion, switch instantly and skip the ripple and wingbeat.
 - On inner pages, set **Anarghya Das** in italic serif type as the home link. On narrow screens the name and theme toggle share the first row, with navigation below.
 - Use one continuous page surface. Separate entries with a thin rule and whitespace. Reserve outlined pills for actions and rounded panels for things that need a boundary, such as code and the artwork note.
 - Keep links descriptive. Use “See how it was created” for the animation and “Explore research” for the project list. Omit trailing arrows. Separate venue and year with a comma.
@@ -78,7 +79,13 @@ Each article shows its own topic, headline and authors. With a cover, keep the s
 
 The sticky header’s bottom rule doubles as a [reading progress indicator](src/styles/scroll.css). Keep smaller transitions brief and use motion to explain a change. Respect reduced motion, expose playback controls and stop drawing while the artwork is offscreen.
 
-The [homepage artwork](designs/art.js) and [article replay](src/content/essays/one-listener/Replay.astro) share one renderer. Four measured traces guide the flocks. The profile, wingbeats and colors are artistic choices. When introducing another data-driven visual, explain what was measured, what was drawn and how the reader can explore it.
+Use a 180 ms crossfade when the browser supports transitions between documents. The shared head opts in before external styles load. A reader changing explanation levels gets a short reveal. Leave normal links, scrolling and hash navigation intact. On hover or keyboard focus, a single pulse travels through the ear, waveform or mug sketch. Skip these effects when the reader requests reduced motion.
+
+The [homepage artwork](designs/art.js) and [article replay](src/content/essays/one-listener/Replay.astro) share one renderer. Four measured traces guide the flocks. The profile, wingbeats, colors and depth are artistic choices. While playing, larger birds respond more to mouse movement. Keep the face still. Disable parallax when paused or when reduced motion is on. The artwork note and the replay’s trace labels let readers follow one flock without moving the clock. The replay reports variation for the selected channel and defaults to L8 when all are visible.
+
+The [phase mixer](src/components/PhaseMixer.astro) shows two ideal inputs and their sum. Keep the same amplitude scale in the static SVG and the interactive 2D view. The 3D view uses Three.js projection math and a canvas. Depth repeats the sum for illustration. The front edge carries the signal. Start still, preserve the phase across view and theme changes, and stop playback offscreen. Keep the renderer out of unrelated pages.
+
+When introducing another data-driven visual, explain what was measured, what was drawn and how the reader can explore it.
 
 ## Before merging a visual change
 

@@ -437,6 +437,9 @@ footer > a {
   font-size: clamp(14px, 1.88cqw, 18px);
 }
 @media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) {
+    animation-duration: 180ms;
+  }
   @keyframes reveal {
     from {
       transform: translateY(4px);
@@ -453,15 +456,39 @@ footer > a {
   #print-note {
     animation: reveal 0.2s ease-out;
   }
-  .plus:after,
-  .sketch {
+  .plus:after {
     transition: transform 0.32s ease;
   }
-  .preview:hover .sketch {
-    transform: translateY(-2px);
+  .levels button {
+    transition:
+      color 180ms,
+      border-color 180ms;
   }
   .explanation.chosen {
-    animation: reveal 0.28s ease-out;
+    animation: reveal 220ms ease-out;
+  }
+
+  /* A single ripple travels through the existing strokes. */
+  @keyframes ripple {
+    45% {
+      transform: var(--pulse);
+      opacity: 0.48;
+    }
+  }
+  .sketch .echo {
+    --pulse: translateX(-2px) scaleY(1.12);
+  }
+  .sketch .wave {
+    --pulse: scaleY(1.48);
+  }
+  .sketch .band {
+    --pulse: translateY(-2px);
+  }
+  :is(.project, .study):is(:hover, :focus-within)
+    .sketch
+    :is(.wave, .band, .echo) {
+    transform-origin: center;
+    animation: ripple 380ms ease-in-out calc(var(--step) * 32ms);
   }
 }
 @container (max-width:820px) {
@@ -499,13 +526,13 @@ footer > a {
   .theme-toggle svg {
     width: 17px;
   }
-  .inner-header {
+  .site-header {
     flex-direction: column;
     align-items: start;
     gap: 12px;
     padding: 14px 0;
   }
-  .inner-header .theme-toggle {
+  .site-header .theme-toggle {
     position: absolute;
     top: 14px;
     right: 0;

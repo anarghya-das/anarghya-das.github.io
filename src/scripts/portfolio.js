@@ -51,14 +51,14 @@ if (search) {
   revealPaper();
 }
 
-function showLevel(level) {
+function showLevel(level, animate = false) {
   const article = level.closest("article");
   for (const button of article.querySelectorAll(
     ".levels button[aria-controls]",
   )) {
     const panel = document.getElementById(button.getAttribute("aria-controls"));
     panel.hidden = level !== panel;
-    panel.classList.toggle("chosen", level === panel);
+    panel.classList.toggle("chosen", animate && level === panel);
     button.setAttribute("aria-pressed", String(!panel.hidden));
   }
   article.dispatchEvent(new Event("levelchange"));
@@ -66,7 +66,7 @@ function showLevel(level) {
 for (const button of document.querySelectorAll(".levels button")) {
   button.onclick = () => {
     const panel = document.getElementById(button.getAttribute("aria-controls"));
-    showLevel(panel);
+    showLevel(panel, true);
     try {
       history.replaceState(null, "", "#" + panel.id);
     } catch {}

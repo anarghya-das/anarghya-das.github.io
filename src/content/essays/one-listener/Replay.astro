@@ -1,6 +1,6 @@
 ---
 import { researchArt } from "../../../../designs/art.js";
-import { trialMotion } from "../../../../designs/trial-motion.js";
+import { electrodes, trialMotion } from "../../../../designs/trial-motion.js";
 import signals from "../../../../figures/ear-eeg.json";
 import { site, record } from "../../../lib/data";
 import { escape, link } from "../../../lib/illustrations";
@@ -16,10 +16,11 @@ const artwork = researchArt({
   link,
   motion: trialMotion(signals),
   works: [listener],
+  replay: true,
 });
-const traces = Object.entries(signals).map(([key, points]) => ({
+const traces = electrodes.map((key) => ({
   key,
-  path: points
+  path: signals[key]
     .map(([t, v], i) => (i ? "L" : "M") + (t + 1000) / 10 + " " + -v / 7)
     .join(""),
 }));
@@ -29,7 +30,15 @@ const traces = Object.entries(signals).map(([key, points]) => ({
   <noscript>
     <style is:inline>
       [data-listener-replay]
-        :is(.print, .clock, input, .moments, [data-cursor], .instructions) {
+        :is(
+          .print,
+          .clock,
+          input,
+          .moments,
+          [data-cursor],
+          .instructions,
+          .labels button
+        ) {
         display: none;
       }
       [data-listener-replay] .replay {
@@ -44,9 +53,20 @@ const traces = Object.entries(signals).map(([key, points]) => ({
         <span data-time>−1.00 s</span>
       </div>
       <div class="plot">
-        <div class="labels" aria-hidden="true">
-          {traces.map(({ key }) => (
-            <span>{key}</span>
+        <div
+          class="labels"
+          role="group"
+          aria-label="Highlight a trace and its flock"
+        >
+          {traces.map(({ key }, i) => (
+            <>
+              <button type="button" data-channel={i} aria-pressed="false">
+                {key}
+              </button>
+              <noscript>
+                <span>{key}</span>
+              </noscript>
+            </>
           ))}
         </div>
         <svg
@@ -56,7 +76,7 @@ const traces = Object.entries(signals).map(([key, points]) => ({
         >
           <rect x="100" width="500" height="400" fill="#e8a446" opacity=".17" />
           {traces.map(({ path }, i) => (
-            <g transform={"translate(0 " + (50 + 100 * i) + ")"}>
+            <g data-trace transform={"translate(0 " + (50 + 100 * i) + ")"}>
               <path d="M0 0H750" stroke="var(--line)" />
               <path
                 d={path}
@@ -97,7 +117,7 @@ const traces = Object.entries(signals).map(([key, points]) => ({
           </button>
         ))}
         <span>
-          L8 <span data-variation></span> µV
+          <span data-electrode>L8</span> <span data-variation></span> µV
         </span>
       </div>
     </div>
@@ -106,8 +126,9 @@ const traces = Object.entries(signals).map(([key, points]) => ({
   <figcaption>
     The shading marks the sound window.{" "}
     <span class="instructions">
-      The L8 value measures variation over a quarter second. Drag the slider or
-      pick a time to pause. Press play to resume.
+      Select a trace label to follow its flock and see its variation over a
+      quarter second. Select it again to show all four. Drag the slider or pick
+      a time to pause. Press play to resume.
     </span>
   </figcaption>
 </figure>
@@ -171,6 +192,30 @@ const traces = Object.entries(signals).map(([key, points]) => ({
     white-space: nowrap;
     flex-direction: column;
     justify-content: space-around;
+  }
+  .labels button {
+    min-width: 34px;
+    flex: 1;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .labels button:hover,
+  .labels button[aria-pressed="true"] {
+    color: var(--ink);
+    background: var(--code-bg);
+  }
+  .labels button[aria-pressed="true"] {
+    box-shadow: inset 2px 0 var(--accent);
+    text-decoration: none;
+  }
+  .dim {
+    opacity: 0.24;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-trace] {
+      transition: opacity 0.18s;
+    }
   }
   .plot svg {
     display: block;
