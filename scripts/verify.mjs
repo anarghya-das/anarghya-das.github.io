@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { parse } from 'parse5'
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
-import { canonical, deployment } from '../src/lib/urls.ts'
+import { canonical, deployment, path } from '../src/lib/urls.ts'
 import { stories } from '../src/lib/posts.ts'
 
 const out=process.env.REVIEW_DRAFTS==='1'?'dist-review':process.env.UB_BUILD?'dist-ub':'dist'
@@ -18,6 +18,7 @@ for(const file of readdirSync(out,{recursive:true})){
   const html=read(file)
   const ids=new Set()
   let themeButtons=0
+  let cvLinks=0
   let preview
   const route=file.replace(/index\.html$/,'')
   docs.set(file,ids)
@@ -25,6 +26,11 @@ for(const file of readdirSync(out,{recursive:true})){
   function visit(node){
     const a=Object.fromEntries((node.attrs||[]).map(({name,value})=>[name,value]))
     if(a.property==='og:image')preview=a.content
+    if(node.tagName==='a'&&a.href===path('anarghya_cv.pdf')){
+      assert.equal(a.target,'_blank',file+' CV tab')
+      assert(a.rel?.split(' ').includes('noopener')&&!('download' in a),file+' CV link')
+      cvLinks++
+    }
     if(node.tagName==='button'&&a.class==='theme-toggle'){
       assert(a['aria-label']&&a['aria-pressed']!=null,file+' theme accessibility')
       themeButtons++
@@ -43,6 +49,10 @@ for(const file of readdirSync(out,{recursive:true})){
   visit(parse(html))
   if(html.includes('content="noindex"'))continue
   assert.equal(themeButtons,1,file+' theme toggle')
+  if(html.includes('class="shortcuts"'))assert.equal(cvLinks,1,file+' CV shortcut')
+  assert(html.includes('rel="icon" type="image/png" sizes="64x64" href="'+path('favicon.png')+'"'),file+' png favicon')
+  assert(html.includes('rel="icon" href="'+path('favicon.ico')+'"'),file+' ico favicon')
+  assert(html.includes('rel="apple-touch-icon" sizes="180x180" href="'+path('apple-touch-icon.png')+'"'),file+' touch icon')
   assert(html.includes('rel="canonical" href="'+canonical(route)+'"'),file+' canonical')
   assert(sitemap.includes('<loc>'+canonical(route)+'</loc>'),file+' sitemap')
   assert(html.includes('application/ld+json'),file+' metadata')
@@ -61,4 +71,9 @@ for(const [from,to] of links){
 }
 for(const story of stories)assert(feed.includes(canonical('blog/'+story.id+'/')),'Missing from RSS: '+story.id)
 assert.equal([...docs.keys()].filter(f=>/^blog\/[^/]+\/index.html$/.test(f)).length,stories.length)
+for(const [icon,size] of [['favicon.png',64],['apple-touch-icon.png',180]]){
+  const meta=await sharp(join(out,icon)).metadata()
+  assert.deepEqual([meta.width,meta.height],[size,size],icon+' size')
+}
+assert(readFileSync(join(out,'favicon.ico')).subarray(0,6).equals(Buffer.from([0,0,1,0,2,0])),'favicon.ico header')
 console.log('Verified',docs.size,'HTML files,',links.length,'references and',stories.length,'posts for',deployment.href)

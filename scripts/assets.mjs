@@ -28,6 +28,29 @@ for (const [family,variants] of Object.entries({
 }
 for(const file of ['portrait.jpeg','scroll.js','portfolio.js','analytics.js'])
   await copyFile(file,join(out,file))
+// Generate portrait favicons matching the homepage avatar crop.
+const portraitCrop={left:180,top:164,width:440,height:440}
+const roundIcon=size=>sharp('portrait.jpeg').extract(portraitCrop).resize(size,size)
+  .composite([{input:Buffer.from(`<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${size/2}" fill="#fff"/></svg>`),blend:'dest-in'}])
+  .png().toBuffer()
+await sharp('portrait.jpeg').extract(portraitCrop).resize(180,180).png().toFile(join(out,'apple-touch-icon.png'))
+await writeFile(join(out,'favicon.png'),await roundIcon(64))
+const icoFrames=await Promise.all([16,32].map(async size=>({size,data:await roundIcon(size)})))
+const icoHeader=Buffer.alloc(6+16*icoFrames.length)
+icoHeader.writeUInt16LE(1,2)
+icoHeader.writeUInt16LE(icoFrames.length,4)
+let icoOffset=icoHeader.length
+icoFrames.forEach(({size,data},index)=>{
+  const entry=6+16*index
+  icoHeader[entry]=size
+  icoHeader[entry+1]=size
+  icoHeader.writeUInt16LE(1,entry+4)
+  icoHeader.writeUInt16LE(32,entry+6)
+  icoHeader.writeUInt32LE(data.length,entry+8)
+  icoHeader.writeUInt32LE(icoOffset,entry+12)
+  icoOffset+=data.length
+})
+await writeFile(join(out,'favicon.ico'),Buffer.concat([icoHeader,...icoFrames.map(f=>f.data)]))
 await copyFile('downloads/anarghya_cv.pdf',join(out,'anarghya_cv.pdf'))
 for(const {id,figure} of featured){
   if(!figure)continue

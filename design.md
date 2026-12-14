@@ -49,9 +49,15 @@ Center the page in a 1120 px maximum width with `clamp(20px, 5vw, 68px)` side pa
 
 ## CV and résumés
 
+Keep one CV link in every contact row. Clicking it opens `anarghya_cv.pdf` in a new tab (`target="_blank"`, no `download` attribute) so visitors can read or download it using their browser's PDF viewer.
+
 Use pure white (`#FFFFFF`) for PDF pages. Keep the Light palette for text, icons, links and dividers. Set the name in 36 pt Iowan Old Style, section headings in 17 pt and subheadings in 14 pt. Reserve Iowan Old Style italic for emphasis such as project affiliations and publication venues. Use Source Sans 3 for body text and contact links. Set dates and locations in 8.5 pt IBM Plex Mono and page numbers in 8 pt.
 
 Keep a single reading order. Pair each contact icon with a selectable text link. Omit a document label beside the name. Embed the fonts and check that names, contact details, employers, roles and dates extract as readable text. Keep each résumé within two pages.
+
+## Favicon
+
+Generate `favicon.png` (64 by 64 circular crop), `favicon.ico` (16 and 32 pixel circular crops) and `apple-touch-icon.png` (180 by 180 square crop) from `portrait.jpeg` at build time using the same face framing as the homepage avatar. Link them on every page across both GitHub Pages and Buffalo.
 
 ## Page patterns
 
@@ -61,6 +67,8 @@ Keep a single reading order. Pair each contact icon with a selectable text link.
 - **Blog** pairs each title with a concise summary. Each article has its own URL. Use Everyday, Engineering and Research levels when each adds a distinct explanation. [Sharing controls](src/components/Share.astro) preserve the selected level. The blog and article footers contain only Home.
 
 ## Link previews
+
+The [card generator](scripts/cards.mjs) renders text separately from the browser. Apply typography and palette changes there too. Use the same font roles as the site and verify the actual fonts available on the build host. Use the documented fallback when a preferred face is unavailable.
 
 [Social cards](scripts/cards.mjs) are 1200 by 630 pixels and use the light palette. Home, Research, Publications, Recognition and the Blog index share the full-height portrait. Keep the name on two lines and use the tagline from the website data.
 
@@ -74,8 +82,12 @@ The [homepage artwork](designs/art.js) and [article replay](content/essays/one-l
 
 ## Before merging a visual change
 
+- Unless explicitly scoped, apply the change wherever the affected element appears. Check component styles, SVG and canvas labels, print styles, downloads and generated images as well as the shared CSS.
+- Regenerate and inspect the profile card and every article card. Check fonts, wrapping and clipping at 1200 by 630. Confirm each page's `og:image` points to the intended card.
 - Check both modes at phone, tablet and desktop widths. Include a 320 px viewport. Keep the header usable and wide code or tables within the article.
 - Navigate by keyboard. Keep the 2 px focus outline, label icon buttons and pair color changes with a visible or programmatic state.
 - Switch themes during playback and while paused. Check the trace colors, information panel, code blocks and saved preference after reload.
 - Test reduced motion and confirm the article still reads in order with JavaScript disabled.
 - Run `npm run check`, `npm test`, and `npm run build:sites`. See the [project README](README.md) for preview instructions.
+
+After publishing, fetch the pages, downloads and preview images from GitHub Pages and Buffalo separately. Check the response bodies against the release. An HTTP 200 response with an empty body fails verification.

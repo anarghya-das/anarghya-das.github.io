@@ -2,6 +2,7 @@
 
 ## Decisions to preserve
 
+- Apply design changes everywhere by default unless the request explicitly limits their scope. A single example does not narrow the request. Check shared styles, local overrides, artwork, both themes, every page and article, downloads and all generated link previews. Update [design.md](design.md) and follow its verification checklist. Report any gaps.
 - This is one portfolio for two addresses. Keep GitHub Pages and the Buffalo mirror aligned on every website update. Build both from the same revision. GitHub Pages is the primary search and sharing address. Buffalo has a path prefix and an existing CV bookmark that must keep working.
 - The audience includes industry R&D teams. Lead with wearable sensing and interpretable AI. Hearing and speech are examples. Keep measured results separate from proposed clinical uses.
 - Use the warm light palette on first visit, even on a dark device. Honor an explicit Charcoal choice across visits. Keep the color portrait and One Listener artwork separate. The artwork represents published signals and artistic choices. Never include raw participant data.

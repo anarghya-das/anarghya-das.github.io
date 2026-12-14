@@ -17,7 +17,6 @@ export function drawing(type){
   return `<svg class="sketch" viewBox="0 0 68 66" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">${art[type]||art.sound}</svg>`
 }
 const email=`mailto:${escape(person.email_academic)}`
-const cv='download="Anarghya-Das-CV.pdf" href="'+path('anarghya_cv.pdf')+'"'
 export const profileIcons={
   Scholar:'<path d="M1.5 9 12 3.8 22.5 9 12 14.2Z"/><path d="M5.5 11.2v5.6q6.5 5.2 13 0v-5.6M22.5 9v7"/>',
   Email:'<rect x="2.3" y="4.8" width="19.4" height="14.4" rx="2.4"/><path d="m3 6 9 7 9-7"/>',
@@ -31,7 +30,7 @@ function shortcut(label,attributes){
 export const shortcuts=`<div class="shortcuts" role="group" aria-label="Profiles and contact">
   ${shortcut('Scholar',`href="${escape(person.google_scholar)}" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar"`)}
   ${shortcut('Email',`href="${email}"`)}
-  ${shortcut('CV',`${cv} aria-label="Download CV (PDF)"`)}
+  ${shortcut('CV',`href="${path('anarghya_cv.pdf')}" target="_blank" rel="noopener noreferrer" aria-label="Open CV (PDF)"`)}
   ${shortcut('GitHub',`href="${escape(person.github)}" target="_blank" rel="noopener noreferrer"`)}
   ${shortcut('LinkedIn',`href="${escape(person.linkedin)}" target="_blank" rel="noopener noreferrer"`)}
 </div>`

@@ -51,6 +51,7 @@ export async function buildConcepts({out,navigation,person,role,affiliation,site
     await Bun.write(join(out,id+'.html'),`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${name} | ${id==='folio'?'Folio':'Trace'}</title>
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <meta name="robots" content="noindex"><link rel="stylesheet" href="concepts.css"><script defer src="concepts.js"></script><link rel="stylesheet" href="scroll.css"><script defer src="scroll.js"></script></head>
 <body id="top"><div class="concept ${id}"><div class="wrap">${content}
 <div class="compare"><span>Compare designs</span><a href="index.html">One Listener</a><a href="${other.toLowerCase()}.html">${other}</a></div>

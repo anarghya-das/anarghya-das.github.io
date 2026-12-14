@@ -44,6 +44,9 @@ if(analytics&&!/^G-[A-Z0-9]+$/.test(analytics))throw Error('Invalid GA4 measurem
     <meta name="color-scheme" content="light"/>
     <script is:inline set:html={theme}/>
     <title>{title}</title>
+    <link rel="icon" type="image/png" sizes="64x64" href={path('favicon.png')}/>
+    <link rel="icon" href={path('favicon.ico')} sizes="any"/>
+    <link rel="apple-touch-icon" sizes="180x180" href={path('apple-touch-icon.png')}/>
     <link rel="stylesheet" href={path('fonts/type.css')}/>
     {review&&<meta name="robots" content="noindex,nofollow"/>}
     <meta name="description" content={description}/>
