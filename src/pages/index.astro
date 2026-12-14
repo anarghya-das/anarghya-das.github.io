@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import portrait from "../../portrait.jpeg";
 import Site from "../layouts/Site.astro";
 import Teaser from "../components/Teaser.astro";
 import Publication from "../components/Publication.astro";
@@ -38,7 +40,15 @@ const artwork = researchArt({
     <div>
       <div class="identity">
         <div class="portrait">
-          <img alt={person.name} src={path("portrait.jpeg")} />
+          <Image
+            src={portrait}
+            alt={person.name}
+            width={480}
+            format="webp"
+            quality={85}
+            loading="eager"
+            fetchpriority="high"
+          />
         </div>
         <div>
           <div class="meta">{role.title}</div>

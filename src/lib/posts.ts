@@ -37,7 +37,7 @@ function upload(url: string, images: Set<string>) {
   )
     throw Error("Use an image from /uploads/ with a URL-safe filename: " + url);
   images.add(url.slice(1));
-  return path(url.slice(1));
+  return path(url.slice(1) + ".webp");
 }
 const markdown = new MarkdownIt({ html: false });
 const image = markdown.renderer.rules.image!;

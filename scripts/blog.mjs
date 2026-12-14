@@ -15,7 +15,7 @@ if (action === "new") {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
   if (!slug)
-    throw Error("Provide a title, for example npm run post -- How do we hear?");
+    throw Error("Provide a title, for example bun run post -- How do we hear?");
   const post = join(root, "posts", slug + ".md");
   const folder = resolve("content/essays", slug);
   if (existsSync(post) || existsSync(folder))

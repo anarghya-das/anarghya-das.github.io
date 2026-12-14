@@ -1,9 +1,12 @@
 ---
+import { Image } from "astro:assets";
+import { basename, join } from "node:path";
+import sharp from "sharp";
 import essays from "virtual:essays";
 import Site from "../../layouts/Site.astro";
 import Share from "../../components/Share.astro";
 import Resources from "../../components/Resources.astro";
-import { stories, type Story } from "../../lib/posts";
+import { blogDir, stories, type Story } from "../../lib/posts";
 import { path, paperPath } from "../../lib/urls";
 export function getStaticPaths() {
   return stories.map((story: Story) => ({
@@ -19,6 +22,14 @@ type StoryAuthor = Story["authors"][number];
 const { story }: Props = Astro.props;
 const { id, topic, title, authors, levels, paper, date, cover, alt, multi } =
   story;
+const coverMetadata = cover
+  ? await sharp(
+      join(blogDir, "uploads", basename(cover).replace(/\.webp$/, "")),
+    ).metadata()
+  : null;
+if (cover && (!coverMetadata?.width || !coverMetadata.height))
+  throw Error("Could not read dimensions for article cover: " + cover);
+const coverSrc = cover;
 const panels = await Promise.all(
   levels.map(async (level: StoryLevel) => ({
     ...level,
@@ -56,7 +67,18 @@ const published = new Date(date).toLocaleDateString("en-US", {
       </span>
       <time datetime={date}>{published}</time>
     </div>
-    {cover && <img class="cover" src={cover} alt={alt} />}
+    {cover && coverSrc && coverMetadata && (
+      <Image
+        class="cover"
+        src={coverSrc}
+        alt={alt ?? ""}
+        width={coverMetadata.width}
+        height={coverMetadata.height}
+        format="webp"
+        quality={85}
+        loading="lazy"
+      />
+    )}
     {multi && (
       <div
         hidden

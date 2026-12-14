@@ -6,29 +6,29 @@ See the [design guide](design.md) for the light and Charcoal palettes, typograph
 
 ## Run locally
 
-Use Node.js 24 and npm at the root of this repository. The build is self-contained. It includes the data, published articles, artwork, photos, figures, CV, paper downloads and package lockfile.
+Use Bun 1.4.4 and Node.js 24 at the root of this repository. The build is self-contained. It includes the data, published articles, artwork, photos, figures, CV, paper downloads and `bun.lock`.
 
 ```sh
-npm ci
-npm run check
-npm test
-npm run build:sites
-npm run preview
+bun install --frozen-lockfile
+bun run check
+bun test scripts/*.test.mjs
+bun run build:sites
+bun run preview
 ```
 
-Use `npm run dev` for local development. Restart it after changing the YAML or blog files so the build can regenerate assets and reread the records. Use HTTP to open the site because links include the hosting path.
+Use `bun run dev` for local development. Restart it after changing the YAML or blog files so the build can regenerate assets and reread the records. Use HTTP to open the site because links include the hosting path.
 
 If you also use Bun, `bun build.js` copies a fresh production build to `out/` for local preview. Add `--concepts` to include the optional art studies and homepage designs. Neither production build includes the concepts.
 
 ## Write and review a post
 
-Run `npm run post -- "How does ear EEG work?"`. This creates a draft under `content/blog/posts`. The filename determines the URL. Keep it stable when editing the title. Keep private drafts in the editorial workspace. Draft flags hide posts from builds but cannot hide files committed to a public repository.
+Run `bun run post -- "How does ear EEG work?"`. This creates a draft under `content/blog/posts`. The filename determines the URL. Keep it stable when editing the title. Keep private drafts in the editorial workspace. Draft flags hide posts from builds but cannot hide files committed to a public repository.
 
 - Set the title, summary, topic and date. Both migrated explainers use their first repository date, 2026-12-12. Change it if the actual publication date differs.
 - Use the Markdown body for a regular article. For explainers it becomes Everyday. Add Engineering and Research in the optional rich text fields. The existing posts demonstrate the format.
 - Omit authors to use the site owner. For collaborations list all authors in order with optional affiliations and profile URLs. Set `paper` to a published record ID from `data/publications.yaml` to add citations and reciprocal links.
-- Store images in `content/blog/uploads` with simple filenames such as `behind-ear.webp`. Use `![Description](/uploads/behind-ear.webp)` in Markdown. A cover also needs an alt description. Only referenced images are copied. Use `/research/` for site links. The build adds the Buffalo prefix.
-- Run `npm run review` and `npm run review:serve` for a loopback preview with drafts. Rebuild after changes. Keep `dist-review` private. Only files with an explicit `draft: false` enter normal builds. Dates order posts and do not schedule publication.
+- Store images in `content/blog/uploads` with simple filenames such as `behind-ear.webp`. Use `![Description](/uploads/behind-ear.webp)` in Markdown. A cover also needs an alt description. Only referenced images are copied and converted to WebP for page delivery. Use `/research/` for site links. The build adds the Buffalo prefix.
+- Run `bun run review` and `bun run review:serve` for a loopback preview with drafts. Rebuild after changes. Keep `dist-review` private. Only files with an explicit `draft: false` enter normal builds. Dates order posts and do not schedule publication.
 - To unpublish, mark a post as a draft or remove its file and rebuild. When replacing files on a manual host, remove the old generated post and unused media there too.
 
 ## Interactive articles and visual essays
@@ -37,9 +37,9 @@ Use one command per new article from this repository. Each starts as a draft.
 
 | Format   | Command                                       | Best for                                        |
 | -------- | --------------------------------------------- | ----------------------------------------------- |
-| Markdown | `npm run post -- "Field notes"`             | Text, figures and contributor drafts            |
-| MDX      | `npm run post -- --mdx "Reading a signal"`  | Markdown with interactive Astro components      |
-| Astro    | `npm run post -- --astro "Inside a signal"` | A custom layout with the full width of the site |
+| Markdown | `bun run post -- "Field notes"`             | Text, figures and contributor drafts            |
+| MDX      | `bun run post -- --mdx "Reading a signal"`  | Markdown with interactive Astro components      |
+| Astro    | `bun run post -- --astro "Inside a signal"` | A custom layout with the full width of the site |
 
 For MDX and Astro, open the new folder in `content/essays/`. Its name determines the URL. Edit `post.yaml` for title, date, topic, summary and draft status. The same optional authors, cover, alt and paper fields work across formats. Keep each slug unique across the whole blog.
 
@@ -58,21 +58,21 @@ Move the slider until the sum disappears.
 For a three-level explainer, add `engineering.mdx` and `research.mdx` beside the index. Each level can also be a custom `.astro` component. Use one file per level. See [the phase cancellation draft](content/essays/phase-cancellation/) for a mixed example. The index becomes Everyday. Omit the extra files for a single article.
 
 - Use relative image imports for essay illustrations. For internal links, import `path` from `../../../src/lib/urls` and use `<a href={path('research/')}>Research</a>` so Buffalo's URL prefix works. Give custom elements and headings unique IDs across levels.
-- Run `npm run drafts` and open the local URL printed in the terminal. Visit `/blog/phase-cancellation/` for the example. Stop with Ctrl+C and rerun after edits. For live editing, use `REVIEW_DRAFTS=1 npm run dev -- --host 127.0.0.1` and restart after metadata changes.
+- Run `bun run drafts` and open the local URL printed in the terminal. Visit `/blog/phase-cancellation/` for the example. Stop with Ctrl+C and rerun after edits. For live editing, use `REVIEW_DRAFTS=1 bun run dev -- --host 127.0.0.1` and restart after metadata changes.
 - For publication, set `draft: false`, check both builds and push the reviewed website changes to `main`. A public Git commit exposes the source of any drafts included in it.
 - MDX and Astro can execute code. Review changes before running them. The separate editorial export, `BLOG_DIR` previews and acceptance commands only handle Markdown and its media. Add interactive elements in the website repository after editorial review.
 
 ## Collaborators and Pages CMS
 
-The local editorial configuration lives in `content/blog/.pages.yml`. To prepare a new private content repository, run `npm run blog:export -- /path/to/new-folder`. This copies only the editor configuration, Markdown posts and uploads, including drafts. Without a target path the command creates an ignored `editor` folder. Use the contents of that folder as the root of a separate private repository. Connect [Pages CMS](https://pagescms.org/docs/guides/collaborators/) to that repository only. Invite contributors there. Editors can change or delete the exposed entries. They do not need access to this portfolio or its deployment credentials.
+The local editorial configuration lives in `content/blog/.pages.yml`. To prepare a new private content repository, run `bun run blog:export -- /path/to/new-folder`. This copies only the editor configuration, Markdown posts and uploads, including drafts. Without a target path the command creates an ignored `editor` folder. Use the contents of that folder as the root of a separate private repository. Connect [Pages CMS](https://pagescms.org/docs/guides/collaborators/) to that repository only. Invite contributors there. Editors can change or delete the exposed entries. They do not need access to this portfolio or its deployment credentials.
 
-Review a checkout of their edits with `BLOG_DIR=/absolute/path/to/editor npm run review`, followed by `npm run review:serve`. Run `BLOG_DIR=/absolute/path/to/editor npm run blog:accept -- post-slug` to import a reviewed article, set its draft flag to false and copy its referenced images into this project. The command defaults to the local `editor` folder. It leaves the editorial copy untouched. Review removals separately. Inspect the diff, run the tests and build, and merge the reviewed changes into the website source branch. This handoff keeps the editorial copy separate from deployment. No external editor account or repository is created by these commands.
+Review a checkout of their edits with `BLOG_DIR=/absolute/path/to/editor bun run review`, followed by `bun run review:serve`. Run `BLOG_DIR=/absolute/path/to/editor bun run blog:accept -- post-slug` to import a reviewed article, set its draft flag to false and copy its referenced images into this project. The command defaults to the local `editor` folder. It leaves the editorial copy untouched. Review removals separately. Inspect the diff, run the tests and build, and merge the reviewed changes into the website source branch. This handoff keeps the editorial copy separate from deployment. No external editor account or repository is created by these commands.
 
 ## SEO, analytics and releases
 
-- `npm run build` writes `dist/` for https://anarghya-das.github.io/. For a project path, prefix the command with `SITE_URL=https://anarghya-das.github.io/portfolio/`.
-- `npm run build:ub` writes `dist-ub/` for https://www.acsu.buffalo.edu/~anarghya/. A Buffalo release uses the contents of that directory in `public_html`. Back up the existing site first. Check the CV, personal contact information and distribution rights for each paper and poster before uploading.
-- Use `npm run build:sites` for a release. It builds both targets, sets GitHub Pages as the canonical URL for the mirror and checks that the outputs match after accounting for hosting paths, analytics host, Astro's base-path-specific asset hashes and the legacy CV alias. The build generates a sitemap, RSS, social images, structured data and redirects for old article links. Submit the primary `sitemap-index.xml` to Search Console. A personal Buffalo directory cannot control the host's root robots file.
+- `bun run build` writes `dist/` for https://anarghya-das.github.io/. For a project path, prefix the command with `SITE_URL=https://anarghya-das.github.io/portfolio/`.
+- `bun run build:ub` writes `dist-ub/` for https://www.acsu.buffalo.edu/~anarghya/. A Buffalo release uses the contents of that directory in `public_html`. Back up the existing site first. Check the CV, personal contact information and distribution rights for each paper and poster before uploading.
+- Use `bun run build:sites` for a release. It builds both targets, sets GitHub Pages as the canonical URL for the mirror and checks that the outputs match after accounting for hosting paths, analytics host, Astro's base-path-specific asset hashes and the legacy CV alias. The build generates a sitemap, RSS, social images, structured data and redirects for old article links. Submit the primary `sitemap-index.xml` to Search Console. A personal Buffalo directory cannot control the host's root robots file.
 - Copy `.env.example` to `.env.local` to set public Google Analytics and Search Console identifiers. Leave them blank to disable. The analytics script runs only on the configured hostname. It measures reading level choices, sharing clicks, CV clicks, publication links, email and GitHub clicks. Review privacy and consent requirements before enabling it. No secret belongs in a public variable.
 - CI checks both outputs before publishing. With `PUBLISH_PORTFOLIO=true`, a release on the default branch deploys `dist/` to GitHub Pages and saves the matching Buffalo build as `buffalo-<commit SHA>` for 14 days. With `PUBLISH_BUFFALO=true`, the `publish-buffalo` job also uploads that build to Buffalo with `scripts/deploy-buffalo.sh` and compares every uploaded file with the public site. With `BUFFALO_PRUNE=true` it then removes files the build no longer contains, so Buffalo mirrors the release. Without `PUBLISH_BUFFALO`, upload by hand. Verify both public addresses before reporting them in sync.
 

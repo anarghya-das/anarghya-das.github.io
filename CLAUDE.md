@@ -13,9 +13,18 @@
 
 - This repository is public and must build on its own. When it is checked out inside the portfolio workspace, change professional records in the parent YAML and run the parent's sync script. A direct edit to exported data here can disappear at the next sync. Record the updated website commit in the parent after a release.
 - Pages CMS is a separate private drafting space. Import only reviewed posts and referenced media. Draft flags cannot make files private in Git history. Keep private instructions, credentials and unpublished work out of this repository.
-- Use Node 24. Run `npm run check`, `npm test` and `npm run build:sites` before release. See [README.md](README.md) for the publishing workflow. Distinguish a successful build from a verified deployment at each address.
+- Use Bun 1.4.4 and Node 24. Run `bun run check`, `bun test scripts/*.test.mjs` and `bun run build:sites` before release. See [README.md](README.md) for the publishing workflow. Distinguish a successful build from a verified deployment at each address.
 
 ## Formatting
 
-- Format website code with Prettier and `prettier-plugin-astro`. Run `npm run format` before finishing code changes and `npm run format:check` to verify them. The commands cover Astro, JavaScript, TypeScript, CSS and JSON, but not prose or YAML data.
+- Format website code with Prettier and `prettier-plugin-astro`. Run `bun run format` before finishing code changes and `bun run format:check` to verify them. The commands cover Astro, JavaScript, TypeScript, CSS and JSON, but not prose or YAML data.
 - Existing code often uses single quotes, omits semicolons and compresses expressions and markup onto fewer lines. Prettier uses double quotes, semicolons, spaces around operators, trailing commas and consistent wrapping and indentation. The Astro plugin applies that formatting to both frontmatter and Astro markup. Formatting must not change behavior or editorial content.
+
+## Astro practices
+
+- Prefer Astro components and server-rendered HTML. Add client-side JavaScript only for interaction that needs it, and keep it small. Respect reduced-motion settings and avoid shipping browser code for build-time work.
+- Use Astro's `Image` from `astro:assets` for local or public raster images. Use `Picture` when multiple output formats or art direction are useful. Supply meaningful alt text, preserve intrinsic dimensions, and set responsive widths and `sizes` when an image needs multiple resolutions. Lazy-load below-the-fold images; prioritize only genuine above-the-fold LCP images.
+- Dynamic uploads generated into the configured public directory may use `Image` with their root-relative public URL and dimensions read from the validated source file. Do not hardcode the Buffalo prefix or host. Native `<img>` markup is only acceptable for HTML emitted by Markdown or external content that Astro cannot compile into a component; keep alt text and lazy loading there, and explain any exception.
+- Keep strict TypeScript enabled. Give callbacks and data boundaries real types, validate external YAML/content with the existing Zod schemas, and surface invalid data with actionable errors instead of `any`, silent defaults or broad catches.
+- Reuse shared URL, content, and layout helpers. Keep public professional records in their YAML source, respect the parent export boundary, and do not duplicate data in page templates.
+- Before finishing, run `bun run format:check`, `bun run check`, `bun test scripts/*.test.mjs` and `bun run build:sites`. Check image output and links in both base paths when changing assets or URL generation.

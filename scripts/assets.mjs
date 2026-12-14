@@ -94,7 +94,9 @@ for (const file of images) {
     (await lstat(join(blogDir, "uploads"))).isSymbolicLink()
   )
     throw Error("Invalid blog upload " + file);
-  await sharp(source, { animated: true }).toFile(join(out, file));
+  await sharp(source, { animated: true })
+    .webp({ quality: 85, effort: 5 })
+    .toFile(join(out, file + ".webp"));
 }
 await writeFile(join(out, ".nojekyll"), "");
 await writeFile(

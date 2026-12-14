@@ -47,6 +47,10 @@ test("editorial lifecycle and publishing boundaries", async (t) => {
   assert.equal(edited.stories[0].levels.length, 3);
   assert.equal(edited.stories[0].paper.id, "scirep-2026");
   assert.doesNotMatch(edited.stories[0].levels[0].html, /<script>/);
+  assert.match(
+    edited.stories[0].levels[0].html,
+    /src="\/uploads\/test\.png\.webp"/,
+  );
   assert.deepEqual([...edited.images], ["uploads/test.png"]);
   await save({ ...published, paper: "missing" });
   await assert.rejects(load, /Unknown published work/);

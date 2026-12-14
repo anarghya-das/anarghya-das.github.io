@@ -88,6 +88,6 @@ The [homepage artwork](designs/art.js) and [article replay](content/essays/one-l
 - Navigate by keyboard. Keep the 2 px focus outline, label icon buttons and pair color changes with a visible or programmatic state.
 - Switch themes during playback and while paused. Check the trace colors, information panel, code blocks and saved preference after reload.
 - Test reduced motion and confirm the article still reads in order with JavaScript disabled.
-- Run `npm run check`, `npm test`, and `npm run build:sites`. See the [project README](README.md) for preview instructions.
+- Run `bun run check`, `bun test scripts/*.test.mjs`, and `bun run build:sites`. See the [project README](README.md) for preview instructions.
 
 After publishing, fetch the pages, downloads and preview images from GitHub Pages and Buffalo separately. Check the response bodies against the release. An HTTP 200 response with an empty body fails verification.
