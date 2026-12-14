@@ -62,7 +62,7 @@ Generate `favicon.png` (64 by 64 circular crop), `favicon.ico` (16 and 32 pixel 
 
 ## Page patterns
 
-- **Home** leads with identity, research interests and Scholar, Email, CV, GitHub and LinkedIn. Follow with research applications, recent publications, recognition and the latest post. End with Back to top.
+- **Home** leads with identity, research interests and Scholar, Email, CV, GitHub and LinkedIn. Follow with research applications, recent publications, recognition and the latest post. End with the shared Get in touch section, its five contact links and Back to top.
 - **Research** gives each project a question, an objective, a figure when useful and links to related work. Distinguish what the study found from what remains uncertain.
 - **Publications** prioritizes scannable titles, venue, date and authors. Keep search, filters, paper downloads and citation actions easy to find. **Recognition** has its own page. Both pages and Research include Get in touch.
 - **Blog** pairs each title with a concise summary. Each article has its own URL. Use Everyday, Engineering and Research levels when each adds a distinct explanation. [Sharing controls](src/components/Share.astro) preserve the selected level. The blog and article footers contain only Home.

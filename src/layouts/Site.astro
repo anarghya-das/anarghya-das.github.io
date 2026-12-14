@@ -203,20 +203,19 @@ if (analytics && !/^G-[A-Z0-9]+$/.test(analytics))
         </nav>
       </header>
       <slot />
-      {home || page === "blog" ? (
-        <footer data-chapter="return" aria-label="End of page">
-          {home ? <a href="#top">Back to top</a> : <a href={path()}>Home</a>}
-        </footer>
-      ) : (
-        <footer>
-          <div>
+      <footer
+        data-chapter={home ? "return" : undefined}
+        aria-label={page === "blog" ? "End of page" : undefined}
+      >
+        {page !== "blog" && (
+          <div id="contact">
             <h2>Get in touch</h2>
             <p>{site.contact}</p>
             <Fragment set:html={shortcuts} />
           </div>
-          <a href={path()}>Home</a>
-        </footer>
-      )}
+        )}
+        {home ? <a href="#top">Back to top</a> : <a href={path()}>Home</a>}
+      </footer>
     </main>
   </body>
 </html>

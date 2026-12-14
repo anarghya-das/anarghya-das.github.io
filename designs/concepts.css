@@ -223,6 +223,15 @@ footer {
   padding: 4cqw 0;
   border-top: 1px solid var(--ink);
 }
+footer p {
+  max-width: 32em;
+  color: var(--muted);
+  margin: 1em 0;
+}
+footer > a {
+  display: inline-block;
+  margin-top: 1.5em;
+}
 .compare {
   gap: 2em;
   flex-wrap: wrap;

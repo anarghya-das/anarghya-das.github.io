@@ -26,6 +26,7 @@ for (const file of readdirSync(out, { recursive: true })) {
   const html = read(file);
   const ids = new Set();
   let themeButtons = 0;
+  let contactRows = 0;
   let cvLinks = 0;
   let preview;
   const route = file.replace(/index\.html$/, "");
@@ -37,12 +38,12 @@ for (const file of readdirSync(out, { recursive: true })) {
     );
     if (a.property === "og:image") preview = a.content;
     if (node.tagName === "a" && a.href === path("anarghya_cv.pdf")) {
+      cvLinks++;
       assert.equal(a.target, "_blank", file + " CV tab");
       assert(
         a.rel?.split(" ").includes("noopener") && !("download" in a),
         file + " CV link",
       );
-      cvLinks++;
     }
     if (node.tagName === "button" && a.class === "theme-toggle") {
       assert(
@@ -66,13 +67,26 @@ for (const file of readdirSync(out, { recursive: true })) {
       JSON.parse(node.childNodes[0].value);
     if (a.rel !== "canonical" && (a.href || a.src))
       links.push([source, new URL(a.href || a.src, source)]);
+    const previousLinks = cvLinks;
     for (const child of node.childNodes || []) visit(child);
+    if (a.class === "shortcuts") {
+      contactRows++;
+      assert.equal(
+        cvLinks - previousLinks,
+        1,
+        file + " CV shortcut per contact row",
+      );
+    }
   }
   visit(parse(html));
   if (html.includes('content="noindex"')) continue;
   assert.equal(themeButtons, 1, file + " theme toggle");
-  if (html.includes('class="shortcuts"'))
-    assert.equal(cvLinks, 1, file + " CV shortcut");
+  const blog = route.startsWith("blog/");
+  assert.equal(
+    contactRows,
+    blog ? 0 : route === "" ? 2 : 1,
+    file + " contact rows",
+  );
   assert(
     html.includes(
       'rel="icon" type="image/png" sizes="64x64" href="' +

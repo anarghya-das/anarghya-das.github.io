@@ -426,10 +426,8 @@ footer p {
   max-width: 25em;
   margin: 1em 0;
 }
-footer[data-chapter="return"] {
-  justify-content: flex-end;
-}
 footer > a {
+  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   min-height: 44px;

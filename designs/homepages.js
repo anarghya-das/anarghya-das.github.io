@@ -51,7 +51,8 @@ export async function buildConcepts({
     limit,
   }) => `<p>${e(finding)}</p><p class="limit">${e(limit)}</p>
     <a class="source" href="${reference(paper)}">Read the paper (${e(paper.venue_short)}, ${paper.year})</a>`;
-  const footer = '<footer><a href="#top">Back to top</a></footer>';
+  const footer = `<footer><div id="contact"><h2>Get in touch</h2>
+    <p>${e(site.contact)}</p>${shortcuts}</div><a href="#top">Back to top</a></footer>`;
   const studies = `<div class="section-title"><h2>Recent publications</h2><a href="publications.html">View all (${papers.length})</a></div>${papers.slice(0, 3).map(publication).join("")}`;
   const blog = `<div class="section-title"><h2>Blog</h2><a href="blog.html">All posts</a></div>${writing}`;
   const art = (dark) => `<div class="drawing">
