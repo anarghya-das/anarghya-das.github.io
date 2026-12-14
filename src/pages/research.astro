@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import Site from "../layouts/Site.astro";
 import Resources from "../components/Resources.astro";
 import {
@@ -10,9 +11,18 @@ import {
   record,
   openResearch,
 } from "../lib/data";
-import { stories } from "../lib/posts";
+import { stories, type Story } from "../lib/posts";
 import { path, paperPath, postPath } from "../lib/urls";
 import { drawing } from "../lib/illustrations";
+import mindvoiceFigure from "../../figures/mindvoice.png";
+import mrehabFigure from "../../figures/mrehab.png";
+import synapseFigure from "../../figures/synapse.png";
+
+const figureImages = new Map([
+  ["mindvoice", mindvoiceFigure],
+  ["mrehab", mrehabFigure],
+  ["synapse", synapseFigure],
+]);
 ---
 
 <Site page="research" description={site.research_intro}>
@@ -61,7 +71,11 @@ import { drawing } from "../lib/illustrations";
       figure,
     }) => {
       const paper = figure && record(figure.paper);
-      const story = stories.find((s) => s.paper && links.includes(s.paper));
+      const image = figure && figureImages.get(id);
+      if (figure && !image) throw Error("Missing figure image for " + id);
+      const story = stories.find(
+        (s: Story) => s.paper && links.includes(s.paper),
+      );
       const news = media.find((m) => m.project?.toLowerCase() === id);
       return (
         <section class="study" id={id}>
@@ -73,7 +87,7 @@ import { drawing } from "../lib/illustrations";
           <div class="study-body">
             <p class="objective">{goal}</p>
             <p>{contribution || project.description}</p>
-            {figure && (
+            {figure && image && (
               <figure>
                 <a
                   class="plate"
@@ -82,10 +96,13 @@ import { drawing } from "../lib/illustrations";
                   rel="noopener"
                   aria-label={"Enlarge " + project.short_title + " figure"}
                 >
-                  <img
-                    src={path("figures/" + id + ".webp")}
+                  <Image
+                    src={image}
                     alt={figure.alt}
                     loading="lazy"
+                    width={1280}
+                    format="webp"
+                    quality={90}
                   />
                 </a>
                 <figcaption>

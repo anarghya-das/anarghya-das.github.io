@@ -6,7 +6,7 @@ import Resources from "../../components/Resources.astro";
 import { stories, type Story } from "../../lib/posts";
 import { path, paperPath } from "../../lib/urls";
 export function getStaticPaths() {
-  return stories.map((story) => ({
+  return stories.map((story: Story) => ({
     params: { slug: story.id },
     props: { story },
   }));
@@ -14,11 +14,13 @@ export function getStaticPaths() {
 interface Props {
   story: Story;
 }
-const { story } = Astro.props;
+type StoryLevel = Story["levels"][number];
+type StoryAuthor = Story["authors"][number];
+const { story }: Props = Astro.props;
 const { id, topic, title, authors, levels, paper, date, cover, alt, multi } =
   story;
 const panels = await Promise.all(
-  levels.map(async (level) => ({
+  levels.map(async (level: StoryLevel) => ({
     ...level,
     Content: level.component ? (await essays[level.component]()).default : null,
   })),
@@ -44,7 +46,7 @@ const published = new Date(date).toLocaleDateString("en-US", {
     <h1>{title}</h1>
     <div class="byline">
       <span>
-        {authors.map((author, i) => (
+        {authors.map((author: StoryAuthor, i: number) => (
           <>
             {i > 0 && (i === authors.length - 1 ? " and " : ", ")}
             {author.url ? <a href={author.url}>{author.name}</a> : author.name}
@@ -62,14 +64,14 @@ const published = new Date(date).toLocaleDateString("en-US", {
         role="group"
         aria-label="Choose an explanation"
       >
-        {levels.map((level, i) => (
+        {levels.map((level: StoryLevel, i: number) => (
           <button type="button" aria-pressed={i === 0} aria-controls={level.id}>
             {level.label}
           </button>
         ))}
       </div>
     )}
-    {panels.map(({ id, label, Content, html }) => (
+    {panels.map(({ id, label, Content, html }: (typeof panels)[number]) => (
       <div class="explanation" id={id}>
         {multi && (
           <noscript>

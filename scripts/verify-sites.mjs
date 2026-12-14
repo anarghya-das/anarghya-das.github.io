@@ -8,24 +8,38 @@ const files = (dir) =>
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name).slice(dir.length + 1))
     .sort();
-const primary = files("dist");
+const stablePath = (file) =>
+  file.replace(/^(_astro\/.+)\.[\w-]+(\.[a-z\d]+)$/i, "$1$2");
+const normalizeAssetUrls = (content) =>
+  content.replace(/(_astro\/[^"/\s,]+)\.[\w-]+(\.[a-z\d]+)/gi, "$1$2");
+const indexedFiles = (dir) => {
+  const index = new Map();
+  for (const file of files(dir)) {
+    const key = stablePath(file);
+    assert(!index.has(key), "Duplicate normalized release file " + key);
+    index.set(key, file);
+  }
+  return index;
+};
+const primary = indexedFiles("dist");
+const mirror = indexedFiles("dist-ub");
 const legacyCV = "cv/Anarghya_CV.pdf";
 assert.deepEqual(
-  files("dist-ub"),
-  [...primary, legacyCV].sort(),
+  [...mirror.keys()].sort(),
+  [...primary.keys(), legacyCV].sort(),
   "Different release file lists",
 );
 
-for (const file of [...primary, legacyCV]) {
-  const page = readFileSync(
-    join("dist", file === legacyCV ? "anarghya_cv.pdf" : file),
-  );
-  const mirror = readFileSync(join("dist-ub", file));
-  if (page.equals(mirror)) continue;
+for (const file of [...primary.keys(), legacyCV]) {
+  const primaryFile = file === legacyCV ? "anarghya_cv.pdf" : primary.get(file);
+  const mirrorFile = mirror.get(file);
+  const page = readFileSync(join("dist", primaryFile));
+  const buffalo = readFileSync(join("dist-ub", mirrorFile));
+  if (page.equals(buffalo)) continue;
   // Allow the mirror's own sitemap location, navigation prefix and analytics host.
   if (/\.(html|xml)$/.test(file)) {
-    const normalized = mirror
-      .toString()
+    // Astro's asset hashes include the configured deployment base path.
+    const normalized = normalizeAssetUrls(buffalo.toString())
       .replaceAll(
         "https://www.acsu.buffalo.edu/~anarghya/",
         "https://anarghya-das.github.io/",
@@ -35,12 +49,12 @@ for (const file of [...primary, legacyCV]) {
         'data-host="www.acsu.buffalo.edu"',
         'data-host="anarghya-das.github.io"',
       );
-    if (normalized === page.toString()) continue;
+    if (normalized === normalizeAssetUrls(page.toString())) continue;
   }
   assert.fail("GitHub Pages and Buffalo differ in " + file);
 }
 console.log(
   "Verified both releases match across",
-  primary.length,
+  primary.size,
   "files and the legacy Buffalo CV",
 );

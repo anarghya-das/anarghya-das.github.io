@@ -85,10 +85,6 @@ for (const { id, figure } of featured) {
   if (!figure) continue;
   const source = "figures/" + id + ".png";
   await copyFile(source, join(out, source));
-  await sharp(source)
-    .resize({ width: 1280, withoutEnlargement: true })
-    .webp({ quality: 90 })
-    .toFile(join(out, "figures", id + ".webp"));
 }
 await mkdir(join(out, "uploads"));
 for (const file of images) {
