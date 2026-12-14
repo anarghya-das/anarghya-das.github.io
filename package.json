@@ -7,10 +7,12 @@
   },
   "scripts": {
     "build": "astro build && bun scripts/verify.mjs",
+    "build:preview": "bun scripts/build-preview.mjs",
     "build:ub": "SITE_URL=https://www.acsu.buffalo.edu/~anarghya/ UB_BUILD=1 bun run build",
     "build:sites": "CANONICAL_URL=https://anarghya-das.github.io/ bun run build:ub && bun run build && bun scripts/verify-sites.mjs",
     "dev": "astro dev",
     "preview": "astro preview",
+    "preview:concepts": "bun scripts/build-preview.mjs --concepts",
     "check": "astro check",
     "predev": "bun scripts/assets.mjs",
     "prebuild": "bun scripts/assets.mjs",

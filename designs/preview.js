@@ -77,7 +77,10 @@ for (const [view, print] of Object.entries(views)) {
   }
   await Bun.write(join(out, view + ".html"), html);
 }
-await copyFile("scroll.css", join(out, "scroll.css"));
+await copyFile(
+  join(import.meta.dir, "../src/styles/scroll.css"),
+  join(out, "scroll.css"),
+);
 await buildConcepts({
   out,
   navigation,

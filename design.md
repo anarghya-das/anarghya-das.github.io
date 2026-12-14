@@ -11,7 +11,7 @@ The site should feel like a quiet research journal. A visitor should be able to 
 
 ## Light and Charcoal
 
-[portfolio.css](portfolio.css) defines the shared colors. Use the variables below in components. When adding a color, name its purpose and define both values together.
+[portfolio.css](src/styles/portfolio.css) defines the shared colors. Use the variables below in components. When adding a color, name its purpose and define both values together.
 
 | CSS variable | Light | Charcoal | Purpose |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ Use `currentColor` for icons and CSS variables for SVG traces. Canvas layers nee
 | Venue, year and short labels | IBM Plex Mono (`--mono`), medium weight, uppercase, 10 to 13 px. Use 0.07em tracking or 0.04em in publication records. |
 | Code | IBM Plex Mono, regular weight, 13 to 16 px with 1.65 line height. Long lines scroll inside the block. |
 
-Use the font variables in [portfolio.css](portfolio.css) in both themes. Use Iowan Old Style when installed. Fall back to Source Serif 4, then Georgia and the system serif. The build serves the open fonts and their licenses locally. [type.css](type.css) defines the available weights and styles.
+Use the font variables in [portfolio.css](src/styles/portfolio.css) in both themes. Use Iowan Old Style when installed. Fall back to Source Serif 4, then Georgia and the system serif. The build serves the open fonts and their licenses locally. [type.css](src/styles/type.css) defines the available weights and styles.
 
 Center the page in a 1120 px maximum width with `clamp(20px, 5vw, 68px)` side padding. Size sections relative to the content container. The homepage gives 56% of the introduction to text and 44% to the artwork. At 820 px of container width, the five contact links switch to a compact grid. At 550 px, the introduction stacks with the artwork below the text.
 
@@ -57,7 +57,7 @@ Keep a single reading order. Pair each contact icon with a selectable text link.
 
 ## Favicon
 
-Generate `favicon.png` (64 by 64 circular crop), `favicon.ico` (16 and 32 pixel circular crops) and `apple-touch-icon.png` (180 by 180 square crop) from `portrait.jpeg` at build time using the same face framing as the homepage avatar. Link them on every page across both GitHub Pages and Buffalo.
+Generate `favicon.png` (64 by 64 circular crop), `favicon.ico` (16 and 32 pixel circular crops) and `apple-touch-icon.png` (180 by 180 square crop) from `src/assets/portrait.jpeg` at build time using the same face framing as the homepage avatar. Link them on every page across both GitHub Pages and Buffalo.
 
 ## Page patterns
 
@@ -76,9 +76,9 @@ Each article shows its own topic, headline and authors. With a cover, keep the s
 
 ## Motion and interaction
 
-The sticky header’s bottom rule doubles as a [reading progress indicator](scroll.css). Keep smaller transitions brief and use motion to explain a change. Respect reduced motion, expose playback controls and stop drawing while the artwork is offscreen.
+The sticky header’s bottom rule doubles as a [reading progress indicator](src/styles/scroll.css). Keep smaller transitions brief and use motion to explain a change. Respect reduced motion, expose playback controls and stop drawing while the artwork is offscreen.
 
-The [homepage artwork](designs/art.js) and [article replay](content/essays/one-listener/Replay.astro) share one renderer. Four measured traces guide the flocks. The profile, wingbeats and colors are artistic choices. When introducing another data-driven visual, explain what was measured, what was drawn and how the reader can explore it.
+The [homepage artwork](designs/art.js) and [article replay](src/content/essays/one-listener/Replay.astro) share one renderer. Four measured traces guide the flocks. The profile, wingbeats and colors are artistic choices. When introducing another data-driven visual, explain what was measured, what was drawn and how the reader can explore it.
 
 ## Before merging a visual change
 

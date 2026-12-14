@@ -16,8 +16,8 @@ test("interactive drafts, custom Astro stories and Markdown share one catalog", 
       [resolve("scripts/blog.mjs"), "new", ...args],
       { cwd, stdio: "pipe" },
     );
-  const blog = join(cwd, "content/blog");
-  const essays = join(cwd, "content/essays");
+  const blog = join(cwd, "src/content/blog");
+  const essays = join(cwd, "src/content/essays");
   await mkdir(join(blog, "posts"), { recursive: true });
   create("My post");
   create("--mdx", "A story");

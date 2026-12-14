@@ -2,7 +2,7 @@ import { copyFile, mkdir, rm, writeFile, lstat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
 import { writeCards } from "./cards.mjs";
-import { writeLibrary } from "../library.js";
+import { writeLibrary } from "../src/lib/library.js";
 import { papers, featured } from "../src/lib/data.ts";
 import { images, stories, blogDir } from "../src/lib/posts.ts";
 import { canonical, path } from "../src/lib/urls.ts";
@@ -13,7 +13,7 @@ await mkdir(join(out, "figures"), { recursive: true });
 await writeLibrary(papers, ".", out);
 const fontDir = join(out, "fonts");
 await mkdir(fontDir);
-await copyFile("type.css", join(fontDir, "type.css"));
+await copyFile("src/styles/type.css", join(fontDir, "type.css"));
 for (const [family, variants] of Object.entries({
   "source-sans-3": ["wght-normal", "wght-italic"],
   "source-serif-4": ["wght-normal", "wght-italic"],
@@ -30,17 +30,17 @@ for (const [family, variants] of Object.entries({
     await copyFile(join(dir, "files", name), join(fontDir, name));
   }
 }
-for (const file of [
-  "portrait.jpeg",
-  "scroll.js",
-  "portfolio.js",
-  "analytics.js",
+for (const [source, name] of [
+  ["src/assets/portrait.jpeg", "portrait.jpeg"],
+  ["src/scripts/scroll.js", "scroll.js"],
+  ["src/scripts/portfolio.js", "portfolio.js"],
+  ["src/scripts/analytics.js", "analytics.js"],
 ])
-  await copyFile(file, join(out, file));
+  await copyFile(source, join(out, name));
 // Generate portrait favicons matching the homepage avatar crop.
 const portraitCrop = { left: 180, top: 164, width: 440, height: 440 };
 const roundIcon = (size) =>
-  sharp("portrait.jpeg")
+  sharp("src/assets/portrait.jpeg")
     .extract(portraitCrop)
     .resize(size, size)
     .composite([
@@ -53,7 +53,7 @@ const roundIcon = (size) =>
     ])
     .png()
     .toBuffer();
-await sharp("portrait.jpeg")
+await sharp("src/assets/portrait.jpeg")
   .extract(portraitCrop)
   .resize(180, 180)
   .png()

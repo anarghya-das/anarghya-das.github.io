@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { stringify } from "yaml";
 const [action, ...args] = process.argv.slice(2);
-const root = resolve("content/blog");
+const root = resolve("src/content/blog");
 if (action === "new") {
   const format = args[0]?.startsWith("--") ? args.shift().slice(2) : "md";
   if (!["md", "mdx", "astro"].includes(format))
@@ -17,7 +17,7 @@ if (action === "new") {
   if (!slug)
     throw Error("Provide a title, for example bun run post -- How do we hear?");
   const post = join(root, "posts", slug + ".md");
-  const folder = resolve("content/essays", slug);
+  const folder = resolve("src/content/essays", slug);
   if (existsSync(post) || existsSync(folder))
     throw Error("An article already uses the slug " + slug);
   const fields = {
@@ -35,7 +35,7 @@ if (action === "new") {
     );
     console.log("Created draft", post);
   } else {
-    await mkdir(resolve("content/essays"), { recursive: true });
+    await mkdir(resolve("src/content/essays"), { recursive: true });
     await mkdir(folder);
     const body =
       format === "mdx"
@@ -43,7 +43,7 @@ if (action === "new") {
         : "<p>Write your article here.</p>";
     const fence = format === "mdx" ? "" : "---\n";
     const component =
-      "import PhaseMixer from '../../../src/components/PhaseMixer.astro'\n";
+      "import PhaseMixer from '../../../components/PhaseMixer.astro'\n";
     await writeFile(join(folder, "post.yaml"), stringify(fields));
     await writeFile(
       join(folder, "index." + format),
@@ -79,7 +79,7 @@ if (action === "new") {
   console.log("Prepared private editorial folder", target);
 } else if (action === "accept") {
   const { accept } = await import("./accept.mjs");
-  if (args[0] && existsSync(join("content/essays", args[0])))
+  if (args[0] && existsSync(join("src/content/essays", args[0])))
     throw Error("Choose a slug unused by an essay");
   await accept(args[0], resolve(process.env.BLOG_DIR || "editor"), root);
   console.log("Accepted locally. Review the diff before committing.");

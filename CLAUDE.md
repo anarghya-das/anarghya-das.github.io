@@ -22,6 +22,8 @@
 
 ## Astro practices
 
+- Keep Astro application code, styles, browser scripts, assets and editorial content under `src/`. Keep build/editorial tooling under `scripts/`. Root-level `data/`, `figures/`, `papers/` and `downloads/` are shared portfolio inputs used by the parent repository; do not move or duplicate them without updating that integration.
+- Keep optional standalone design studies in `designs/`. Generated deployment assets belong only in the configured ignored public directory, never mixed with source files.
 - Prefer Astro components and server-rendered HTML. Add client-side JavaScript only for interaction that needs it, and keep it small. Respect reduced-motion settings and avoid shipping browser code for build-time work.
 - Use Astro's `Image` from `astro:assets` for local or public raster images. Use `Picture` when multiple output formats or art direction are useful. Supply meaningful alt text, preserve intrinsic dimensions, and set responsive widths and `sizes` when an image needs multiple resolutions. Lazy-load below-the-fold images; prioritize only genuine above-the-fold LCP images.
 - Dynamic uploads generated into the configured public directory may use `Image` with their root-relative public URL and dimensions read from the validated source file. Do not hardcode the Buffalo prefix or host. Native `<img>` markup is only acceptable for HTML emitted by Markdown or external content that Astro cannot compile into a component; keep alt text and lazy loading there, and explain any exception.

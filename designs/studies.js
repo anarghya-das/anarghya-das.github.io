@@ -1,4 +1,4 @@
-// Optional art studies. Run bun build.js before bun designs/studies.js.
+// Optional art studies. Run bun run build:preview before bun designs/studies.js.
 import { join } from "node:path";
 const root = join(import.meta.dir, "..");
 const out = join(root, "out");

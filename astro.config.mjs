@@ -39,7 +39,7 @@ export default defineConfig({
             .flatMap(({ component }) =>
               component
                 ? [
-                    `"${component}": () => import("/content/essays/${component}")`,
+                    `"${component}": () => import("/src/content/essays/${component}")`,
                   ]
                 : [],
             );

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { person, record } from "./data.ts";
 import { path } from "./urls.ts";
 
-export const blogDir = resolve(process.env.BLOG_DIR || "content/blog");
+export const blogDir = resolve(process.env.BLOG_DIR || "src/content/blog");
 const text = z.string().trim().min(1);
 const author = z.object({
   name: text,
@@ -177,6 +177,6 @@ export function catalog(dir: string, essays?: string) {
 }
 export const stories = catalog(
   blogDir,
-  process.env.BLOG_DIR ? undefined : resolve("content/essays"),
+  process.env.BLOG_DIR ? undefined : resolve("src/content/essays"),
 );
 export const images = new Set(stories.flatMap((story) => [...story.images]));

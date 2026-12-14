@@ -57,7 +57,7 @@ const meta = { font: "monospace", color: copper, tracking: 0.065 };
 const italic = { font: "serif italic", tracking: -0.025 };
 
 async function profile() {
-  const photo = await sharp("portrait.jpeg")
+  const photo = await sharp("src/assets/portrait.jpeg")
     .resize(627, 806)
     .extract({ left: 68, top: 56, width: 490, height: 630 })
     .png()

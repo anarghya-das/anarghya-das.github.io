@@ -18,16 +18,24 @@ bun run preview
 
 Use `bun run dev` for local development. Restart it after changing the YAML or blog files so the build can regenerate assets and reread the records. Use HTTP to open the site because links include the hosting path.
 
-If you also use Bun, `bun build.js` copies a fresh production build to `out/` for local preview. Add `--concepts` to include the optional art studies and homepage designs. Neither production build includes the concepts.
+Use `bun run build:preview` to copy a fresh production build to `out/` for local preview. Run `bun run preview:concepts` to include the optional art studies and homepage designs. Neither production build includes the concepts.
+
+## Project layout
+
+- `src/` contains the Astro application, components, layouts, styles, browser scripts, assets and editorial content.
+- `scripts/` contains build, editorial, test and verification tools.
+- `data/`, `figures/`, `papers/` and `downloads/` hold portfolio exports and research source files shared with the parent portfolio repository. Keep these at the root so its sync and build workflows continue to work.
+- `designs/` contains optional standalone visual studies used by the local concepts preview.
+- Astro's `publicDir` is generated into the ignored `.assets/` or `.review-assets/` directory. The asset script recreates these directories before development and builds, keeping generated files separate from the source tree.
 
 ## Write and review a post
 
-Run `bun run post -- "How does ear EEG work?"`. This creates a draft under `content/blog/posts`. The filename determines the URL. Keep it stable when editing the title. Keep private drafts in the editorial workspace. Draft flags hide posts from builds but cannot hide files committed to a public repository.
+Run `bun run post -- "How does ear EEG work?"`. This creates a draft under `src/content/blog/posts`. The filename determines the URL. Keep it stable when editing the title. Keep private drafts in the editorial workspace. Draft flags hide posts from builds but cannot hide files committed to a public repository.
 
 - Set the title, summary, topic and date. Both migrated explainers use their first repository date, 2026-12-12. Change it if the actual publication date differs.
 - Use the Markdown body for a regular article. For explainers it becomes Everyday. Add Engineering and Research in the optional rich text fields. The existing posts demonstrate the format.
 - Omit authors to use the site owner. For collaborations list all authors in order with optional affiliations and profile URLs. Set `paper` to a published record ID from `data/publications.yaml` to add citations and reciprocal links.
-- Store images in `content/blog/uploads` with simple filenames such as `behind-ear.webp`. Use `![Description](/uploads/behind-ear.webp)` in Markdown. A cover also needs an alt description. Only referenced images are copied and converted to WebP for page delivery. Use `/research/` for site links. The build adds the Buffalo prefix.
+- Store images in `src/content/blog/uploads` with simple filenames such as `behind-ear.webp`. Use `![Description](/uploads/behind-ear.webp)` in Markdown. A cover also needs an alt description. Only referenced images are copied and converted to WebP for page delivery. Use `/research/` for site links. The build adds the Buffalo prefix.
 - Run `bun run review` and `bun run review:serve` for a loopback preview with drafts. Rebuild after changes. Keep `dist-review` private. Only files with an explicit `draft: false` enter normal builds. Dates order posts and do not schedule publication.
 - To unpublish, mark a post as a draft or remove its file and rebuild. When replacing files on a manual host, remove the old generated post and unused media there too.
 
@@ -41,12 +49,12 @@ Use one command per new article from this repository. Each starts as a draft.
 | MDX      | `bun run post -- --mdx "Reading a signal"`  | Markdown with interactive Astro components      |
 | Astro    | `bun run post -- --astro "Inside a signal"` | A custom layout with the full width of the site |
 
-For MDX and Astro, open the new folder in `content/essays/`. Its name determines the URL. Edit `post.yaml` for title, date, topic, summary and draft status. The same optional authors, cover, alt and paper fields work across formats. Keep each slug unique across the whole blog.
+For MDX and Astro, open the new folder in `src/content/essays/`. Its name determines the URL. Edit `post.yaml` for title, date, topic, summary and draft status. The same optional authors, cover, alt and paper fields work across formats. Keep each slug unique across the whole blog.
 
 Write the article in `index.mdx` or `index.astro`. The site supplies the title, author line, navigation, metadata and paper links. Begin with prose or a second-level heading. A new essay includes a working example you can remove. Here is a minimal MDX body.
 
 ```mdx
-import PhaseMixer from '../../../src/components/PhaseMixer.astro'
+import PhaseMixer from '../../../components/PhaseMixer.astro'
 
 ## When waves meet
 
@@ -55,16 +63,16 @@ Move the slider until the sum disappears.
 <PhaseMixer phase={90} />
 ```
 
-For a three-level explainer, add `engineering.mdx` and `research.mdx` beside the index. Each level can also be a custom `.astro` component. Use one file per level. See [the phase cancellation draft](content/essays/phase-cancellation/) for a mixed example. The index becomes Everyday. Omit the extra files for a single article.
+For a three-level explainer, add `engineering.mdx` and `research.mdx` beside the index. Each level can also be a custom `.astro` component. Use one file per level. See [the phase cancellation draft](src/content/essays/phase-cancellation/) for a mixed example. The index becomes Everyday. Omit the extra files for a single article.
 
-- Use relative image imports for essay illustrations. For internal links, import `path` from `../../../src/lib/urls` and use `<a href={path('research/')}>Research</a>` so Buffalo's URL prefix works. Give custom elements and headings unique IDs across levels.
+- Use relative image imports for essay illustrations. For internal links, import `path` from `../../../lib/urls` and use `<a href={path('research/')}>Research</a>` so Buffalo's URL prefix works. Give custom elements and headings unique IDs across levels.
 - Run `bun run drafts` and open the local URL printed in the terminal. Visit `/blog/phase-cancellation/` for the example. Stop with Ctrl+C and rerun after edits. For live editing, use `REVIEW_DRAFTS=1 bun run dev -- --host 127.0.0.1` and restart after metadata changes.
 - For publication, set `draft: false`, check both builds and push the reviewed website changes to `main`. A public Git commit exposes the source of any drafts included in it.
 - MDX and Astro can execute code. Review changes before running them. The separate editorial export, `BLOG_DIR` previews and acceptance commands only handle Markdown and its media. Add interactive elements in the website repository after editorial review.
 
 ## Collaborators and Pages CMS
 
-The local editorial configuration lives in `content/blog/.pages.yml`. To prepare a new private content repository, run `bun run blog:export -- /path/to/new-folder`. This copies only the editor configuration, Markdown posts and uploads, including drafts. Without a target path the command creates an ignored `editor` folder. Use the contents of that folder as the root of a separate private repository. Connect [Pages CMS](https://pagescms.org/docs/guides/collaborators/) to that repository only. Invite contributors there. Editors can change or delete the exposed entries. They do not need access to this portfolio or its deployment credentials.
+The local editorial configuration lives in `src/content/blog/.pages.yml`. To prepare a new private content repository, run `bun run blog:export -- /path/to/new-folder`. This copies only the editor configuration, Markdown posts and uploads, including drafts. Without a target path the command creates an ignored `editor` folder. Use the contents of that folder as the root of a separate private repository. Connect [Pages CMS](https://pagescms.org/docs/guides/collaborators/) to that repository only. Invite contributors there. Editors can change or delete the exposed entries. They do not need access to this portfolio or its deployment credentials.
 
 Review a checkout of their edits with `BLOG_DIR=/absolute/path/to/editor bun run review`, followed by `bun run review:serve`. Run `BLOG_DIR=/absolute/path/to/editor bun run blog:accept -- post-slug` to import a reviewed article, set its draft flag to false and copy its referenced images into this project. The command defaults to the local `editor` folder. It leaves the editorial copy untouched. Review removals separately. Inspect the diff, run the tests and build, and merge the reviewed changes into the website source branch. This handoff keeps the editorial copy separate from deployment. No external editor account or repository is created by these commands.
 
@@ -91,7 +99,7 @@ The original comparison in `designs/index.html` is a separate design study. To c
 
 ## Full homepage concepts
 
-Run `bun build.js --concepts` to include Folio and Trace in the preview. Open `folio.html` or `trace.html` in the output folder. The two concepts use the same biography, papers, and research examples as the homepage. Their links open the regular research, publications, and blog pages. The illustrations are mathematical sketches. Each entry under `interpretation` in the site YAML pairs a finding with its limits and a publication ID. Keep model performance, explanations of individual predictions, and evidence of clinical usefulness distinct when adding examples.
+Run `bun run preview:concepts` to include Folio and Trace in the preview. Open `folio.html` or `trace.html` in the output folder. The two concepts use the same biography, papers, and research examples as the homepage. Their links open the regular research, publications, and blog pages. The illustrations are mathematical sketches. Each entry under `interpretation` in the site YAML pairs a finding with its limits and a publication ID. Keep model performance, explanations of individual predictions, and evidence of clinical usefulness distinct when adding examples.
 
 ## Moving prints
 
