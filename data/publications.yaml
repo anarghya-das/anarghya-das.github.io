@@ -141,6 +141,7 @@
   venue_short: CHASE
   year: 2026
   date: August 2026
+  pages: "281-285"
   status: published
   first_author: false
   type: conference
@@ -214,7 +215,7 @@
     - poster
   pdf: xu-acrm2025-p.pdf
   poster: mRehab_Poster-ACRM.pdf
-  note: "Conference poster. Abstract in Archives of Physical Medicine and Rehabilitation, 107(5), e88."
+  note: "Conference poster. Abstract published in Archives of Physical Medicine and Rehabilitation, May 2026, 107(5), e88."
 - id: bci-meeting-2025
   authors: "Anarghya Das, M. Li, W. Xu"
   title: "MindVoice: A Multimodal Framework for EEG-Based Speech Decoding"
