@@ -48,6 +48,35 @@ main {
   border-radius: var(--radius, 0);
 }
 
+/* Scale the whole composition together, keeping article line lengths intact. */
+@media screen and (min-width: 1600px) {
+  main {
+    zoom: 1.1;
+  }
+}
+@media screen and (min-width: 1920px) {
+  main {
+    zoom: 1.25;
+  }
+}
+@media screen and (min-width: 2400px) {
+  main {
+    zoom: 1.5;
+  }
+}
+@media screen and (min-width: 3200px) {
+  main {
+    zoom: 1.75;
+  }
+}
+@media screen and (min-width: 1600px) {
+  @supports (zoom: calc(100vw / 1600px)) {
+    main {
+      zoom: clamp(1, calc(0.2 + 100vw / 2000px), 1.75);
+    }
+  }
+}
+
 h1,
 h2,
 h3,
