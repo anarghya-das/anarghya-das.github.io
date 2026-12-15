@@ -1,9 +1,10 @@
 import Replay from './Replay.astro'
-import { path } from '../../../lib/urls'
+import { listener } from '../../../lib/data'
+import { path, paperPath } from '../../../lib/urls'
 
 During our [ear EEG study](https://doi.org/10.1038/s41598-026-80432-1), 34 adults listened to sounds through headphones while thin strips of electrodes around their ears recorded tiny changes in voltage. For the animation on my <a href={path()}>homepage</a>, I went back to 7.5 seconds from one of those sessions.
 
-We published those seconds in Figure 2a of our paper. The four lines below come from four positions around the same listener’s left ear during one trial of the Aversive Sound Test. We chose this trial because its baseline amplitude was close to the median. In *One Listener*, each of those four lines guides a flock of 88 birds.
+We published those seconds in Figure 2a of our paper. The four lines below come from four positions around the same listener’s left ear during one trial of the Aversive Sound Test. We chose this trial because its baseline amplitude was close to the median. In <em>{listener.title}</em>, each of those four lines guides a flock of 88 birds.
 
 Watch what happens just before the first flash of gold. The birds are already moving at different speeds. Their pace comes from the recording. The gold tells you when the sound played.
 
@@ -115,4 +116,4 @@ That first second of the recording matters to me. If I’d started the film at t
 
 The four traces are adapted from [Das et al., Scientific Reports, Figure 2a](https://doi.org/10.1038/s41598-026-80432-1) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I recentered, resampled and smoothed the plotted curves for this artwork. The silhouette, birds and colors are illustrations.
 
-The code examples above are shortened for readability. You can follow [the four traces](https://github.com/anarghya-das/anarghya-das.github.io/blob/main/figures/ear-eeg.json) through [the quarter-second measurements](https://github.com/anarghya-das/anarghya-das.github.io/blob/main/designs/trial-motion.js) to [the canvas renderer](https://github.com/anarghya-das/anarghya-das.github.io/blob/main/designs/art.js). For the experiment behind the picture, read <a href={path('blog/ear-eeg/')}>What can we record from behind the ear?</a>
+The code examples above are shortened for readability. You can follow [the four traces](https://github.com/anarghya-das/anarghya-das.github.io/blob/main/figures/ear-eeg.json) through [the quarter-second measurements](https://github.com/anarghya-das/anarghya-das.github.io/blob/main/designs/trial-motion.js) to [the canvas renderer](https://github.com/anarghya-das/anarghya-das.github.io/blob/main/designs/art.js). For the experiment behind the picture, see <a href={paperPath('scirep-2026')}>our ear EEG study in <em>Scientific Reports</em></a>.

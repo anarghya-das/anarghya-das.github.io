@@ -1,19 +1,53 @@
 ---
 import type { Story } from "../lib/posts";
 import { postPath } from "../lib/urls";
+import StoryArt from "./StoryArt.astro";
 interface Props {
   story: Story;
+  preview?: boolean;
 }
-const { story } = Astro.props;
+const { story, preview } = Astro.props;
+const Heading = preview ? "h3" : "h2";
+const href = postPath(story.id);
+const published = new Date(story.date).toLocaleDateString("en-US", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
 ---
 
-<a class="preview story" href={postPath(story.id)}>
-  <span class="meta">
-    {story.draft ? "Draft / " : ""}
-    {story.topic}
-  </span>
-  <span class="title">
-    {story.title}
-    <small>{story.summary}</small>
-  </span>
-</a>
+<section class="story preview">
+  <div class="story-copy">
+    <span class="story-topic">
+      {story.draft ? "Draft / " : ""}
+      {story.topic}
+    </span>
+    <Heading class="story-title">
+      <a class="story-link" href={href}>
+        {story.title}
+      </a>
+    </Heading>
+    <p class="story-summary">{story.summary}</p>
+    <div class="story-actions">
+      {story.multi ? (
+        <div class="story-levels" role="group" aria-label="Reading levels">
+          {story.levels.map(({ id, label }) => (
+            <a
+              href={href + "#" + id}
+              aria-label={label + " version of " + story.title}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+      ) : (
+        <span class="story-read" aria-hidden="true">
+          Read post
+        </span>
+      )}
+      <time datetime={story.date}>{published}</time>
+    </div>
+  </div>
+  <div class="story-art">
+    <StoryArt story={story} />
+  </div>
+</section>

@@ -4,7 +4,7 @@ summary: What a microphone misses in a noisy room, and how we tested a second si
 topic: Speech decoding
 paper: jbhi-2025
 date: 2026-12-12
-draft: false
+draft: true
 engineering: |-
   ## Two recordings, one decision
 

@@ -1,0 +1,214 @@
+---
+import type { researchAreas } from "../lib/data";
+interface Props {
+  type: (typeof researchAreas)[number]["illustration"];
+}
+const { type } = Astro.props;
+// Coordinates and activation times for the branching neural sketch.
+const neurons = [
+  [15, 31, 0],
+  [26, 21, 260],
+  [25, 42, 360],
+  [37, 31, 670],
+  [44, 17, 965],
+  [49, 36, 1050],
+  [40, 47, 1140],
+];
+const branches = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [2, 3],
+  [3, 4],
+  [3, 5],
+  [3, 6],
+];
+---
+
+<svg
+  class="research-icon"
+  viewBox="0 0 64 64"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.55"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {type === "brain" && (
+    <>
+      {[false, true].map((flip) => (
+        <path
+          transform={flip ? "translate(64 0) scale(-1 1)" : undefined}
+          d="M32 19V12C31 4 20 3 17 12C10 12 6 18 8 24C1 28 2 38 8 41C6 48 11 53 17 53C21 61 31 60 32 52V45M17 12q-1 3 .5 5M8 24q2-2 5-2M8 41q2-2 5-2M17 53q-.5-3 1-5"
+        />
+      ))}
+      {branches.map(([from, to]) => {
+        const [x, y, start] = neurons[from];
+        const [a, b, end] = neurons[to];
+        const d = `M${x} ${y}L${a} ${b}`;
+        return (
+          <>
+            <path d={d} />
+            <path
+              d={d}
+              pathLength="1"
+              class="spark"
+              style={`--delay:${start}ms;--duration:${end - start}ms`}
+            />
+          </>
+        );
+      })}
+      {neurons.map(([cx, cy, start], i) => (
+        <circle
+          cx={cx}
+          cy={cy}
+          r={i === 3 ? 3.9 : 3.15}
+          class="neuron"
+          style={`--delay:${start}ms`}
+        />
+      ))}
+    </>
+  )}
+  {type === "watch" && (
+    <>
+      <path d="M17 15 20 4h24l3 11M17 49l3 11h24l3-11" />
+      <rect x="11" y="14" width="42" height="36" rx="9" />
+      <rect x="15" y="18" width="34" height="28" rx="6" />
+      <path d="M53 24h3v9h-3M24 9h16M24 55h16" />
+      <svg x="16" y="19" width="32" height="26" overflow="hidden">
+        <path
+          stroke-width="2"
+          class="ticker"
+          d="M-2 14h8l3-5 4 12 5-17 4 10h14l3-5 4 12 5-17 4 10h14l3-5 4 12 5-17 4 10h14"
+        />
+      </svg>
+    </>
+  )}
+  {type === "person" && (
+    <>
+      <path d="M19 46q1-6 8-8l1-4q-4-3-4-10a8 8 0 0 1 16 0q0 7-4 10l1 4q7 2 8 8M27 38q5 5 10 0" />
+      <g class="connections">
+        <path
+          d="M32 5Q51 7 57 24Q61 43 48 54Q32 64 16 54Q3 43 7 24Q13 7 32 5Z"
+          pathLength="1"
+        />
+        {[
+          [32, 5],
+          [57, 24],
+          [48, 54],
+          [16, 54],
+          [7, 24],
+        ].map(([cx, cy], i) => (
+          <circle cx={cx} cy={cy} r="3.25" style={`--delay:${i * 230}ms`} />
+        ))}
+      </g>
+    </>
+  )}
+</svg>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("playing");
+      observer.unobserve(entry.target);
+    }
+  });
+  for (const icon of document.querySelectorAll(".research-icon")) {
+    observer.observe(icon);
+    const trigger = icon.closest("a, h2");
+    function replay() {
+      for (const animation of icon.getAnimations({ subtree: true })) {
+        animation.currentTime = 0;
+        animation.play();
+      }
+    }
+    trigger?.addEventListener("mouseenter", replay);
+    trigger?.addEventListener("focus", replay);
+  }
+</script>
+
+<style>
+  .research-icon {
+    color: var(--accent);
+    display: block;
+  }
+  .neuron {
+    fill: currentColor;
+    stroke: var(--sheet);
+    stroke-width: 0.9;
+  }
+  .spark {
+    opacity: 0;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-dasharray: 1;
+  }
+  .connections circle {
+    fill: var(--sheet);
+  }
+  circle {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .playing .spark {
+      animation: grow var(--duration) ease-out var(--delay) both;
+    }
+    .playing .neuron {
+      animation: fire 0.58s ease-in-out var(--delay) both;
+    }
+    .playing .ticker {
+      animation: scroll-wave 1.8s cubic-bezier(0.35, 0, 0.58, 1) both;
+    }
+    .playing .connections path {
+      stroke-dasharray: 1;
+      animation: connect 1.2s linear both;
+    }
+    .playing .connections circle {
+      animation: join 0.45s ease-out var(--delay) both;
+    }
+    @keyframes grow {
+      0% {
+        stroke-dashoffset: 1;
+        opacity: 0;
+      }
+      12% {
+        opacity: 1;
+      }
+      85% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+    @keyframes fire {
+      32% {
+        transform: scale(1.7);
+        fill: var(--ink);
+      }
+    }
+    @keyframes scroll-wave {
+      to {
+        transform: translateX(-60px);
+      }
+    }
+    @keyframes connect {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+    @keyframes join {
+      from {
+        transform: scale(0);
+      }
+      55% {
+        transform: scale(1.3);
+        fill: currentColor;
+      }
+    }
+  }
+</style>

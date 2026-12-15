@@ -118,7 +118,7 @@
 - id: mobicom-2026-demo
   authors: "K. Dandapat, Anarghya Das, T. A. Master, H. Patel, A. Gherardi, M. Szigeti, P. Reddipogu, W. Bo, M. Lei, L. A. Cavuoto, S. Bhattacharjya, H. Subryan, W. Xu"
   title: "Demo: mRehab: A Clinically Grounded Smartphone System for Home Rehabilitation"
-  venue: "32nd Annual International Conference on Mobile Computing and Networking, Demo Track"
+  venue: 32nd Annual International Conference on Mobile Computing and Networking (Demo Track)
   venue_short: MobiCom
   year: 2026
   date: "October 26-30, 2026"

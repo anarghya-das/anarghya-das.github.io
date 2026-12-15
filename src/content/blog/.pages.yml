@@ -25,7 +25,7 @@ content:
         required: true
         options: {format: yyyy-MM-dd}
       - {name: summary, label: Search and social summary, type: text, required: true}
-      - {name: topic, label: Topic, type: string, required: true}
+      - {name: topic, label: Category, type: string, required: true}
       - name: authors
         label: Authors
         description: Leave empty for the site owner. For joint posts, list every author in order.

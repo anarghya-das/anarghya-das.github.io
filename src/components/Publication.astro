@@ -2,14 +2,16 @@
 import type { Paper } from "../lib/data";
 import { person } from "../lib/data";
 import { bibtex, fileUrl, publisher, reference } from "../lib/library.js";
-import { path, paperPath } from "../lib/urls";
+import { path } from "../lib/urls";
 interface Props {
   paper: Paper;
   preview?: boolean;
 }
 const { paper: p, preview } = Astro.props;
+const Heading = preview ? "h3" : "h2";
+const source = publisher(p);
 const metadata = [
-  p.year,
+  p.venue,
   p.status === "accepted" ? "Accepted" : "",
   p.type === "abstract" ? "Abstract" : "",
 ]
@@ -29,50 +31,46 @@ const pdf = p.pdf
 const authors = p.authors.split(person.name);
 ---
 
-{preview ? (
-  <a class="paper preview" href={paperPath(p.id)}>
-    <span class="meta">
-      {p.venue}, {metadata}
-    </span>
-    <span class="title">{p.title}</span>
-  </a>
-) : (
-  <section
-    class="record"
-    id={"pub-" + p.id}
-    data-group={group}
-    data-lead={String(p.first_author)}
-    data-tags={[
-      p.venue_short,
-      p.doi,
-      p.first_author && "first author",
-      ...(p.tags || []),
-    ]
-      .filter(Boolean)
-      .join(" ")}
-  >
-    <div class="record-meta">
-      <span class="meta">{metadata}</span>
-      <span class="venue">{p.venue}</span>
-    </div>
-    <div class="record-body">
-      <h2>{publisher(p) ? <a href={publisher(p)}>{p.title}</a> : p.title}</h2>
-      <p class="authors">
-        {authors[0]}
-        {authors.length > 1 && (
-          <>
-            <strong>{person.name}</strong>
-            {authors[1]}
-          </>
-        )}
-      </p>
-      {p.award && <p class="honor">{p.award}</p>}
-      <div class="actions">
-        {pdf && (
-          <a href={pdf} title={p.pdf ? undefined : "Conference program PDF"}>
-            PDF
-          </a>
-        )}
+<section
+  class="record"
+  id={"pub-" + p.id}
+  data-group={group}
+  data-lead={String(p.first_author)}
+  data-tags={[
+    p.venue_short,
+    p.doi,
+    p.first_author && "first author",
+    ...(p.tags || []),
+  ]
+    .filter(Boolean)
+    .join(" ")}
+>
+  <div class="record-meta">
+    <span>{metadata}</span>
+    <time datetime={String(p.year)}>{p.year}</time>
+  </div>
+  <Heading class="record-title">
+    {source ? <a href={source}>{p.title}</a> : p.title}
+  </Heading>
+  <p class="authors">
+    {authors[0]}
+    {authors.length > 1 && (
+      <>
+        <strong>{person.name}</strong>
+        {authors[1]}
+      </>
+    )}
+  </p>
+  {!preview && p.award && <p class="honor">{p.award}</p>}
+  <div class="actions">
+    {pdf && (
+      <a href={pdf} title={p.pdf ? undefined : "Conference program PDF"}>
+        PDF
+      </a>
+    )}
+    {source && source !== pdf && <a href={source}>Publisher</a>}
+    {!preview && (
+      <>
         <button type="button" data-citation={reference(p)} hidden>
           Copy reference
         </button>
@@ -85,7 +83,7 @@ const authors = p.authors.split(person.name);
           readonly
           aria-label="Select and copy citation"
         ></textarea>
-      </div>
-    </div>
-  </section>
-)}
+      </>
+    )}
+  </div>
+</section>

@@ -24,6 +24,9 @@ export const role = z
   );
 export const affiliation = role.institution.split(" (")[0];
 export const site = data("website");
+export const listener = site.flight_studies.find(
+  (work: { id: string }) => work.id === "listener",
+);
 export const media = z
   .array(z.object({ project: text.optional(), url: z.url() }))
   .parse(data("media"));
@@ -80,6 +83,12 @@ export function record(key: string) {
   if (!paper) throw Error("Unknown published work: " + key);
   return paper;
 }
+export const selectedPapers = z
+  .array(id)
+  .nonempty()
+  .parse(site.selected_publications)
+  .map(record);
+
 const projects = [...data("engineering"), ...data("projects")];
 const projectInfo = z.object({
   short_title: text,
@@ -87,21 +96,18 @@ const projectInfo = z.object({
   description: text,
   related_publications: z.array(text).optional(),
 });
-export const featured = z
-  .array(
-    z.object({
-      project: id,
-      illustration: text,
-      goal: text,
-      contribution: text.optional(),
-      result: text.optional(),
-      figure: z
-        .object({ paper: id, alt: text, caption: text, credit: text })
-        .optional(),
-    }),
-  )
-  .parse(site.featured)
-  .map((item) => {
+const study = z
+  .object({
+    project: id,
+    title: text.optional(),
+    goal: text,
+    contribution: text.optional(),
+    result: text.optional(),
+    figure: z
+      .object({ paper: id, alt: text, caption: text, credit: text })
+      .optional(),
+  })
+  .transform((item) => {
     const project = projectInfo.parse(
       projects.find((p) => p.id === item.project),
     );
@@ -109,8 +115,35 @@ export const featured = z
     const links = papers.filter(
       (p) => p.project === id || project.related_publications?.includes(p.id),
     );
-    return { ...item, id, project, links };
+    // Lead with the figure source or the first paper chosen for the project.
+    const primary = item.figure?.paper ?? project.related_publications?.[0];
+    if (primary) {
+      const index = links.findIndex((paper) => paper.id === primary);
+      if (index < 0) throw Error("Missing primary publication for " + id);
+      links.unshift(...links.splice(index, 1));
+    }
+    return {
+      ...item,
+      id,
+      title: item.title ?? project.short_title,
+      project,
+      links,
+    };
   });
+export const researchAreas = z
+  .array(
+    z.object({
+      id,
+      title: text,
+      illustration: z.enum(["brain", "watch", "person"]),
+      hook: text,
+      description: text,
+      studies: z.array(study).nonempty(),
+    }),
+  )
+  .nonempty()
+  .parse(site.research_areas);
+export const featured = researchAreas.flatMap((area) => area.studies);
 export const highlights = z
   .array(
     z.object({

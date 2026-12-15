@@ -28,6 +28,21 @@ export default defineConfig({
   vite: {
     plugins: [
       {
+        name: "portfolio-data-reload",
+        apply: "serve",
+        // The shared data module reads YAML directly, outside Vite's import graph.
+        handleHotUpdate({ file, server }) {
+          if (
+            !file.startsWith(server.config.root + "/data/") ||
+            !file.endsWith(".yaml")
+          )
+            return;
+          server.moduleGraph.invalidateAll();
+          server.ws.send({ type: "full-reload" });
+          return [];
+        },
+      },
+      {
         name: "essay-components",
         resolveId(id) {
           if (id === "virtual:essays") return "\0virtual:essays";

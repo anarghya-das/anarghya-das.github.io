@@ -1,0 +1,161 @@
+---
+import { Image } from "astro:assets";
+import type { Story } from "../lib/posts";
+
+interface Props {
+  story: Story;
+}
+const { story } = Astro.props;
+
+// Decorative linework, independent of the recordings in the articles.
+const series = (count: number, draw: (i: number) => string) =>
+  Array.from({ length: count }, (_, i) => draw(i)).join("");
+const wave = (height: (x: number) => number) =>
+  "M" + series(106, (i) => `${4 * i} ${height(4 * i).toFixed(1)} `);
+const bell = (x: number) => Math.exp(-x * x);
+
+function landscape() {
+  return series(25, (j) =>
+    wave(
+      (x) =>
+        189 +
+        j * 2.22 +
+        Math.sin(x / 69 + j * 0.08) * 19 +
+        Math.sin(x / 24 + j * 0.23) * 7 +
+        Math.sin(x / 10 + j * 0.4) * 3.5 -
+        22 * bell((x - 109) / 39) * Math.sin(x / 8.6 + j * 0.24) -
+        10 * bell((x - 326) / 54) * Math.cos(x / 11 - j * 0.26),
+    ),
+  );
+}
+
+// Fix the composition across rebuilds and theme changes.
+let seed = 723;
+function random() {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+function flock() {
+  const birds = Array.from({ length: 47 }, (_, i) => {
+    const t = i / 47;
+    return [
+      35 + 339 * t + random() * 17,
+      176 - t * 124 - 19 * Math.sin(t * 5) + (random() - 0.5) * (25 + 68 * t),
+      0.13 + 0.32 * random() + 0.31 * t,
+      -22 + 38 * random(),
+      Number(random() > 0.5),
+    ];
+  });
+  return birds.concat([
+    [226, 106, 1.05, -16, 1],
+    [309, 119, 1.13, 14, 0],
+    [118, 52, 0.85, 8, 0],
+    [165, 69, 1.2, -6, 1],
+    [285, 69, 1.29, -9, 0],
+  ]);
+}
+---
+
+{story.cover ? (
+  <Image src={story.cover} alt="" width={840} height={480} loading="lazy" />
+) : (
+  <svg viewBox="0 0 420 240" fill="none" aria-hidden="true">
+    {story.id === "one-listener" ? (
+      <>
+        <circle cx="265" cy="94" r="71" fill="var(--story-warm)" />
+        <g stroke="var(--story-warm)" stroke-width=".7" opacity=".7">
+          <circle cx="265" cy="94" r="77" />
+          <circle cx="265" cy="94" r="80" />
+        </g>
+        <path stroke="currentColor" stroke-width="1.1" d={landscape()} />
+        <g fill="currentColor">
+          {flock().map(([x, y, size, angle, up]) => (
+            <path
+              transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${size.toFixed(2)})`}
+              d={
+                up
+                  ? "M-14 -7Q-6 -6 0 -1Q6 -8 15 -6Q5 -4 1 2L-1 3Q-5 -3 -14 -7"
+                  : "M-12 -4Q-4 -6 0 0Q4 -8 13 -10Q5 -5 1 3L-2 3Q-4 -2 -12 -4"
+              }
+            />
+          ))}
+        </g>
+      </>
+    ) : story.id === "ear-eeg" ? (
+      <g stroke="currentColor">
+        {Array.from({ length: 18 }, (_, j) => (
+          <path
+            opacity={1 - j * 0.038}
+            d={`M${132 - j * 8} ${65 - j * 5}q${-45 - j * 4} ${56 + j * 5} 0 ${112 + j * 10}`}
+          />
+        ))}
+        <path
+          transform="translate(140 7) scale(3.73)"
+          stroke-width=".72"
+          stroke-linecap="round"
+          d="M9 27C4 3 38 -1 43 18C47 34 31 38 30 47C28 59 12 57 13 45 M13 27C9 8 36 5 39 19C42 30 27 36 26 46C25 53 17 52 17 46 M17 25C14 13 33 9 35 21C36 29 22 35 22 45 M18 29C25 30 32 20 24 19 M10 34C13 37 17 37 20 35"
+        />
+        <path
+          stroke="var(--story-warm)"
+          stroke-width="2"
+          d="M258 13 Q360 40 298 141T249 216"
+        />
+        {[
+          [268, 17],
+          [303, 41],
+          [319, 84],
+          [302, 133],
+          [270, 180],
+          [253, 214],
+        ].map(([cx, cy]) => (
+          <circle
+            cx={cx}
+            cy={cy}
+            r="6.2"
+            fill="var(--story-warm)"
+            stroke-width="1.4"
+          />
+        ))}
+      </g>
+    ) : (
+      <>
+        {story.id === "noisy-speech" && (
+          <path
+            stroke="currentColor"
+            opacity=".28"
+            d={series(
+              1400,
+              () =>
+                `M${Math.floor(random() * 420)} ${Math.floor(random() * 240)}h1.25`,
+            )}
+          />
+        )}
+        <path
+          stroke="currentColor"
+          stroke-width="1.25"
+          d={series(21, (j) =>
+            wave(
+              (x) =>
+                120 +
+                Math.sin(x / 14.5) *
+                  bell((x - 211) / 112) *
+                  Math.cos(j * 0.16) *
+                  99 +
+                6 * Math.sin(x / 22 + j * 0.4),
+            ),
+          )}
+        />
+        <path
+          stroke="var(--story-warm)"
+          stroke-width="1.6"
+          d={series(6, (j) =>
+            wave(
+              (x) =>
+                120 + Math.sin(x / 18 + 0.38 * j) * bell((x - 221) / 105) * 58,
+            ),
+          )}
+        />
+      </>
+    )}
+  </svg>
+)}

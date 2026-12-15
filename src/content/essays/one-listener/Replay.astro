@@ -2,12 +2,9 @@
 import { researchArt } from "../../../../designs/art.js";
 import { electrodes, trialMotion } from "../../../../designs/trial-motion.js";
 import signals from "../../../../figures/ear-eeg.json";
-import { site, record } from "../../../lib/data";
+import { site, record, listener } from "../../../lib/data";
 import { escape, link } from "../../../lib/illustrations";
 
-const listener = site.flight_studies.find(
-  (work: { id: string }) => work.id === "listener",
-);
 const artwork = researchArt({
   site,
   record,

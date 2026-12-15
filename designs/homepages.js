@@ -8,14 +8,14 @@ export async function buildConcepts({
   role,
   affiliation,
   site,
+  listener,
   examples,
-  featured,
-  papers,
+  researchAreas,
+  home,
   stories,
   shortcuts,
   escape: e,
   reference,
-  postPath,
 }) {
   const name = e(person.name);
   const identity = `<div class="identity"><div class="photo"><img src="portrait.jpeg" alt="${name}"></div>
@@ -23,27 +23,57 @@ export async function buildConcepts({
   const nav = `<nav aria-label="Main">${Object.entries(navigation)
     .map(([id, title]) => `<a href="${id}.html">${title}</a>`)
     .join("")}</nav>`;
-  const brand =
-    '<a class="brand" href="index.html" aria-label="Original homepage"><span>@</span>das</a>';
-  const publication = (p) =>
-    `<a class="entry" href="${reference(p)}"><span class="label">${e(p.venue_short)}, ${p.year}</span><span>${e(p.title)}</span></a>`;
-  const writing = stories
-    .map(
-      (s) =>
-        `<a class="entry" href="${postPath(s)}"><span class="label">${e(s.topic)}</span><span>${e(s.title)}</span></a>`,
-    )
-    .join("");
+  const svg = home.match(
+    /<a class="home-mark"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/,
+  )?.[1];
+  if (!svg) throw Error("Missing AD mark in the homepage preview");
+  const brand = `<a class="home-mark" href="index.html" aria-label="${name}, home">${svg}</a>`;
+  const animation = await Bun.build({
+    entrypoints: [join(import.meta.dir, "../src/scripts/home-mark.ts")],
+    outdir: out,
+    target: "browser",
+  });
+  if (!animation.success) throw new AggregateError(animation.logs);
+  const rows = home.match(/<section class="record"[^>]*>[\s\S]*?<\/section>/g);
+  if (rows?.length !== site.selected_publications.length)
+    throw Error("Missing selected publications in the homepage preview");
+  const archive = await Bun.file(join(out, "blog/index.html")).text();
+  const posts =
+    archive.match(/<section class="story preview"[^>]*>[\s\S]*?<\/section>/g) ??
+    [];
+  if (posts.length !== stories.length)
+    throw Error("Missing blog entries in the homepage preview");
+  const writing =
+    home.match(
+      /<section class="story preview"[^>]*>[\s\S]*?<\/section>/,
+    )?.[0] ?? "";
+  if (posts.length && !writing)
+    throw Error("Missing featured post in the homepage preview");
+  if (writing) {
+    // Optional three-cover study. Only the concepts build writes it to out/.
+    const covers = posts
+      .slice(0, 3)
+      .join("")
+      .replaceAll(/<(\/?)h2\b/g, "<$1h3");
+    const css = await Bun.file(join(import.meta.dir, "blog-covers.css")).text();
+    await Bun.write(
+      join(out, "blog-covers.html"),
+      home
+        .replace("</head>", () => "<style>" + css + "</style></head>")
+        .replace(
+          writing,
+          () => '<div class="book-shelf" id="book-covers">' + covers + "</div>",
+        ),
+    );
+  }
   const awards = site.recognition
     .map(
       (r) =>
         `<a class="award" href="${reference({ id: r.paper })}">${e(r.label)}</a>`,
     )
     .join("");
-  const projectLinks = featured
-    .map(
-      ({ id, project }) =>
-        `<a href="research.html#${id}">${e(project.short_title)}</a>`,
-    )
+  const areaLinks = researchAreas
+    .map(({ id, title }) => `<a href="/research/#${id}">${e(title)}</a>`)
     .join("");
   const proof = ({
     paper,
@@ -52,9 +82,9 @@ export async function buildConcepts({
   }) => `<p>${e(finding)}</p><p class="limit">${e(limit)}</p>
     <a class="source" href="${reference(paper)}">Read the paper (${e(paper.venue_short)}, ${paper.year})</a>`;
   const footer = `<footer><div id="contact"><h2>Get in touch</h2>
-    <p>${e(site.contact)}</p>${shortcuts}</div><a href="#top">Back to top</a></footer>`;
-  const studies = `<div class="section-title"><h2>Recent publications</h2><a href="publications.html">View all (${papers.length})</a></div>${papers.slice(0, 3).map(publication).join("")}`;
-  const blog = `<div class="section-title"><h2>Blog</h2><a href="blog.html">All posts</a></div>${writing}`;
+    <p>${e(site.contact)}</p></div><a href="#top">Back to top</a></footer>`;
+  const studies = `<div class="section-title"><h2>Selected publications</h2><a href="publications.html">View all</a></div>${rows.join("")}`;
+  const blog = `<div class="section-title"><h2>Blog</h2><a href="/blog/">View all</a></div>${writing}`;
   const art = (dark) => `<div class="drawing">
     <canvas width="1000" height="${dark ? 330 : 850}" aria-hidden="true"></canvas>
     <div class="caption"><button class="playback" type="button">Pause</button>
@@ -68,14 +98,14 @@ export async function buildConcepts({
       <section class="questions">
         <div class="section-title"><h2>What explains a <em>result?</em></h2><a href="research.html">All research</a></div>
         ${examples.map((item, i) => `<details ${i === 0 ? "open" : ""}><summary><span class="label"><b>0${i + 1}</b> ${e(item.topic)}</span><span>${e(item.question)}</span></summary><div class="answer">${proof(item)}</div></details>`).join("")}
-        <div class="projects"><span class="label">Applications</span>${projectLinks}</div>
+        <div class="projects"><span class="label">Research areas</span>${areaLinks}</div>
       </section>
       <section>${studies}</section>
       <div class="columns"><section>${blog}</section><section><div class="section-title"><h2>Recognition</h2><a href="recognition.html">All honors</a></div>${awards}</section></div>
     </main>${footer}`;
   const trace = `<header>${brand}${nav}</header>
     <div class="layout"><aside><h1>${name}</h1>${identity}<p>${e(site.intro)}</p>${shortcuts}
-      <div class="projects"><div class="label">Applications</div>${projectLinks}</div></aside>
+      <div class="projects"><div class="label">Research areas</div>${areaLinks}</div></aside>
     <main><section class="explorer">
       <div class="label">${e(site.tagline)}</div>
       <h2>What did the model <em>learn?</em></h2>${art(true)}
@@ -93,12 +123,16 @@ export async function buildConcepts({
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${name} | ${id === "folio" ? "Folio" : "Trace"}</title>
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<meta name="robots" content="noindex"><link rel="stylesheet" href="concepts.css"><script defer src="concepts.js"></script><link rel="stylesheet" href="scroll.css"><script defer src="scroll.js"></script></head>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="fonts/type.css"><link rel="stylesheet" href="concepts.css"><link rel="stylesheet" href="listings.css"><script type="module" src="home-mark.js"></script><script defer src="concepts.js"></script><link rel="stylesheet" href="scroll.css"><script defer src="scroll.js"></script></head>
 <body id="top"><div class="concept ${id}"><div class="wrap">${content}
-<div class="compare"><span>Compare designs</span><a href="index.html">One Listener</a><a href="${other.toLowerCase()}.html">${other}</a></div>
+<div class="compare"><span>Compare designs</span><a href="index.html">${e(listener.title)}</a><a href="${other.toLowerCase()}.html">${other}</a></div>
 </div></div></body></html>`,
     );
   }
+  await Bun.write(
+    join(out, "listings.css"),
+    Bun.file(join(import.meta.dir, "../src/styles/listings.css")),
+  );
   for (const asset of ["concepts.css", "concepts.js"])
     await Bun.write(join(out, asset), Bun.file(join(import.meta.dir, asset)));
 }

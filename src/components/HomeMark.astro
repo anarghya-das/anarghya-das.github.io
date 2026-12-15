@@ -1,39 +1,73 @@
 ---
 import { person } from "../lib/data";
-
-// A decorative wavelet, sampled once at build time.
-const traces = [-2, -1, 0, 1, 2].map((i) =>
-  Array.from({ length: 42 }, (_, step) => {
-    const x = step * 2;
-    const envelope = Math.exp(-((x - 43) ** 2) / 600);
-    const wave = Math.sin((x - 1) * 0.183 + 0.22 * i);
-    const y = 24 + wave * envelope * (i * 5.5 + 3) + (x / 84) ** 4 * i * 0.87;
-    return (step ? "L" : "M") + x + " " + y.toFixed(1);
-  }).join(""),
-);
+import { path } from "../lib/urls";
+import { markWave } from "../lib/mark-wave";
+interface Props {
+  home: boolean;
+}
+const { home } = Astro.props;
+const waves = [-2, -1, 0, 1, 2].map((layer) => markWave(layer));
 ---
 
 <a
-  class="mark home-mark"
-  href="#top"
-  aria-label={person.name + ", back to top"}
+  class="home-mark"
+  href={home ? "#top" : path()}
+  aria-label={person.name + (home ? ", back to top" : ", home")}
 >
-  <svg viewBox="0 0 116 44" width="108" height="41" aria-hidden="true">
-    <g class="wavelet" fill="none" stroke-linecap="round">
-      <g id="signature-wave">
-        {traces.map((d) => (
-          <path d={d} pathLength="100" />
-        ))}
-      </g>
-      <use class="pulse" href="#signature-wave" />
+  <svg
+    viewBox="0 0 132 42"
+    width="108"
+    height="34"
+    aria-hidden="true"
+    fill="none"
+    stroke="var(--trace-1)"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <g stroke-width="1.5">
+      <path d="M11 31C7 32 2 29 3 24C-.3 21 1 16 4 14C4 10 8 8 10 8C12 4 16 3 19 5C21 2 27 3 29 6C34 5 38 8 38 12C42 13 44 18 42 22C44 26 41 30 37 30C36 34 31 34 27 31L30 38H25L21 31C17 34 13 34 11 31Z" />
+      <path d="M4 14Q9 12 11 17M10 8Q15 9 15 13M19 5C23 10 15 12 20 17M29 6C25 6 24 9 26 12Q28 16 24 18M38 12Q33 10 31 15M3 24C6 21 10 25 14 21Q16 18 19 21M11 31Q11 26 15 26M21 31C21 27 24 24 30 25C36 26 34 21 39 22M27 31Q30 28 37 30M7 22Q5 19 7 18M31 15Q28 17 31 20" />
     </g>
-    <g fill="var(--trace-1)">
-      <path class="wing" d="M95 22Q100 12 113 3Q106 12 102 20Z" />
-      <path class="wing near" d="M93 23Q86 16 76 14Q87 12 98 18Z" />
-      <path d="M81 28Q88 25 92 20L96 17Q99 18 102 19Q106 18 109 21L112 21.5Q109 22 107 23Q102 26 96 24Q90 26 87 32L89 26Z" />
+    <path
+      class="spark"
+      d="M8 23C16 24 14 17 20 21S26 21 30 20S34 15 38 18Q41 22 44 22"
+      stroke="var(--accent)"
+      stroke-width="1.65"
+      opacity="0"
+      pathLength="1"
+      stroke-dasharray="1 1"
+    />
+    <g stroke="var(--accent)" stroke-width="1.05">
+      {waves.map((wave) => (
+        <path class="wave" d={wave} />
+      ))}
+    </g>
+    <path
+      class="scan"
+      d={waves[4]}
+      pathLength="1"
+      stroke-width="1.8"
+      stroke-dasharray=".18 1.2"
+      opacity="0"
+    />
+    <g stroke-width="2.15" stroke-dasharray="1 1">
+      <path
+        class="letter"
+        pathLength="1"
+        d="M88 31L101 11L103 31M93 24H102M85 31H92M99 31H106"
+      />
+      <path
+        class="letter"
+        pathLength="1"
+        d="M109 31L115 11M112 11H119C134 11 128 31 114 31H106"
+      />
+    </g>
+    <g fill="var(--accent)" stroke="none">
+      {Array.from({ length: 12 }, () => (
+        <circle r=".87" opacity="0" />
+      ))}
     </g>
   </svg>
-  <span aria-hidden="true">{person.name}</span>
 </a>
 
 <style>
@@ -43,64 +77,10 @@ const traces = [-2, -1, 0, 1, 2].map((i) =>
     min-height: 44px;
     margin-block: -7px;
   }
-  svg,
-  span {
-    grid-area: 1 / 1;
-  }
   svg {
     width: clamp(86px, 12cqw, 108px);
     height: auto;
   }
-  .wavelet {
-    stroke: var(--accent);
-    stroke-width: 1.25;
-  }
-  .pulse {
-    stroke: var(--trace-1);
-    stroke-width: 1.65;
-    stroke-dasharray: 20 120;
-    stroke-dashoffset: 20;
-  }
-  .home-mark:not([data-past-name]) span,
-  .home-mark[data-past-name] svg {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    svg,
-    span {
-      transition:
-        opacity 180ms ease,
-        transform 240ms ease;
-    }
-    .home-mark:not([data-past-name]) span {
-      transform: translateY(4px);
-    }
-    .home-mark[data-past-name] svg {
-      transform: translateY(-4px);
-    }
-    @keyframes travel {
-      to {
-        stroke-dashoffset: -100;
-      }
-    }
-    @keyframes flap {
-      45% {
-        transform: rotate(var(--angle)) scaleY(0.36);
-      }
-    }
-    .wing {
-      --angle: 12deg;
-      transform-origin: 99px 20px;
-    }
-    .near {
-      --angle: -12deg;
-      transform-origin: 96px 20px;
-    }
-    .home-mark:not([data-past-name]):is(:hover, :focus-visible) .pulse {
-      animation: travel 450ms ease-in-out;
-    }
-    .home-mark:not([data-past-name]):is(:hover, :focus-visible) .wing {
-      animation: flap 400ms 280ms ease-in-out;
-    }
-  }
 </style>
+
+<script src="../scripts/home-mark.ts"></script>

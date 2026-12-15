@@ -4,7 +4,7 @@ summary: A listening experiment with 34 adults, and the difference between recor
 topic: Wearable EEG
 paper: scirep-2026
 date: 2026-12-12
-draft: false
+draft: true
 engineering: |-
   ## Give the signal a clock
 

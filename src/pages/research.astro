@@ -5,7 +5,7 @@ import Resources from "../components/Resources.astro";
 import {
   person,
   site,
-  featured,
+  researchAreas,
   examples,
   media,
   record,
@@ -13,7 +13,7 @@ import {
 } from "../lib/data";
 import { stories, type Story } from "../lib/posts";
 import { path, paperPath, postPath } from "../lib/urls";
-import { drawing } from "../lib/illustrations";
+import ResearchIcon from "../components/ResearchIcon.astro";
 import mindvoiceFigure from "../../figures/mindvoice.png";
 import mrehabFigure from "../../figures/mrehab.png";
 import synapseFigure from "../../figures/synapse.png";
@@ -37,12 +37,104 @@ const figureImages = new Map([
   </div>
   <p class="research-intro">{site.research_intro}</p>
   <div class="jump">
-    <a href="#interpretation">Interpretability</a>
-    {featured.map((f) => (
-      <a href={"#" + f.id}>{f.project.short_title}</a>
+    {researchAreas.map(({ id, title }) => (
+      <a href={"#" + id}>{title}</a>
     ))}
+    <a href="#interpretation">Interpretability</a>
     <a href="#code">Open research</a>
   </div>
+  {researchAreas.map((area) => (
+    <section class="research-area" id={area.id}>
+      <h2>
+        <ResearchIcon type={area.illustration} />
+        {area.title}
+      </h2>
+      {area.studies.map(
+        ({ id, project, links, title, goal, contribution, result, figure }) => {
+          const paper = links[0];
+          const image = figure && figureImages.get(id);
+          if (figure && !image) throw Error("Missing figure image for " + id);
+          const story = stories.find(
+            (s: Story) => s.paper && links.includes(s.paper),
+          );
+          const news = media.find((m) => m.project?.toLowerCase() === id);
+          return (
+            <section class="study" id={id}>
+              <div class="study-name">
+                <h3>{title}</h3>
+                <p class="tools">
+                  {project.technologies.slice(0, 4).join(", ")}
+                </p>
+              </div>
+              <div class="study-body">
+                <p class="objective">{goal}</p>
+                <p>{contribution || project.description}</p>
+                {figure && image && (
+                  <figure>
+                    <a
+                      class="plate"
+                      href={path("figures/" + id + ".png")}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={"Enlarge " + title + " figure"}
+                    >
+                      <Image
+                        src={image}
+                        alt={figure.alt}
+                        loading="lazy"
+                        width={1280}
+                        format="webp"
+                        quality={90}
+                      />
+                    </a>
+                    <figcaption>
+                      {figure.caption}{" "}
+                      <a href={paperPath(figure.paper)}>{figure.credit}</a> (
+                      <a
+                        href="https://creativecommons.org/licenses/by/4.0/"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        CC BY 4.0
+                      </a>
+                      )
+                    </figcaption>
+                  </figure>
+                )}
+                {result && <p>{result}</p>}
+                <div class="actions">
+                  {paper && <Resources paper={paper} />}
+                  {story && <a href={postPath(story.id)}>Read the explainer</a>}
+                  {news && (
+                    <a
+                      href={news.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Media coverage
+                    </a>
+                  )}
+                </div>
+                {links.length > 0 && (
+                  <details open class="related-work">
+                    <summary>
+                      Related publications ({links.length})
+                      <span class="plus" aria-hidden="true"></span>
+                    </summary>
+                    {links.map((p) => (
+                      <a class="citation" href={paperPath(p.id)}>
+                        {p.title}
+                      </a>
+                    ))}
+                  </details>
+                )}
+              </div>
+            </section>
+          );
+        },
+      )}
+    </section>
+  ))}
   <section class="interpretation" id="interpretation">
     <h2>What explains a result?</h2>
     {examples.map(({ question, finding, limit, paper }) => (
@@ -59,94 +151,6 @@ const figureImages = new Map([
       </details>
     ))}
   </section>
-  {featured.map(
-    ({
-      id,
-      project,
-      links,
-      illustration,
-      goal,
-      contribution,
-      result,
-      figure,
-    }) => {
-      const paper = figure && record(figure.paper);
-      const image = figure && figureImages.get(id);
-      if (figure && !image) throw Error("Missing figure image for " + id);
-      const story = stories.find(
-        (s: Story) => s.paper && links.includes(s.paper),
-      );
-      const news = media.find((m) => m.project?.toLowerCase() === id);
-      return (
-        <section class="study" id={id}>
-          <div class="study-name">
-            <Fragment set:html={drawing(illustration)} />
-            <h2>{project.short_title}</h2>
-            <p class="tools">{project.technologies.slice(0, 4).join(", ")}</p>
-          </div>
-          <div class="study-body">
-            <p class="objective">{goal}</p>
-            <p>{contribution || project.description}</p>
-            {figure && image && (
-              <figure>
-                <a
-                  class="plate"
-                  href={path("figures/" + id + ".png")}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label={"Enlarge " + project.short_title + " figure"}
-                >
-                  <Image
-                    src={image}
-                    alt={figure.alt}
-                    loading="lazy"
-                    width={1280}
-                    format="webp"
-                    quality={90}
-                  />
-                </a>
-                <figcaption>
-                  {figure.caption}{" "}
-                  <a href={paperPath(figure.paper)}>{figure.credit}</a> (
-                  <a
-                    href="https://creativecommons.org/licenses/by/4.0/"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    CC BY 4.0
-                  </a>
-                  )
-                </figcaption>
-              </figure>
-            )}
-            {result && <p>{result}</p>}
-            <div class="actions">
-              {paper && <Resources paper={paper} />}
-              {story && <a href={postPath(story.id)}>Read the explainer</a>}
-              {news && (
-                <a href={news.url} target="_blank" rel="noopener noreferrer">
-                  UB news
-                </a>
-              )}
-            </div>
-            {links.length > 0 && (
-              <details class="related-work">
-                <summary>
-                  Related publications ({links.length})
-                  <span class="plus" aria-hidden="true"></span>
-                </summary>
-                {links.map((p) => (
-                  <a class="citation" href={paperPath(p.id)}>
-                    {p.title}
-                  </a>
-                ))}
-              </details>
-            )}
-          </div>
-        </section>
-      );
-    },
-  )}
   <section id="code" class="overview">
     <div class="heading">
       <h2>Open research</h2>

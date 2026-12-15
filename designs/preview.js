@@ -3,12 +3,12 @@ import { join } from "node:path";
 import { copyFile } from "node:fs/promises";
 import {
   site,
+  listener,
   person,
   role,
   affiliation,
   examples,
-  featured,
-  papers,
+  researchAreas,
   record,
 } from "../src/lib/data.ts";
 import { stories } from "../src/lib/posts.ts";
@@ -22,7 +22,6 @@ import { buildConcepts } from "./homepages.js";
 const read = (file) => Bun.file(join(process.cwd(), "figures", file)).json();
 const out = join(process.cwd(), "out");
 const reference = (p) => "/publications/#pub-" + p.id;
-const postPath = (s) => "/blog/" + s.id + "/";
 const navigation = {
   research: "Research",
   publications: "Publications",
@@ -88,14 +87,14 @@ await buildConcepts({
   role,
   affiliation,
   site,
+  listener,
   examples,
-  featured,
-  papers,
+  researchAreas,
+  home,
   stories,
   shortcuts,
   escape,
   reference,
-  postPath,
 });
 await import("./studies.js");
 

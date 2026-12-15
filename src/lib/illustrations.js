@@ -9,23 +9,6 @@ export const escape = (text) =>
     .replaceAll('"', "&quot;");
 export const link = (url, label) =>
   `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`;
-export function drawing(type) {
-  const repeat = (count, f) =>
-    Array.from({ length: count }, (_, i) => f(i)).join("");
-  const art = {
-    mug: `<path d="M14 17v31c0 10 36 10 36 0V17 M50 24 C70 16 68 44 50 43 M50 28 C63 21 63 39 50 39"/>
-      ${repeat(8, (i) => `<ellipse class="band" style="--step:${i}" cx="32" cy="${17 + i * 4.35}" rx="18" ry="6"/>`)}
-      <path d="M24 16 30 13 42 16 36 19Z"/>`,
-    ear: `<path d="M19 29C14 5 48 1 53 20C57 36 41 40 40 49C38 61 22 59 23 47 M23 29C19 10 46 7 49 21C52 32 37 38 36 48C35 55 27 54 27 48 M27 27C24 15 43 11 45 23C46 31 32 37 32 47 M28 31C35 32 42 22 34 21 M20 36C23 39 27 39 30 37"/>
-      ${repeat(3, (i) => `<path class="echo" style="--step:${i}" d="M${14 - i * 4} ${24 - i * 3}q${-6 - 2 * i} ${9 + i * 3} 0 ${18 + i * 6}"/>`)}`,
-    sound: repeat(
-      11,
-      (i) =>
-        `<path class="wave" style="--step:${i}" d="M2 33 C16 ${33 - i} 17 ${9 + i * 5} 25 33 S35 ${67 - i * 7} 42 33 S53 ${14 + i * 4} 65 33"/>`,
-    ),
-  };
-  return `<svg class="sketch" viewBox="0 0 68 66" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">${art[type] || art.sound}</svg>`;
-}
 const email = `mailto:${escape(person.email_academic)}`;
 export const profileIcons = {
   Scholar:

@@ -6,22 +6,21 @@ import Teaser from "../components/Teaser.astro";
 import Publication from "../components/Publication.astro";
 import {
   site,
+  listener,
   person,
   role,
   affiliation,
-  featured,
-  papers,
+  researchAreas,
+  selectedPapers,
   record,
 } from "../lib/data";
 import { stories } from "../lib/posts";
 import { path, postPath } from "../lib/urls";
-import { drawing, shortcuts, escape, link } from "../lib/illustrations";
+import ResearchIcon from "../components/ResearchIcon.astro";
+import { shortcuts, escape, link } from "../lib/illustrations";
 import { researchArt } from "../../designs/art.js";
 import { trialMotion } from "../../designs/trial-motion.js";
 import signals from "../../figures/ear-eeg.json";
-const listener = site.flight_studies.find(
-  (work: { id: string }) => work.id === "listener",
-);
 const makingOf = stories.find((story) => story.id === "one-listener");
 const artwork = researchArt({
   site,
@@ -66,33 +65,41 @@ const artwork = researchArt({
   </div>
   <section class="overview" data-chapter="research">
     <div class="heading">
-      <h2>Research applications</h2>
+      <h2>Research areas</h2>
       <a href={path("research/")}>Explore research</a>
     </div>
-    {featured.map((item) => (
-      <a class="project preview" href={path("research/#" + item.id)}>
-        <Fragment set:html={drawing(item.illustration)} />
-        <span class="project-name">{item.project.short_title}</span>
-        <span class="goal">{item.goal}</span>
-      </a>
-    ))}
+    <div class="research-columns">
+      {researchAreas.map(({ id, illustration, title, hook, description }) => (
+        <a
+          class="area-link"
+          href={path("research/#" + id)}
+          aria-label={"Explore " + title + " projects"}
+        >
+          <ResearchIcon type={illustration} />
+          <h3>{title}</h3>
+          <p class="area-hook">{hook}</p>
+          <p class="area-description">{description}</p>
+          <span class="explore-projects">Explore projects</span>
+        </a>
+      ))}
+    </div>
   </section>
   <section class="overview" data-chapter="publications">
     <div class="heading">
-      <h2>Recent publications</h2>
-      <a href={path("publications/")}>View all ({papers.length})</a>
+      <h2>Selected publications</h2>
+      <a href={path("publications/")}>View all</a>
     </div>
-    {papers.slice(0, 3).map((p) => (
+    {selectedPapers.map((p) => (
       <Publication paper={p} preview />
     ))}
   </section>
   {stories.length > 0 && (
-    <section class="overview" data-chapter="blog">
+    <section class="overview" id="blog" data-chapter="blog">
       <div class="heading">
         <h2>Blog</h2>
-        <a href={path("blog/")}>All posts</a>
+        <a href={path("blog/")}>View all</a>
       </div>
-      <Teaser story={stories[0]} />
+      <Teaser story={stories[0]} preview />
     </section>
   )}
 </Site>

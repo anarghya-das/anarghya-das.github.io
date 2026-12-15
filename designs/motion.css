@@ -318,8 +318,7 @@ body.previewing {
     position: relative;
     top: auto;
   }
-  .stage .intro img,
-  .stage .sketch {
+  .stage .intro img {
     transition: none;
   }
 }

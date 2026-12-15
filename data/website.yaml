@@ -1,10 +1,15 @@
 tagline: Wearable Sensing and AI for Digital Health
-intro: I’m an applied research scientist specializing in wearable sensing and non-invasive brain-computer interfaces. I use machine learning to study speech and hearing. I also lead engineering for a smartphone app that helps stroke survivors practice everyday movements at home.
+intro: I’m an applied research scientist specializing in non-invasive brain-computer interfaces, wearable sensing, and machine learning for digital health. I develop smart health technologies from custom sensing hardware to clinical validation, working with clinicians and researchers to translate laboratory prototypes into practical healthcare solutions.
+selected_publications:
+  - scirep-2026
+  - jbhi-2025
+  - jmir-2025
+  - bsn-2023
 chapter_signal:
   paper: scirep-2026
   credit: Das et al., Figure 2a
   description: Four electrodes around the left ear recorded this trial during our Aversive Sound Test. The shaded interval marks the five seconds when the sound played.
-research_intro: I build sensors and train models to interpret brain activity, sound, and movement. With clinicians, I test how well these systems work, from recording brain signals around the ear to tracking how someone lifts a mug after a stroke.
+research_intro: My research spans neural speech decoding, auditory disorder assessment, behavioral monitoring, and stroke rehabilitation. I combine multimodal sensing, machine learning, and clinical research to develop and evaluate technologies for real-world healthcare applications.
 contact: I’d love to hear from R&D teams working on neural decoding, interpretable machine learning, and wearable sensing.
 interpretation:
   - topic: Model design
@@ -22,38 +27,58 @@ interpretation:
     question: What if the difference began before the sound?
     finding: In our ear-EEG study of 34 adults, we saw a difference between groups around the start of a listening task. It was already present before the sound began.
     limit: The timing makes it hard to attribute the difference to the sound itself. The next step is to separate activity before the sound from the response that follows.
-# Each study uses the publication records for citations, downloads and figures.
-featured:
-  - project: mindvoice-engineering
-    illustration: sound
-    goal: Can we match brain activity to speech with fewer EEG sensors?
-    contribution: I built a wireless board that records EEG and audio together. I led the model development for matching brain recordings to speech samples using contrastive learning.
-    result: We recorded 13 speakers using 20 words and three passages. The study reported 98.94% top-1 validation accuracy on the matching task. With just one EEG channel (F4), it scored 97.90%. We tested matching within this experiment. Transcribing a new conversation is a separate challenge.
-    figure:
-      paper: bci-meeting-2025
-      credit: Das, Li & Xu, Fig. 1
-      caption: Two encoders turn EEG and audio into patterns the model can compare. The diagonal marks matching pairs.
-      alt: EEG and speech follow separate paths into a cross-attention model that compares paired recordings.
-  - project: synapse-engineering
-    illustration: ear
-    goal: Can sensors around the ear record how the brain responds to sound?
-    contribution: I designed the ear-EEG study and built the analysis pipeline. Our team recorded brain activity as adults listened to speech in noise, judged loudness, and heard unpleasant sounds.
-    result: All 34 participants completed the tasks, including 21 adults with hyperacusis and 13 controls. Recording quality was similar across groups. We found differences worth testing in a larger study. Their source remains uncertain.
-    figure:
-      paper: scirep-2026
-      credit: Das et al., Fig. 1a–b, excerpt
-      caption: The electrodes fit around each ear, leaving room for headphones. Yellow marks the recording sites.
-      alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
-  - project: mrehab-engineering
-    illustration: mug
-    goal: How can a phone measure everyday movements after a stroke?
-    contribution: I lead engineering for a home rehabilitation app. A phone fits inside a 3D-printed mug or bowl. Its motion sensors track each repetition and the app gives feedback during practice.
-    result: In our ACRM study, 19 clinicians and 12 patient advocates tried the system. A separate design study with 22 community consultants led to changes such as tilting the bowl holder from 90° to 45°.
-    figure:
-      paper: mobicom-2026-demo
-      credit: Dandapat et al., Fig. 1
-      caption: The mRehab kit turns a familiar movement, such as lifting a mug, into a measurable exercise.
-      alt: The mRehab smartphone, mug, bowl, and portable kit.
+research_areas:
+  - id: neurotechnology
+    title: Neurotechnology
+    illustration: brain
+    hook: Can sensors around the ear help explain why everyday sounds hurt?
+    description: Non-invasive EEG helps us study sound sensitivity, identify potential biomarkers, and decode speech from brain activity.
+    studies:
+      - project: synapse-engineering
+        title: Ear-EEG and sound sensitivity
+        goal: Can sensors around the ear record how the brain responds to sound?
+        contribution: I designed the ear-EEG study and built the analysis pipeline. Our team recorded brain activity as adults listened to speech in noise, judged loudness, and heard unpleasant sounds.
+        result: All 34 participants completed the tasks, including 21 adults with hyperacusis and 13 controls. Recording quality was similar across groups. We found differences worth testing in a larger study. Their source remains uncertain.
+        figure:
+          paper: scirep-2026
+          credit: Das et al., Fig. 1a–b, excerpt
+          caption: The electrodes fit around each ear, leaving room for headphones. Yellow marks the recording sites.
+          alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
+      - project: mindvoice-engineering
+        title: Neural speech decoding
+        goal: Can we match brain activity to speech with fewer EEG sensors?
+        contribution: I built a wireless board that records EEG and audio together. I led the model development for matching brain recordings to speech samples using contrastive learning.
+        result: We recorded 13 speakers using 20 words and three passages. The study reported 98.94% top-1 validation accuracy on the matching task. With just one EEG channel (F4), it scored 97.90%. We tested matching within this experiment. Transcribing a new conversation is a separate challenge.
+        figure:
+          paper: bci-meeting-2025
+          credit: Das, Li & Xu, Fig. 1
+          caption: Two encoders turn EEG and audio into patterns the model can compare. The diagonal marks matching pairs.
+          alt: EEG and speech follow separate paths into a cross-attention model that compares paired recordings.
+  - id: wearable-mobile-health
+    title: Wearable & Mobile Health
+    illustration: watch
+    hook: What can lifting a mug tell us about recovery after a stroke?
+    description: Embedding sensors into everyday objects turns familiar movements into measurable rehabilitation exercises that patients can practice at home.
+    studies:
+      - project: mrehab-engineering
+        goal: How can a phone measure everyday movements after a stroke?
+        contribution: I lead engineering for a home rehabilitation app. A phone fits inside a 3D-printed mug or bowl. Its motion sensors track each repetition and the app gives feedback during practice.
+        result: In our ACRM study, 19 clinicians and 12 patient advocates tried the system. A separate design study with 22 community consultants led to changes such as tilting the bowl holder from 90° to 45°.
+        figure:
+          paper: mobicom-2026-demo
+          credit: Dandapat et al., Fig. 1
+          caption: The mRehab kit turns a familiar movement, such as lifting a mug, into a measurable exercise.
+          alt: The mRehab smartphone, mug, bowl, and portable kit.
+  - id: human-centered-ai
+    title: Human-Centered AI for Healthcare
+    illustration: person
+    hook: Can a smartwatch tell the difference between taking a puff and taking a sip?
+    description: Bringing AI beyond the lab means recognizing everyday behaviors, delivering timely interventions, and building technology that fits into people's lives.
+    studies:
+      - project: sense2quit
+        goal: How can a smartwatch support someone trying to quit smoking?
+        contribution: I built a system for iOS and Android that uses smartwatch motion data to recognize smoking gestures in real time. I designed the data collection protocol and led model training in collaboration with public health researchers at Columbia University.
+        result: We tested the model with 30 participants and 15 other activities that could look like smoking. A separate study examined how people living with HIV experienced the app while trying to quit.
 recognition:
   - award: aaa-poster-award
     label: AAA Professional Poster Award
@@ -137,7 +162,7 @@ botanical_studies:
 
 flight_studies:
   - id: listener
-    title: One Listener
+    title: Signals in Flight
     alt: A person in profile with closed eyes. Four streams of swifts emerge from the silhouette, catching gold as they fly.
     story: Four ear EEG traces from one listener guide four flocks. As a trace varies more, its birds fly faster and farther apart.
     timing: Gold marks five seconds of sound. The flight plays silently at one third speed.

@@ -1,0 +1,169 @@
+/* Selected publications and the archive share the same rows. */
+.record {
+  padding: clamp(20px, 3.2cqw, 32px) 0;
+  border-top: 1px solid var(--line);
+}
+.record-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  color: var(--accent);
+  font: 500 clamp(13px, 1.85cqw, 17px)/1.35 var(--sans);
+  text-wrap: pretty;
+}
+.record-meta time {
+  font: 500 clamp(12px, 1.65cqw, 15px)/1.35 var(--mono);
+  letter-spacing: 0.03em;
+}
+.record-title {
+  margin-top: 0.28em;
+  font: 400 clamp(20px, 3.35cqw, 30px)/1.19 var(--serif);
+  letter-spacing: -0.024em;
+  text-wrap: pretty;
+}
+.record:target .record-title,
+.honor {
+  color: var(--accent);
+}
+.record .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65em 1.4em;
+  color: var(--ink);
+  margin-top: 0.75em;
+  font-size: clamp(14px, 1.85cqw, 17px);
+}
+.record .actions :is(a, button) {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.record .actions :is(a, button):hover {
+  text-decoration-color: currentColor;
+}
+.record .authors {
+  color: var(--soft);
+}
+.record .authors,
+.record .honor {
+  font-size: clamp(14px, 1.8cqw, 17px);
+  line-height: 1.5;
+  margin-top: 0.6em;
+}
+.record .authors strong {
+  white-space: nowrap;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Illustrated stories are static. Only the link treatment changes on hover. */
+.story {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 4%;
+  padding: clamp(28px, 4.2cqw, 48px) 0;
+}
+.story:first-child,
+.heading + .story {
+  padding-top: clamp(12px, 1.7cqw, 20px);
+}
+.story + .story {
+  border-top: 1px solid var(--line);
+}
+.story-topic {
+  display: block;
+  color: var(--accent);
+  font: 500 clamp(11px, 1.4cqw, 13px)/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  margin-bottom: 1em;
+}
+.story-title {
+  font: 400 clamp(27px, 4.65cqw, 45px)/1.08 var(--serif);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.story-link::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+}
+.story-summary {
+  margin-top: 0.85em;
+  color: var(--soft);
+  font: 400 clamp(16px, 2.1cqw, 20px)/1.45 var(--sans);
+  text-wrap: pretty;
+}
+.story-actions,
+.story-levels {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.6em 1.2em;
+}
+.story-actions {
+  margin-top: 1.1em;
+  color: var(--accent);
+  font: 400 clamp(15px, 1.9cqw, 18px)/1.45 var(--sans);
+}
+.story-actions time {
+  color: var(--soft);
+  font-size: 0.9em;
+}
+.story-levels {
+  /* Keep the level links above the expanded headline link. */
+  position: relative;
+}
+.story-read,
+.story-levels a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 44%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
+}
+.story-link:focus-visible {
+  color: var(--accent);
+}
+.story-copy:has(.story-link:is(:hover, :focus-visible)) .story-read,
+.story-levels a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+.story-art {
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--trace-1);
+}
+.story-art svg {
+  display: block;
+  width: 119%;
+  margin-left: -11%;
+}
+.story-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 7/4;
+  object-fit: cover;
+}
+@container (max-width:600px) {
+  .story {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .story-art {
+    grid-row: 1;
+    width: min(100%, 360px);
+    justify-self: center;
+  }
+  .story-art svg {
+    width: 100%;
+    margin: 0;
+  }
+  .story-title {
+    font-size: clamp(26px, 7cqw, 34px);
+  }
+}

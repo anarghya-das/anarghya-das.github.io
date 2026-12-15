@@ -1,1 +1,13 @@
-[]
+- id: sense2quit
+  short_title: Sense2Quit
+  technologies:
+    - Mobile Health
+    - Cross-Platform Development
+    - IMU Sensing
+    - Clinical Validation
+    - iOS
+    - Android
+  description: "A robust cross-platform mobile health system for smoking gesture recognition using IMU sensors, validated for clinical deployment in smoking cessation studies.\n"
+  related_publications:
+    - jmir-2025
+    - aibe-2025

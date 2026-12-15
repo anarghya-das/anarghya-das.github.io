@@ -5,10 +5,10 @@ The site should feel like a quiet research journal. A visitor should be able to 
 ## Visual identity
 
 - On the homepage, show the name once in the introduction and accent the final period. Keep the portrait circular, in full color and separate from the artwork.
-- The [homepage mark](src/components/HomeMark.astro) links back to the top. Its copper wavelet and single swift are decorative. Hover or keyboard focus sends one ripple through the lines and one beat through the wings. When the large name passes behind the sticky header, replace the mark with the italic name. Keep the header height fixed. With reduced motion, switch instantly and skip the ripple and wingbeat.
-- On inner pages, set **Anarghya Das** in italic serif type as the home link. On narrow screens the name and theme toggle share the first row, with navigation below.
+- Keep the [AD mark](src/components/HomeMark.astro) at the top left of every page, including articles. It stays visible while scrolling. On Home it links to the top. On other pages it links to Home. Keep the full name in the accessible link label only within the header. On narrow screens the mark and theme toggle share the first row, with navigation below.
+- A copper pulse crosses the brain outline and travels along five decorative EEG traces. Twelve samples form the initials AD. Play once on arrival or reload, hold the initials across internal navigation, and replay on hover or keyboard focus. With reduced motion, show the finished mark.
 - Use one continuous page surface. Separate entries with a thin rule and whitespace. Reserve outlined pills for actions and rounded panels for things that need a boundary, such as code and the artwork note.
-- Keep links descriptive. Use “See how it was created” for the animation and “Explore research” for the project list. Omit trailing arrows. Separate venue and year with a comma in homepage previews.
+- Keep links descriptive. Use “See how it was created” for the animation and “Explore research” for the project list. Omit trailing arrows.
 
 ## Light and Charcoal
 
@@ -22,12 +22,13 @@ The site should feel like a quiet research journal. A visitor should be able to 
 | `--line` | `#d9d2c6` | `#49423c` | Dividers and control borders |
 | `--accent` | `#ae371a` | `#f3a477` | Links, icons, focus, selection and scroll progress |
 | `--code-bg` | `#f1ede4` | `#2b2825` | Inline code and code blocks |
+| `--story-warm` | `#e99363` | `#ba5636` | Sun, sensor marks and wave accents in blog illustrations |
 | `--trace-1` | `#19364a` | `#98bcb5` | L4 and its flock |
 | `--trace-2` | `#b33b1c` | `#e28c6a` | L5 and its flock |
 | `--trace-3` | `#276171` | `#80b1b0` | L7 and its flock |
 | `--trace-4` | `#bf5425` | `#df764e` | L8 and its flock |
 
-Keep copper and peach accents sparse. In *One Listener*, the change to gold marks the sound window. Preserve original colors in photographs and published figures. Give research plates a white backing so printed labels remain legible on Charcoal.
+Keep copper and peach accents sparse. In *Signals in Flight*, the change to gold marks the sound window. Preserve original colors in photographs and published figures. Give research plates a white backing so printed labels remain legible on Charcoal.
 
 [The theme script](src/lib/theme.js) runs before first paint. First visits use Light on every device. Charcoal is an explicit choice using the sun or moon beside Blog. The choice is stored under `das-portfolio-theme` and synchronized across tabs. Clearing it restores Light. The effective mode lives on `html[data-theme]`.
 
@@ -62,10 +63,13 @@ Generate `favicon.png` (64 by 64 circular crop), `favicon.ico` (16 and 32 pixel 
 
 ## Page patterns
 
-- **Home** leads with identity, research interests and Scholar, Email, CV, GitHub and LinkedIn. Follow with research applications, recent publications, recognition and the latest post. End with the shared Get in touch section, its five contact links and Back to top.
-- **Research** gives each project a question, an objective, a figure when useful and links to related work. Distinguish what the study found from what remains uncertain.
-- **Publications** prioritizes scannable titles, venue, date and authors. Use full venue names in Source Sans 3 in the left column and homepage previews. In the archive, place the year above the venue on desktop. Show Anarghya Das in bold in the theme accent color. Omit author role icons and legends. Link titles to the publisher. Offer PDF when available, Copy reference and Copy BibTeX. Show selectable text if clipboard access fails. **Recognition** has its own page. Both pages and Research include Get in touch.
-- **Blog** pairs each title with a concise summary. Each article has its own URL. Use Everyday, Engineering and Research levels when each adds a distinct explanation. [Sharing controls](src/components/Share.astro) preserve the selected level. The blog and article footers contain only Home.
+- **Home** leads with identity, research interests and Scholar, Email, CV, GitHub and LinkedIn. Follow with three research areas, selected publications and the latest post. Preserve the order in `selected_publications` and label the archive link “View all” without a count. End with the Get in touch text and Back to top. Keep the five contact links only in the introduction on Home. On Research, Publications and Recognition, show them under the contact text. Align the paragraph’s right edge with the LinkedIn button at every screen size.
+- **Research areas** uses three equal columns with copper icons, balanced serif titles, a question, a short description and an aligned “Explore projects” link. The entire column opens the matching section of Research. Stack the columns at 630 px of content width. Keep figures on the Research page.
+- **Research** groups projects under the same area headings and icons as Home. Preserve project anchors when changing display names. Show related publications by default. Give each project a question, an objective, a figure when useful and links to related work. Distinguish what the study found from what remains uncertain.
+- **Publications** and Home share one unboxed row per paper, separated by fine rules. Set the full venue in copper Source Sans 3 on the left and the year in copper IBM Plex Mono on the right. Follow with the linked serif title, a muted author line with Anarghya Das in bold copper, and understated PDF and Publisher links where available. Omit icons. Keep awards, filters, Copy reference and Copy BibTeX in the archive. Show selectable text if clipboard access fails. **Recognition** has its own page. Both pages and Research include Get in touch.
+- **Blog** uses an [illustrated feature](src/components/Teaser.astro). Home shows only the latest post and a “View all” link. The Blog page lists all published posts. Pair each headline and summary with a static illustration on the right, stacked above the text on small screens. Use a single copper category label from the post’s `topic` field, a serif headline, a short summary and a quiet date beside the reading links. The headline, text and artwork open the article. Retain direct links to every available level on multilevel posts. The [illustrations](src/components/StoryArt.astro) are decorative drawings. They contain no recordings. An uploaded cover takes precedence. New posts without custom artwork use a wave illustration. Each article has its own URL. Use Everyday, Engineering and Research levels when each adds a distinct explanation. [Sharing controls](src/components/Share.astro) preserve the selected level. The blog and article footers contain only Home.
+
+The [book-cover study](designs/blog-covers.css) is reserved for a future homepage featuring multiple posts. Run `bun run preview:concepts` to generate `out/blog-covers.html#book-covers` from up to three recent posts. It stays out of both production builds.
 
 ## Link previews
 
@@ -79,7 +83,7 @@ Each article shows its own topic, headline and authors. With a cover, keep the s
 
 The sticky header’s bottom rule doubles as a [reading progress indicator](src/styles/scroll.css). Keep smaller transitions brief and use motion to explain a change. Respect reduced motion, expose playback controls and stop drawing while the artwork is offscreen.
 
-Use a 180 ms crossfade when the browser supports transitions between documents. The shared head opts in before external styles load. A reader changing explanation levels gets a short reveal. Leave normal links, scrolling and hash navigation intact. On hover or keyboard focus, a single pulse travels through the ear, waveform or mug sketch. Skip these effects when the reader requests reduced motion.
+Use native page navigation without a crossfade. The destination replaces the previous page directly, including links to a specific project or publication. A reader changing explanation levels gets a short reveal. Leave normal links, scrolling and hash navigation intact. The brain activates branching connections, the watch scrolls a pulse and a network forms around a person. Play once when each icon enters view and replay on hover or keyboard focus. Skip these effects when the reader requests reduced motion.
 
 The [homepage artwork](designs/art.js) and [article replay](src/content/essays/one-listener/Replay.astro) share one renderer. Four measured traces guide the flocks. The profile, wingbeats, colors and depth are artistic choices. While playing, larger birds respond more to mouse movement. Keep the face still. Disable parallax when paused or when reduced motion is on. The artwork note and the replay’s trace labels let readers follow one flock without moving the clock. The replay reports variation for the selected channel and defaults to L8 when all are visible.
 

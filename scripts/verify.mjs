@@ -69,6 +69,13 @@ for (const file of readdirSync(out, { recursive: true })) {
       links.push([source, new URL(a.href || a.src, source)]);
     const previousLinks = cvLinks;
     for (const child of node.childNodes || []) visit(child);
+    if (route === "" && node.tagName === "footer") {
+      assert.equal(
+        cvLinks,
+        previousLinks,
+        "Home keeps its contact row in the introduction",
+      );
+    }
     if (a.class === "shortcuts") {
       contactRows++;
       assert.equal(
@@ -82,11 +89,7 @@ for (const file of readdirSync(out, { recursive: true })) {
   if (html.includes('content="noindex"')) continue;
   assert.equal(themeButtons, 1, file + " theme toggle");
   const blog = route.startsWith("blog/");
-  assert.equal(
-    contactRows,
-    blog ? 0 : route === "" ? 2 : 1,
-    file + " contact rows",
-  );
+  assert.equal(contactRows, blog ? 0 : 1, file + " contact rows");
   assert(
     html.includes(
       'rel="icon" type="image/png" sizes="64x64" href="' +

@@ -84,14 +84,6 @@ if (analytics && !/^G-[A-Z0-9]+$/.test(analytics))
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <!-- Opt in before external styles load so both documents agree at first paint. -->
-    <style is:inline>
-      @media (prefers-reduced-motion: no-preference) {
-        @view-transition {
-          navigation: auto;
-        }
-      }
-    </style>
     <script is:inline set:html={theme} />
     <title>{title}</title>
     <link
@@ -157,13 +149,7 @@ if (analytics && !/^G-[A-Z0-9]+$/.test(analytics))
   <body>
     <main id="top">
       <header class="site-header">
-        {home ? (
-          <HomeMark />
-        ) : (
-          <a class="mark" href={path()} aria-label={person.name + ", home"}>
-            {person.name}
-          </a>
-        )}
+        <HomeMark home={home} />
         <nav aria-label="Main">
           {Object.entries(navigation).map(([key, label]) => (
             <a
@@ -211,7 +197,7 @@ if (analytics && !/^G-[A-Z0-9]+$/.test(analytics))
           <div id="contact">
             <h2>Get in touch</h2>
             <p>{site.contact}</p>
-            <Fragment set:html={shortcuts} />
+            {!home && <Fragment set:html={shortcuts} />}
           </div>
         )}
         {home ? <a href="#top">Back to top</a> : <a href={path()}>Home</a>}

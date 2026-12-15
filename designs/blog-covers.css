@@ -1,0 +1,101 @@
+/* Local study for showing several posts on Home. Reuse the feature artwork. */
+.book-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3cqw;
+  padding: 2cqw 0 4cqw;
+  scroll-margin-top: calc(6.2cqw + 60px);
+}
+.book-shelf .story {
+  container-type: normal;
+  --cover: #d9e0d9;
+  --trace-1: #123341;
+  --story-warm: #e78351;
+  padding: 0;
+  border: 0;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  gap: 1em;
+}
+.book-shelf .story:nth-child(2) {
+  --cover: #9b381f;
+  --trace-1: #ffedd3;
+  --story-warm: #f8b868;
+}
+.book-shelf .story:nth-child(3) {
+  --cover: #173949;
+  --trace-1: #d5eddd;
+  --story-warm: #ff966d;
+}
+.book-shelf .story-copy {
+  display: contents;
+}
+.book-shelf .story-art,
+.book-shelf .story-topic {
+  grid-area: 1/1;
+}
+.book-shelf .story-art {
+  display: flex;
+  align-items: end;
+  width: 100%;
+  aspect-ratio: 1/1;
+  background: var(--cover);
+}
+.book-shelf .story-art svg {
+  width: 120%;
+  flex: none;
+  margin-left: -10%;
+}
+.book-shelf .story-art img {
+  height: 100%;
+}
+.book-shelf .story-topic {
+  color: var(--trace-1);
+  font-size: clamp(10px, 1.55cqw, 13px);
+  padding: 1.25em;
+  z-index: 1;
+  pointer-events: none;
+}
+.book-shelf .story-title {
+  font-size: clamp(22px, 3.15cqw, 30px);
+}
+.book-shelf .story-actions {
+  margin: 0;
+  font-size: 16px;
+}
+.book-shelf :is(.story-summary, .story-read, .story-levels) {
+  display: none;
+}
+@container (max-width:630px) {
+  .book-shelf {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 18px 0;
+  }
+  .book-shelf .story {
+    grid-template-columns: 36% 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 0.6em 1em;
+  }
+  .book-shelf .story-art,
+  .book-shelf .story-topic {
+    grid-area: 1/1/3/2;
+  }
+  .book-shelf .story-art {
+    min-height: 42cqw;
+    aspect-ratio: auto;
+    align-self: stretch;
+  }
+  .book-shelf .story-title {
+    align-self: end;
+    font-size: clamp(20px, 5cqw, 26px);
+  }
+  .book-shelf .story-actions {
+    margin-bottom: 2cqw;
+  }
+  .book-shelf .story-topic {
+    font-size: clamp(8px, 2cqw, 12px);
+    padding: 1em 0.7em;
+  }
+}
