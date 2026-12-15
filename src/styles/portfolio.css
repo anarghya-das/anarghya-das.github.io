@@ -800,17 +800,16 @@ nav [aria-current] {
   text-wrap: pretty;
 }
 .record:target h2,
-.lead,
 .honor {
   color: var(--accent);
 }
-.lead {
-  font: italic clamp(15px, 2cqw, 20px)/1.2 var(--serif);
-  letter-spacing: -0.015em;
-}
-.lead .role {
-  display: block;
-  white-space: nowrap;
+.venue,
+.paper.preview .meta {
+  font: 500 clamp(14px, 1.75cqw, 17px)/1.38 var(--sans);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--soft);
+  text-wrap: pretty;
 }
 .authors,
 .honor,
@@ -826,14 +825,23 @@ figcaption,
   margin-top: 0.6em;
 }
 .authors strong {
-  color: var(--ink);
+  white-space: nowrap;
+  color: var(--accent);
   font-weight: 600;
 }
 .actions {
   gap: 0.65em 1.45em;
   margin-top: 1.05em;
 }
-.record .actions a[download] {
+.record .actions output:empty {
+  display: none;
+}
+.record .actions textarea {
+  background: var(--sheet);
+  color: var(--ink);
+  padding: 0.5em;
+}
+.record .actions output {
   color: var(--soft);
 }
 /* Research and recognition */
@@ -978,8 +986,7 @@ article {
   }
   .record-meta {
     flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    align-items: baseline;
     padding: 0 0 2.5cqw;
   }
   .actions {
@@ -1065,14 +1072,8 @@ article {
     grid-template-columns: 1fr;
     padding: 6cqw 0;
   }
-  .lead {
-    font-size: 15px;
-    text-align: right;
-    flex-shrink: 0;
-  }
   .record-meta .meta {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    flex-shrink: 0;
   }
 }
 

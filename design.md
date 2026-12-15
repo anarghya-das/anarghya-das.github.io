@@ -8,7 +8,7 @@ The site should feel like a quiet research journal. A visitor should be able to 
 - The [homepage mark](src/components/HomeMark.astro) links back to the top. Its copper wavelet and single swift are decorative. Hover or keyboard focus sends one ripple through the lines and one beat through the wings. When the large name passes behind the sticky header, replace the mark with the italic name. Keep the header height fixed. With reduced motion, switch instantly and skip the ripple and wingbeat.
 - On inner pages, set **Anarghya Das** in italic serif type as the home link. On narrow screens the name and theme toggle share the first row, with navigation below.
 - Use one continuous page surface. Separate entries with a thin rule and whitespace. Reserve outlined pills for actions and rounded panels for things that need a boundary, such as code and the artwork note.
-- Keep links descriptive. Use “See how it was created” for the animation and “Explore research” for the project list. Omit trailing arrows. Separate venue and year with a comma.
+- Keep links descriptive. Use “See how it was created” for the animation and “Explore research” for the project list. Omit trailing arrows. Separate venue and year with a comma in homepage previews.
 
 ## Light and Charcoal
 
@@ -38,10 +38,10 @@ Use `currentColor` for icons and CSS variables for SVG traces. Canvas layers nee
 | Role | Treatment |
 | --- | --- |
 | Name, headings and project titles | Iowan Old Style (`--serif`), regular weight with tight spacing and balanced lines. |
-| Affiliation and authorship | Iowan Old Style italic. Keep “corresponding author” together on the line below “First &”. |
+| Affiliation | Iowan Old Style italic. |
 | Navigation, summaries and publication records | Source Sans 3 (`--sans`). Use 17 px body text with 1.52 line height. Set paper titles in medium weight. |
 | Article prose | Iowan Old Style, 18 to 24 px with 1.55 line height and a 36em reading measure. |
-| Venue, year and short labels | IBM Plex Mono (`--mono`), medium weight, uppercase, 10 to 13 px. Use 0.07em tracking or 0.04em in publication records. |
+| Year and short labels | IBM Plex Mono (`--mono`), medium weight, uppercase, 10 to 13 px. Use 0.07em tracking or 0.04em in publication records. |
 | Code | IBM Plex Mono, regular weight, 13 to 16 px with 1.65 line height. Long lines scroll inside the block. |
 
 Use the font variables in [portfolio.css](src/styles/portfolio.css) in both themes. Use Iowan Old Style when installed. Fall back to Source Serif 4, then Georgia and the system serif. The build serves the open fonts and their licenses locally. [type.css](src/styles/type.css) defines the available weights and styles.
@@ -64,7 +64,7 @@ Generate `favicon.png` (64 by 64 circular crop), `favicon.ico` (16 and 32 pixel 
 
 - **Home** leads with identity, research interests and Scholar, Email, CV, GitHub and LinkedIn. Follow with research applications, recent publications, recognition and the latest post. End with the shared Get in touch section, its five contact links and Back to top.
 - **Research** gives each project a question, an objective, a figure when useful and links to related work. Distinguish what the study found from what remains uncertain.
-- **Publications** prioritizes scannable titles, venue, date and authors. Keep search, filters, paper downloads and citation actions easy to find. **Recognition** has its own page. Both pages and Research include Get in touch.
+- **Publications** prioritizes scannable titles, venue, date and authors. Use full venue names in Source Sans 3 in the left column and homepage previews. In the archive, place the year above the venue on desktop. Show Anarghya Das in bold in the theme accent color. Omit author role icons and legends. Link titles to the publisher. Offer PDF when available, Copy reference and Copy BibTeX. Show selectable text if clipboard access fails. **Recognition** has its own page. Both pages and Research include Get in touch.
 - **Blog** pairs each title with a concise summary. Each article has its own URL. Use Everyday, Engineering and Research levels when each adds a distinct explanation. [Sharing controls](src/components/Share.astro) preserve the selected level. The blog and article footers contain only Home.
 
 ## Link previews

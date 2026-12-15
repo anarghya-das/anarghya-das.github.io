@@ -3,6 +3,29 @@ if (search) {
   const field = search.querySelector("input");
   const records = Array.from(document.querySelectorAll(".record"));
   const buttons = document.querySelectorAll("[data-filter]");
+  for (const record of records) {
+    const status = record.querySelector("output");
+    const fallback = record.querySelector("textarea");
+    let timeout;
+    for (const button of record.querySelectorAll("[data-citation]")) {
+      button.hidden = false;
+      button.onclick = async () => {
+        clearTimeout(timeout);
+        fallback.hidden = true;
+        try {
+          await navigator.clipboard.writeText(button.dataset.citation);
+          status.textContent = "Copied";
+          timeout = setTimeout(() => (status.textContent = ""), 2000);
+        } catch {
+          status.textContent = "Select and copy manually";
+          fallback.value = button.dataset.citation;
+          fallback.hidden = false;
+          fallback.focus();
+          fallback.select();
+        }
+      };
+    }
+  }
   let group = "all";
   function filter() {
     const terms = field.value.trim().toLowerCase().split(/\s+/);

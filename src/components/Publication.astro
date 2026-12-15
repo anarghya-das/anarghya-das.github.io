@@ -1,16 +1,14 @@
 ---
 import type { Paper } from "../lib/data";
-import { person, record } from "../lib/data";
-import { stories } from "../lib/posts";
-import { path, paperPath, postPath } from "../lib/urls";
-import Resources from "./Resources.astro";
+import { person } from "../lib/data";
+import { bibtex, fileUrl, publisher, reference } from "../lib/library.js";
+import { path, paperPath } from "../lib/urls";
 interface Props {
   paper: Paper;
   preview?: boolean;
 }
 const { paper: p, preview } = Astro.props;
 const metadata = [
-  p.venue_short || p.venue,
   p.year,
   p.status === "accepted" ? "Accepted" : "",
   p.type === "abstract" ? "Abstract" : "",
@@ -23,12 +21,19 @@ const group =
     : p.type === "abstract"
       ? "abstract"
       : "conference";
+const pdf = p.pdf
+  ? path(fileUrl(p, "pdf"))
+  : p.publisher && /\.pdf$/i.test(new URL(p.publisher).pathname)
+    ? p.publisher
+    : undefined;
 const authors = p.authors.split(person.name);
 ---
 
 {preview ? (
   <a class="paper preview" href={paperPath(p.id)}>
-    <span class="meta">{metadata}</span>
+    <span class="meta">
+      {p.venue}, {metadata}
+    </span>
     <span class="title">{p.title}</span>
   </a>
 ) : (
@@ -37,24 +42,21 @@ const authors = p.authors.split(person.name);
     id={"pub-" + p.id}
     data-group={group}
     data-lead={String(p.first_author)}
-    data-tags={[p.venue, p.doi, ...(p.tags || [])].join(" ")}
+    data-tags={[
+      p.venue_short,
+      p.doi,
+      p.first_author && "first author",
+      ...(p.tags || []),
+    ]
+      .filter(Boolean)
+      .join(" ")}
   >
     <div class="record-meta">
       <span class="meta">{metadata}</span>
-      {p.first_author && (
-        <span class="lead">
-          {p.corresponding_author ? (
-            <>
-              First &amp; <span class="role">corresponding author</span>
-            </>
-          ) : (
-            "First author"
-          )}
-        </span>
-      )}
+      <span class="venue">{p.venue}</span>
     </div>
     <div class="record-body">
-      <h2>{p.title}</h2>
+      <h2>{publisher(p) ? <a href={publisher(p)}>{p.title}</a> : p.title}</h2>
       <p class="authors">
         {authors[0]}
         {authors.length > 1 && (
@@ -66,24 +68,23 @@ const authors = p.authors.split(person.name);
       </p>
       {p.award && <p class="honor">{p.award}</p>}
       <div class="actions">
-        <Resources paper={p} />
-        {p.extended_by && (
-          <a href={"#pub-" + record(p.extended_by).id}>Journal version</a>
+        {pdf && (
+          <a href={pdf} title={p.pdf ? undefined : "Conference program PDF"}>
+            PDF
+          </a>
         )}
-        {stories
-          .filter((s) => s.paper?.id === p.id)
-          .map((s) => (
-            <a href={postPath(s.id)} title={s.title}>
-              Blog
-            </a>
-          ))}
-        <a
-          download
-          href={path("papers/" + p.id + ".bib")}
-          aria-label={"Download BibTeX for " + p.title}
-        >
-          BibTeX
-        </a>
+        <button type="button" data-citation={reference(p)} hidden>
+          Copy reference
+        </button>
+        <button type="button" data-citation={bibtex(p)} hidden>
+          Copy BibTeX
+        </button>
+        <output aria-live="polite"></output>
+        <textarea
+          hidden
+          readonly
+          aria-label="Select and copy citation"
+        ></textarea>
       </div>
     </div>
   </section>

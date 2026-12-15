@@ -1,13 +1,28 @@
 import { mkdir, copyFile, readFile, writeFile } from "node:fs/promises";
 import { join, basename } from "node:path";
 
-const publisher = (p) => p.publisher || (p.doi && "https://doi.org/" + p.doi);
+export const publisher = (p) =>
+  p.publisher || (p.doi && "https://doi.org/" + p.doi);
 const tex = (value) => String(value).replace(/[&%_#$]/g, (c) => "\\" + c);
 export const fileUrl = (p, kind) =>
   `papers/${p.id}${kind === "poster" ? "-poster" : ""}.pdf`;
 export const citationUrl = (p) => `papers/${p.id}.bib`;
 
-function bibtex(p) {
+export function reference(p) {
+  const volume = p.volume && p.volume + (p.issue ? `(${p.issue})` : "");
+  const source = [p.venue, volume, p.pages].filter(Boolean).join(", ");
+  const title = /[.!?]$/.test(p.title) ? p.title : p.title + ".";
+  return [
+    `${p.authors} (${p.year}).`,
+    title,
+    source + ".",
+    p.doi ? "https://doi.org/" + p.doi : p.publisher,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function bibtex(p) {
   const journal = p.type === "journal";
   const fields = {
     title: "{" + tex(p.title) + "}",
