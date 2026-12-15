@@ -70,6 +70,10 @@ const months =
   );
 const order = (p: Paper) =>
   12 * p.year + months.indexOf(p.date?.split(" ")[0] || "");
+export const submissions = z
+  .array(publication.extend({ status: z.literal("submitted") }))
+  .parse(data("submissions"))
+  .sort((a, b) => order(b) - order(a));
 export const papers = z
   .array(publication)
   .parse(

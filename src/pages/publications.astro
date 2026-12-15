@@ -1,7 +1,7 @@
 ---
 import Site from "../layouts/Site.astro";
 import Publication from "../components/Publication.astro";
-import { person, papers } from "../lib/data";
+import { person, papers, submissions } from "../lib/data";
 import { canonical } from "../lib/urls";
 const filters = [
   ["all", "All"],
@@ -67,8 +67,26 @@ const schema = {
         </button>
       ))}
     </div>
-    {papers.map((p) => (
-      <Publication paper={p} />
-    ))}
+    {submissions.length > 0 && (
+      <details class="paper-group" open>
+        <summary>
+          <h2>
+            Manuscripts Under Review{" "}
+            <span data-count>({submissions.length})</span>
+          </h2>
+        </summary>
+        {submissions.map((p) => (
+          <Publication paper={p} />
+        ))}
+      </details>
+    )}
+    <section class="paper-group">
+      <h2>
+        Published Works <span data-count>({papers.length})</span>
+      </h2>
+      {papers.map((p) => (
+        <Publication paper={p} />
+      ))}
+    </section>
   </div>
 </Site>

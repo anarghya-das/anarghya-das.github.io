@@ -1,0 +1,39 @@
+- id: imwut-2026-audiosight
+  authors: "C. Liu, W. Bo, Anarghya Das, E. Rivera Rosario, S. Hou, X. Zhang, W. Sun, W. Xu"
+  title: "AudioSight: A Low-Cost Auditory Pupillometry Platform for Objective Hyperacusis Screening"
+  venue: "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+  venue_short: IMWUT
+  year: 2026
+  date: November 2026
+  status: submitted
+  first_author: false
+  type: journal
+- id: imwut-2026-ultraspeech
+  authors: "V. Shijo, S. V. S. Lokhande, S. Hou, R. W. Bing, W. Bo, Anarghya Das, N. T. Dinh, J. Ma, A. Iseminger, J. Angle, E. F. Kaleniak, L.-Y. Guo, J. Xia, W. Xu"
+  title: "UltraSpeech: A Wireless, Headset-Free Ultrasound Tongue Imaging System for Children's Speech Assessment"
+  venue: "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+  venue_short: IMWUT
+  year: 2026
+  date: November 2026
+  status: submitted
+  first_author: false
+  type: journal
+- id: frontmed-2026
+  authors: "M. Ahmed, Anarghya Das, L. Pan, W. Xu"
+  title: "Artificial Intelligence Readiness of Perioperative Monitoring Devices in Cardiac Surgery: A Device-Centric Scoping Review"
+  venue: Frontiers in Medicine (Intensive Care Medicine and Anesthesiology)
+  venue_short: Front. Med.
+  year: 2026
+  date: August 2026
+  status: submitted
+  first_author: false
+  type: journal
+- id: jrat-2026
+  authors: "M. Lei, Anarghya Das, T. A. Master, K. Dandapat, L. A. Cavuoto, S. Bhattacharjya, H. J. Jo, H. Subryan, W. Bo, W. Xu"
+  title: Toward AI Agents for Intelligent Voice-Driven Interaction in a Home-Based Stroke Rehabilitation System
+  venue: JMIR Rehabilitation and Assistive Technologies
+  venue_short: JRAT
+  year: 2026
+  status: submitted
+  first_author: false
+  type: journal

@@ -43,6 +43,13 @@ if (search) {
       record.hidden = !match || !terms.every((term) => text.includes(term));
       if (!record.hidden) count++;
     }
+    for (const section of document.querySelectorAll(".paper-group")) {
+      const matches = section.querySelectorAll(".record:not([hidden])").length;
+      section.hidden = matches === 0;
+      section.querySelector("[data-count]").textContent = "(" + matches + ")";
+      if (matches && section.matches("details") && field.value.trim())
+        section.open = true;
+    }
     search.querySelector("output").textContent = count
       ? count + " of " + records.length
       : "No matches";
@@ -67,6 +74,8 @@ if (search) {
       field.value = "";
       filter();
     }
+    const disclosure = selected.closest("details");
+    if (disclosure) disclosure.open = true;
     selected.scrollIntoView({ block: "start" });
   }
   window.addEventListener("hashchange", revealPaper);
