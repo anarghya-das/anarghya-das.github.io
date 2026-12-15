@@ -4,7 +4,7 @@ import { path, paperPath } from '../../../lib/urls'
 
 During our [ear EEG study](https://doi.org/10.1038/s41598-026-80432-1), 34 adults listened to sounds through headphones while thin strips of electrodes around their ears recorded tiny changes in voltage. For the animation on my <a href={path()}>homepage</a>, I went back to 7.5 seconds from one of those sessions.
 
-We published those seconds in Figure 2a of our paper. The four lines below come from four positions around the same listener’s left ear during one trial of the Aversive Sound Test. We chose this trial because its baseline amplitude was close to the median. In <em>{listener.title}</em>, each of those four lines guides a flock of 88 birds.
+We published those seconds in Figure 2a of our paper. The four lines below come from four positions around the same participant’s left ear during one trial of the Aversive Sound Test. We chose this trial because its baseline amplitude was close to the median. In <em>{listener.title}</em>, each of those four lines guides a flock of 88 birds.
 
 Watch what happens just before the first flash of gold. The birds are already moving at different speeds. Their pace comes from the recording. The gold tells you when the sound played.
 
@@ -110,7 +110,7 @@ const edge = Math.min(t - 1, 6 - t)
 const glow = Math.max(0, Math.min(1, edge / 0.12))
 ```
 
-That first second of the recording matters to me. If I’d started the film at the first flash of gold, it would have been easy to read every burst of movement as a reaction to the sound. Watch the beginning again. The listener’s recording was changing all along.
+That first second of the recording matters to me. If I’d started the film at the first flash of gold, it would have been easy to read every burst of movement as a reaction to the sound. Watch the beginning again. The EEG traces were changing all along.
 
 ## Explore the source
 
