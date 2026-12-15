@@ -64,7 +64,7 @@ export async function buildConcepts({
   const folio = `<header>${brand}${nav}</header>
     <main>
       <div class="masthead"><h1>${name}<span>.</span></h1>${identity}</div>
-      <section class="cover"><div><div class="label">Neural sensing &amp; interpretable AI</div><p>${e(site.intro)}</p>${shortcuts}</div>${art(false)}</section>
+      <section class="cover"><div><div class="label">${e(site.tagline)}</div><p>${e(site.intro)}</p>${shortcuts}</div>${art(false)}</section>
       <section class="questions">
         <div class="section-title"><h2>What explains a <em>result?</em></h2><a href="research.html">All research</a></div>
         ${examples.map((item, i) => `<details ${i === 0 ? "open" : ""}><summary><span class="label"><b>0${i + 1}</b> ${e(item.topic)}</span><span>${e(item.question)}</span></summary><div class="answer">${proof(item)}</div></details>`).join("")}
@@ -77,7 +77,7 @@ export async function buildConcepts({
     <div class="layout"><aside><h1>${name}</h1>${identity}<p>${e(site.intro)}</p>${shortcuts}
       <div class="projects"><div class="label">Applications</div>${projectLinks}</div></aside>
     <main><section class="explorer">
-      <div class="label">Neural sensing &amp; interpretable AI</div>
+      <div class="label">${e(site.tagline)}</div>
       <h2>What did the model <em>learn?</em></h2>${art(true)}
       <div class="choices" role="group" aria-label="Explore research questions">${examples.map((item, i) => `<button aria-pressed="${i === 1}" aria-controls="example-${i}">${e(item.topic)}</button>`).join("")}</div>
       ${examples.map((item, i) => `<div class="example" id="example-${i}" ${i === 1 ? "" : "hidden"}><h3>${e(item.question)}</h3>${proof(item)}</div>`).join("")}

@@ -1,10 +1,10 @@
-tagline: Wearable sensing and Interpretable AI
-intro: I build wearable sensors and train models to study brain activity and behavior. I want to trace predictions back to the signals that shaped them so clinicians can judge what the results mean.
+tagline: Wearable Sensing and AI for Digital Health
+intro: I’m an applied research scientist specializing in wearable sensing and non-invasive brain-computer interfaces. I use machine learning to study speech and hearing. I also lead engineering for a smartphone app that helps stroke survivors practice everyday movements at home.
 chapter_signal:
   paper: scirep-2026
   credit: Das et al., Figure 2a
   description: Four electrodes around the left ear recorded this trial during our Aversive Sound Test. The shaded interval marks the five seconds when the sound played.
-research_intro: I design wearable sensors, run studies with participants, and train models on neural signals, sound, and movement. I’m interested in how to explain a model’s predictions well enough for a clinician to judge when to rely on them.
+research_intro: I build sensors and train models to interpret brain activity, sound, and movement. With clinicians, I test how well these systems work, from recording brain signals around the ear to tracking how someone lifts a mug after a stroke.
 contact: I’d love to hear from R&D teams working on neural decoding, interpretable machine learning, and wearable sensing.
 interpretation:
   - topic: Model design
