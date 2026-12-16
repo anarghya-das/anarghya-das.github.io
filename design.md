@@ -47,7 +47,7 @@ Use `currentColor` for icons and CSS variables for SVG traces. Canvas layers nee
 
 Use the font variables in [portfolio.css](src/styles/portfolio.css) in both themes. Use Iowan Old Style when installed. Fall back to Source Serif 4, then Georgia and the system serif. The build serves the open fonts and their licenses locally. [type.css](src/styles/type.css) defines the available weights and styles.
 
-Center the page in a 1120 px maximum width with `clamp(20px, 5vw, 68px)` side padding. Above 1600 CSS pixels, scale the entire page together. Add 10% per 200 pixels of viewport width, up to 175%. Browsers without CSS length division use stepped scaling. Keep print and sharing cards at their original sizes. Size sections relative to the content container. The homepage gives 56% of the introduction to text and 44% to the artwork. At 820 px of container width, the five contact links switch to a compact grid. At 550 px, the introduction stacks with the artwork below the text.
+Center the page in a 1120 px maximum width with `clamp(20px, 5vw, 68px)` side padding. Above 1600 CSS pixels, scale the entire page together. Add 5 percentage points per 320 pixels of viewport width, reaching the 115% cap at 2560 px. Browsers without CSS length division use 105%, 110% and 115% at 1800, 2100 and 2400 px respectively. Keep print and sharing cards at their original sizes. Size sections relative to the content container. The homepage gives 56% of the introduction to text and 44% to the artwork. At 820 px of container width, the five contact links switch to a compact grid. At 550 px, the introduction stacks with the artwork below the text.
 
 ## CV and résumés
 
