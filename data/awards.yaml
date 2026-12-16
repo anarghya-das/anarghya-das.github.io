@@ -4,6 +4,7 @@
   description: "One of 10 winners selected from 320 submissions worldwide, for a wearable ear-EEG system to screen tinnitus and hyperacusis. Co-authored with Elizabeth Rivera Rosario, who presented the poster. Jointly supervised by Wei Sun and Wenyao Xu.\n"
 - id: neurable-grant
   title: Neurable Research Grant
+  year: 2025
   description: "Awarded for a project to develop objective biomarkers for sound sensitivity disorders, such as hyperacusis and misophonia, by integrating brain activity with pupillometry.\n"
 - id: ieee-rising-stars
   title: IEEE Rising Stars Award
@@ -16,6 +17,7 @@
   video: https://www.youtube.com/watch?v=2Ecigldi_gM
 - id: teaching-award
   title: Excellence in Teaching Award for Graduate Teaching Assistants
+  year: 2023
   description: "Recognizes outstanding performance and dedication in graduate-level teaching. Demonstrated ability to simplify complex concepts for diverse student groups.\n"
 - id: ieee-epics-award
   title: IEEE EPICS Grant Award
@@ -35,7 +37,9 @@
   description: The mRehab demo team earned a runner-up award for its home rehabilitation system.
 - id: bci-travel
   title: International BCI Society Young Talent Travel Grant
+  year: 2025
   description: Supported participation in the International BCI Meeting.
 - id: chase-travel
   title: IEEE/ACM NSF CHASE Student Travel Award
+  year: 2024
   description: "Supported participation in the Conference on Connected Health, Applications, Systems and Engineering Technologies."
