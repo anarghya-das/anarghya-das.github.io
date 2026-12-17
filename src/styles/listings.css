@@ -1,4 +1,4 @@
-/* Selected publications and the archive share the same rows. */
+/* Publications and recognition share the same rows. */
 .record {
   padding: clamp(20px, 3.2cqw, 32px) 0;
   border-top: 1px solid var(--line);
@@ -76,9 +76,15 @@
 .record .actions :is(a, button):hover {
   text-decoration-color: currentColor;
 }
+.award-description {
+  max-width: 76ch;
+  text-wrap: pretty;
+}
+.record .award-description,
 .record .authors {
   color: var(--soft);
 }
+.record .award-description,
 .record .authors,
 .record .honor {
   font-size: clamp(14px, 1.8cqw, 17px);

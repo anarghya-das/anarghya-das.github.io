@@ -1,0 +1,32 @@
+---
+interface Props {
+  label: string;
+  placeholder: string;
+  filters: string[][];
+}
+const { label, placeholder, filters } = Astro.props;
+---
+
+<div class="search">
+  <input
+    aria-label={"Search " + label}
+    type="search"
+    placeholder={placeholder}
+  />
+  <output aria-live="polite"></output>
+</div>
+<div class="filters" role="group" aria-label={"Filter " + label}>
+  {filters.map(([id, label]) => (
+    <button data-filter={id} aria-pressed={id === "all"}>
+      {label}
+    </button>
+  ))}
+</div>
+<style>
+  @media (scripting: none) {
+    .search,
+    .filters {
+      display: none;
+    }
+  }
+</style>

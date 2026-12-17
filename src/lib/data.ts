@@ -30,17 +30,26 @@ export const listener = site.flight_studies.find(
 export const media = z
   .array(z.object({ project: text.optional(), url: z.url() }))
   .parse(data("media"));
-export const awards = z
+const distinctions = z
   .array(
     z.object({
       id,
       title: text,
-      year: z.number().optional(),
+      category: z.enum(["Award", "Grant", "Travel grant", "Honor"]),
+      year: z.number().int(),
       description: text,
       video: z.url().optional(),
+      project: id.optional(),
     }),
   )
-  .parse(data("awards"));
+  .parse(data("awards"))
+  .sort((a, b) => b.year - a.year);
+export const awards = distinctions.filter(
+  (item) => item.category === "Award" || item.category === "Honor",
+);
+export const travelGrants = distinctions.filter(
+  (item) => item.category === "Travel grant",
+);
 const publication = z.looseObject({
   id,
   title: text,
@@ -163,6 +172,13 @@ export const highlights = z
     if (!award) throw Error("Unknown award: " + item.award);
     return { ...item, award, paper: record(item.paper) };
   });
+export const projectGrants = distinctions
+  .filter((item) => item.category === "Grant")
+  .map((grant) => {
+    const study = featured.find((study) => study.id === grant.project);
+    if (!study) throw Error("Missing research project for grant " + grant.id);
+    return { ...grant, study };
+  });
 export const examples = z
   .array(
     z.object({
@@ -175,12 +191,3 @@ export const examples = z
   )
   .parse(site.interpretation)
   .map((item) => ({ ...item, paper: record(item.paper) }));
-export const openResearch = z
-  .array(
-    z.object({
-      title: text,
-      paper: id,
-      description: text,
-    }),
-  )
-  .parse(site.open_research);

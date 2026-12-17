@@ -1,43 +1,72 @@
 ---
+import ArchiveControls from "../components/ArchiveControls.astro";
 import Site from "../layouts/Site.astro";
-import { person, awards, highlights } from "../lib/data";
-import { paperPath } from "../lib/urls";
-const entries = [...awards].sort((a, b) => (b.year || 0) - (a.year || 0));
+import {
+  person,
+  awards,
+  highlights,
+  projectGrants,
+  travelGrants,
+} from "../lib/data";
+import { path, paperPath } from "../lib/urls";
+const grantIds = [...projectGrants, ...travelGrants].map((item) => item.id);
 ---
 
 <Site
   page="recognition"
   description={
-    "Awards, grants and honors received by " +
+    "Awards and honors received by " +
     person.name +
     " for research, teaching and scholarship."
   }
 >
+  <script define:vars={{ grantIds, research: path("research/") }}>
+    function redirectGrant() {
+      if (grantIds.includes(location.hash.slice(1)))
+        location.replace(research + location.hash);
+    }
+    window.addEventListener("hashchange", redirectGrant);
+    redirectGrant();
+  </script>
   <div class="heading page-title">
     <h1>
       Recognition<span>.</span>
     </h1>
-    <span class="meta">Awards and grants</span>
+    <a href={path("research/#grants")}>Research grants</a>
   </div>
-  {entries.map((award) => {
+  <ArchiveControls
+    label="recognition"
+    placeholder="Search by title or year"
+    filters={[
+      ["all", "All"],
+      ["Award", "Awards"],
+      ["Honor", "Honors"],
+    ]}
+  />
+  {awards.map((award) => {
     const paper = highlights.find((item) => item.award.id === award.id)?.paper;
     return (
-      <section class="distinction" id={award.id}>
-        <span class="meta">{award.year}</span>
-        <div>
-          <h2>{award.title}</h2>
-          <p>{award.description}</p>
-          {(paper || award.video) && (
-            <div class="actions">
-              {paper && <a href={paperPath(paper.id)}>Related publication</a>}
-              {award.video && (
-                <a href={award.video} target="_blank" rel="noopener noreferrer">
-                  Watch the talk
-                </a>
-              )}
-            </div>
-          )}
+      <section
+        class="record distinction"
+        id={award.id}
+        data-group={award.category}
+      >
+        <div class="record-meta">
+          <span>{award.category}</span>
+          <time datetime={String(award.year)}>{award.year}</time>
         </div>
+        <h2 class="record-title">{award.title}</h2>
+        <p class="award-description">{award.description}</p>
+        {(paper || award.video) && (
+          <div class="actions">
+            {paper && <a href={paperPath(paper.id)}>Related publication</a>}
+            {award.video && (
+              <a href={award.video} target="_blank" rel="noopener noreferrer">
+                Watch the talk
+              </a>
+            )}
+          </div>
+        )}
       </section>
     );
   })}

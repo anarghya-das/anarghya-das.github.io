@@ -3,13 +3,11 @@ import { Image } from "astro:assets";
 import Site from "../layouts/Site.astro";
 import Resources from "../components/Resources.astro";
 import {
-  person,
+  projectGrants,
   site,
   researchAreas,
-  examples,
+  travelGrants,
   media,
-  record,
-  openResearch,
 } from "../lib/data";
 import { stories, type Story } from "../lib/posts";
 import { path, paperPath, postPath } from "../lib/urls";
@@ -40,8 +38,9 @@ const figureImages = new Map([
     {researchAreas.map(({ id, title }) => (
       <a href={"#" + id}>{title}</a>
     ))}
-    <a href="#interpretation">Interpretability</a>
-    <a href="#code">Open research</a>
+    <a class="grant-jump" href="#grants">
+      Grants
+    </a>
   </div>
   {researchAreas.map((area) => (
     <section class="research-area" id={area.id}>
@@ -103,6 +102,11 @@ const figureImages = new Map([
                 )}
                 {result && <p>{result}</p>}
                 <div class="actions">
+                  {projectGrants
+                    .filter((grant) => grant.study.id === id)
+                    .map((grant) => (
+                      <a href={"#" + grant.id}>{grant.title}</a>
+                    ))}
                   {paper && <Resources paper={paper} />}
                   {story && <a href={postPath(story.id)}>Read the explainer</a>}
                   {news && (
@@ -135,42 +139,30 @@ const figureImages = new Map([
       )}
     </section>
   ))}
-  <section class="interpretation" id="interpretation">
-    <h2>What explains a result?</h2>
-    {examples.map(({ question, finding, limit, paper }) => (
-      <details class="related-work">
-        <summary>
-          {question}
-          <span class="plus" aria-hidden="true"></span>
-        </summary>
-        <p>{finding}</p>
-        <p>{limit}</p>
-        <a class="citation" href={paperPath(paper.id)}>
-          {paper.title} ({paper.venue}, {paper.year})
-        </a>
-      </details>
-    ))}
-  </section>
-  <section id="code" class="overview">
-    <div class="heading">
-      <h2>Open research</h2>
-      <a href={person.github} target="_blank" rel="noopener">
-        GitHub
-      </a>
-    </div>
-    {openResearch.map((item) => (
-      <div class="tool-study">
-        <h3>{item.title}</h3>
-        <div>
-          <p>{item.description}</p>
-          <div class="actions">
-            <a href={record(item.paper).code} target="_blank" rel="noopener">
-              Code
-            </a>
-            <a href={paperPath(item.paper)}>Publication</a>
+  <section id="grants" aria-labelledby="grant-heading">
+    <h2 id="grant-heading">Grants</h2>
+    <div class="project-grants">
+      {projectGrants.map((grant) => (
+        <section class="grant" id={grant.id}>
+          <div class="record-meta">
+            <span>Research grant</span>
+            <time datetime={String(grant.year)}>{grant.year}</time>
           </div>
+          <h3 class="record-title">{grant.title}</h3>
+          <p>{grant.description}</p>
+          <a href={"#" + grant.study.id}>{grant.study.title}</a>
+        </section>
+      ))}
+    </div>
+    <h3 class="travel-heading">Conference travel</h3>
+    {travelGrants.map((grant) => (
+      <section class="grant travel" id={grant.id}>
+        <div class="record-meta">
+          <h4>{grant.title}</h4>
+          <time datetime={String(grant.year)}>{grant.year}</time>
         </div>
-      </div>
+        <p>{grant.description}</p>
+      </section>
     ))}
   </section>
 </Site>

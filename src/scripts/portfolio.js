@@ -34,7 +34,7 @@ if (search) {
       const text = (
         record.textContent +
         " " +
-        record.dataset.tags
+        (record.dataset.tags || "")
       ).toLowerCase();
       const match =
         group === "all" ||
@@ -66,7 +66,7 @@ if (search) {
     };
   field.oninput = filter;
   window.addEventListener("pageshow", filter);
-  function revealPaper() {
+  function revealRecord() {
     const selected = document.getElementById(location.hash.slice(1));
     if (!selected?.matches(".record")) return;
     if (selected.hidden) {
@@ -78,9 +78,9 @@ if (search) {
     if (disclosure) disclosure.open = true;
     selected.scrollIntoView({ block: "start" });
   }
-  window.addEventListener("hashchange", revealPaper);
+  window.addEventListener("hashchange", revealRecord);
   filter();
-  revealPaper();
+  revealRecord();
 }
 
 function showLevel(level, animate = false) {

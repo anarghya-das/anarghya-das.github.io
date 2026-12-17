@@ -29,13 +29,13 @@
     else if (el.protocol === "mailto:") log("contact_click");
     else if (el.hostname === "github.com") log("github_click");
     else if (
-      el.closest(".record") ||
+      el.closest(".record:not(.distinction)") ||
       el.hash?.startsWith("#pub-") ||
       el.pathname?.includes("/papers/")
     )
       log("publication_click", {
         paper:
-          el.closest(".record")?.id ||
+          el.closest(".record:not(.distinction)")?.id ||
           el.hash.slice(1) ||
           el.pathname.split("/").pop(),
       });

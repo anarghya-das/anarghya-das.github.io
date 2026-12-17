@@ -1,4 +1,5 @@
 ---
+import ArchiveControls from "../components/ArchiveControls.astro";
 import Site from "../layouts/Site.astro";
 import Publication from "../components/Publication.astro";
 import { person, papers, submissions } from "../lib/data";
@@ -52,21 +53,11 @@ const schema = {
     </a>
   </div>
   <div id="library">
-    <div class="search">
-      <input
-        aria-label="Search publications"
-        type="search"
-        placeholder="Search papers, authors, years"
-      />
-      <output aria-live="polite"></output>
-    </div>
-    <div class="filters" role="group" aria-label="Filter publications">
-      {filters.map(([id, label]) => (
-        <button data-filter={id} aria-pressed={id === "all"}>
-          {label}
-        </button>
-      ))}
-    </div>
+    <ArchiveControls
+      label="publications"
+      placeholder="Search papers, authors, years"
+      filters={filters}
+    />
     {submissions.length > 0 && (
       <details class="paper-group" open>
         <summary>
