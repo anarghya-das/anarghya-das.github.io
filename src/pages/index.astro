@@ -84,13 +84,13 @@ const artwork = researchArt({
       ))}
     </div>
   </section>
-  <section class="overview" data-chapter="publications">
+  <section class="overview" id="selected" data-chapter="publications">
     <div class="heading">
       <h2>Selected publications</h2>
       <a href={path("publications/")}>View all</a>
     </div>
-    {selectedPapers.map((p) => (
-      <Publication paper={p} preview />
+    {selectedPapers.map((item) => (
+      <Publication paper={item.paper} preview={item} />
     ))}
   </section>
   {stories.length > 0 && (

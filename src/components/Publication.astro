@@ -1,13 +1,15 @@
 ---
-import type { Paper } from "../lib/data";
+import PaperEvidence from "./PaperEvidence.astro";
+import type { Paper, Selection } from "../lib/data";
 import { person } from "../lib/data";
 import { bibtex, fileUrl, publisher, reference } from "../lib/library.js";
-import { path } from "../lib/urls";
+import { path, paperPath } from "../lib/urls";
 interface Props {
   paper: Paper;
-  preview?: boolean;
+  preview?: Selection;
 }
 const { paper: p, preview } = Astro.props;
+const Title = preview ? "div" : "h3";
 const source = publisher(p);
 const submitted = p.status === "submitted";
 const metadata = [
@@ -33,6 +35,7 @@ const authors = p.authors.split(person.name);
 
 <section
   class="record"
+  data-selected={preview ? "true" : undefined}
   id={"pub-" + p.id}
   data-group={group}
   data-lead={String(p.first_author)}
@@ -51,9 +54,10 @@ const authors = p.authors.split(person.name);
     <span>{metadata}</span>
     <time datetime={String(p.year)}>{p.year}</time>
   </div>
-  <h3 class="record-title">
+  {preview && <PaperEvidence item={preview} />}
+  <Title class="record-title">
     {source ? <a href={source}>{p.title}</a> : p.title}
-  </h3>
+  </Title>
   <p class="authors">
     {authors[0]}
     {authors.length > 1 && (
@@ -64,7 +68,24 @@ const authors = p.authors.split(person.name);
     )}
   </p>
   {!preview && p.award && <p class="honor">{p.award}</p>}
-  {!submitted && (
+  {preview && (
+    <div class="paper-links">
+      {pdf && (
+        <a href={pdf} target="_blank" rel="noopener">
+          Read PDF
+        </a>
+      )}
+      {preview.project ? (
+        <a href={path("research/#" + preview.project.id)}>
+          {preview.project.id === p.project ? "View project" : "Related work"}
+        </a>
+      ) : (
+        p.code && <a href={p.code}>View code</a>
+      )}
+      <a href={paperPath(p.id)}>Cite paper</a>
+    </div>
+  )}
+  {!preview && !submitted && (
     <div class="actions">
       {pdf && (
         <a href={pdf} title={p.pdf ? undefined : "Conference program PDF"}>
@@ -72,22 +93,19 @@ const authors = p.authors.split(person.name);
         </a>
       )}
       {source && source !== pdf && <a href={source}>Publisher</a>}
-      {!preview && (
-        <>
-          <button type="button" data-citation={reference(p)} hidden>
-            Copy reference
-          </button>
-          <button type="button" data-citation={bibtex(p)} hidden>
-            Copy BibTeX
-          </button>
-          <output aria-live="polite"></output>
-          <textarea
-            hidden
-            readonly
-            aria-label="Select and copy citation"
-          ></textarea>
-        </>
-      )}
+
+      <button type="button" data-citation={reference(p)} hidden>
+        Copy reference
+      </button>
+      <button type="button" data-citation={bibtex(p)} hidden>
+        Copy BibTeX
+      </button>
+      <output aria-live="polite"></output>
+      <textarea
+        hidden
+        readonly
+        aria-label="Select and copy citation"
+      ></textarea>
     </div>
   )}
 </section>

@@ -1,10 +1,39 @@
 tagline: Wearable Sensing and AI for Digital Health
 intro: I’m an applied research scientist specializing in non-invasive brain-computer interfaces, wearable sensing, and machine learning for digital health. I develop smart health technologies from custom sensing hardware to clinical validation, working with clinicians and researchers to translate laboratory prototypes into practical healthcare solutions.
 selected_publications:
-  - scirep-2026
-  - jbhi-2025
-  - jmir-2025
-  - bsn-2023
+  - paper: scirep-2026
+    project: synapse
+    question: Can sensors around the ear record brain activity during listening tasks?
+    finding: We recorded brain activity in 34 adults. Signal quality was similar for the 21 participants with hyperacusis and the 13 without it.
+    chart: setup
+  - paper: jbhi-2025
+    project: mindvoice
+    question: How well does speech recognition hold up in noise?
+    finding: NeuroSpeech combined EEG and audio. With added noise, it reached an F1 score of 0.92 on Spanish commands and vowels and 0.70 on English phonemes and words.
+    chart: speech
+    scores:
+      - { label: Spanish, clean: 0.986, noisy: 0.920 }
+      - { label: English, clean: 0.837, noisy: 0.700 }
+  - paper: jmir-2025
+    project: sense2quit
+    question: Can a smartwatch tell smoking from eating or drinking?
+    finding: In a study with 30 participants, Sense2Quit distinguished smoking from 15 similar hand movements with an F1 score of 97.52%.
+    chart: smoking
+    scores:
+      - { label: Sense2Quit, score: 97.52 }
+      - { label: Baseline 1, score: 94.87 }
+      - { label: Baseline 2, score: 90.84 }
+      - { label: Baseline CNN, score: 67.06 }
+  - paper: bsn-2023
+    question: Can a model learn directly from compressed EEG?
+    finding: We trained a model without reconstructing the original signals. On a typing task with one participant, two compression settings gave the same 17.86% error rate.
+    chart: compression
+    settings:
+      - { factor: 0.01, error: 34.52 }
+      - { factor: 0.09, error: 29.76 }
+      - { factor: 0.24, error: 25 }
+      - { factor: 0.38, error: 17.86 }
+      - { factor: 0.75, error: 17.86 }
 chapter_signal:
   paper: scirep-2026
   credit: Das et al., Figure 2a

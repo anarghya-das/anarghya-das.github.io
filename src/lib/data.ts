@@ -96,12 +96,6 @@ export function record(key: string) {
   if (!paper) throw Error("Unknown published work: " + key);
   return paper;
 }
-export const selectedPapers = z
-  .array(id)
-  .nonempty()
-  .parse(site.selected_publications)
-  .map(record);
-
 const projects = [...data("engineering"), ...data("projects")];
 const projectInfo = z.object({
   short_title: text,
@@ -157,6 +151,56 @@ export const researchAreas = z
   .nonempty()
   .parse(site.research_areas);
 export const featured = researchAreas.flatMap((area) => area.studies);
+const summary = { paper: id, question: text, finding: text };
+const fraction = z.number().min(0).max(1);
+const selection = z.discriminatedUnion("chart", [
+  z.object({ ...summary, chart: z.literal("setup"), project: id }),
+  z.object({
+    ...summary,
+    chart: z.literal("speech"),
+    project: id,
+    scores: z
+      .array(z.object({ label: text, clean: fraction, noisy: fraction }))
+      .nonempty(),
+  }),
+  z.object({
+    ...summary,
+    chart: z.literal("smoking"),
+    project: id,
+    scores: z
+      .array(z.object({ label: text, score: z.number().min(0).max(100) }))
+      .nonempty(),
+  }),
+  z.object({
+    ...summary,
+    chart: z.literal("compression"),
+    settings: z
+      .array(
+        z.object({
+          factor: z.number().min(0).max(0.8),
+          error: z.number().min(0).max(40),
+        }),
+      )
+      .nonempty(),
+  }),
+]);
+export const selectedPapers = z
+  .array(selection)
+  .nonempty()
+  .parse(site.selected_publications)
+  .map((item) => {
+    const paper = record(item.paper);
+    const project =
+      "project" in item
+        ? featured.find((study) => study.id === item.project)
+        : undefined;
+    if ("project" in item && !project)
+      throw Error("Unknown project: " + item.project);
+    if (item.chart === "setup" && project?.figure?.paper !== paper.id)
+      throw Error("Missing setup figure for " + paper.id);
+    return { paper, summary: item, project };
+  });
+export type Selection = (typeof selectedPapers)[number];
 export const highlights = z
   .array(
     z.object({

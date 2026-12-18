@@ -207,3 +207,207 @@
     font-size: clamp(26px, 7cqw, 34px);
   }
 }
+
+/* Selected publications on the homepage */
+#selected {
+  scroll-margin-top: calc(6.2cqw + 64px);
+}
+#selected > .heading {
+  padding-bottom: clamp(16px, 2cqw, 24px);
+}
+.record[data-selected] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 3%;
+  padding: clamp(25px, 4cqw, 44px) 0;
+  border-top: 1px solid var(--line);
+}
+[data-selected] time {
+  white-space: nowrap;
+}
+[data-selected] .record-meta {
+  font-weight: 550;
+}
+.evidence {
+  display: grid;
+  grid-template-columns: 1.11fr 1fr;
+  gap: 5%;
+  align-items: center;
+  margin: clamp(12px, 1.7cqw, 21px) 0 clamp(17px, 2.3cqw, 27px);
+}
+.evidence h3 {
+  font: 400 clamp(24px, 3.55cqw, 37px)/1.1 var(--serif);
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+.evidence p {
+  margin-top: 0.75em;
+  font: 400 var(--body-size, clamp(16px, 1.96cqw, 20px))/1.43 var(--sans);
+  text-wrap: pretty;
+}
+.evidence figure {
+  margin: 0;
+  min-width: 0;
+}
+.evidence .plate {
+  display: block;
+  background: white;
+  padding: 1.8%;
+  border: 1px solid var(--line);
+}
+.evidence figcaption {
+  font-size: clamp(13px, 1.58cqw, 15px);
+  line-height: 1.32;
+}
+[data-selected] :is(.record-meta, .evidence) {
+  grid-column: 1/-1;
+}
+[data-selected] .evidence {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: clamp(17px, 2.3cqw, 27px);
+  margin-bottom: clamp(14px, 1.8cqw, 21px);
+}
+.chart-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.evidence .plate img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+[data-selected] .record-title {
+  margin: 0;
+  font: 500 clamp(15px, 1.83cqw, 18px)/1.29 var(--sans);
+  letter-spacing: 0;
+}
+[data-selected] .authors {
+  margin-top: 5px;
+  font: 400 clamp(14px, 1.52cqw, 15px)/1.37 var(--sans);
+  color: var(--soft);
+}
+[data-selected] strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+.paper-links {
+  grid-column: 2;
+  grid-row: 3/5;
+  align-self: center;
+  flex-wrap: wrap;
+  display: flex;
+  gap: clamp(16px, 2.1cqw, 23px);
+  align-items: center;
+  flex: none;
+  font-size: clamp(15px, 1.8cqw, 17px);
+  font-weight: 500;
+}
+.paper-links a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+.paper-links a:first-child {
+  background: var(--accent);
+  color: var(--sheet, var(--paper));
+  border-radius: 5em;
+  padding: 0.5em 1.15em;
+  font-weight: 600;
+}
+.paper-links a:hover,
+[data-selected] .record-title a:hover {
+  text-decoration: underline;
+}
+.plot {
+  font-family: var(--sans);
+  font-size: clamp(14px, 1.72cqw, 17px);
+  line-height: 1.3;
+}
+.plot .measure {
+  margin-top: 0;
+  font: 500 clamp(11px, 1.31cqw, 13px)/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-bottom: 0.85em;
+}
+.series {
+  display: grid;
+  grid-template-columns: fit-content(40%) 1fr max-content;
+  align-items: center;
+  gap: 0.72em 0.8em;
+}
+.series i {
+  height: 0.65em;
+  background: color-mix(in srgb, var(--soft) 12%, transparent);
+}
+.series i:after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--size);
+  background: var(--color);
+}
+.series b {
+  font: 500 0.91em var(--mono);
+}
+.series span {
+  color: var(--ink);
+}
+.plot .key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.3em;
+  margin-top: 0.92em;
+  font-size: 0.92em;
+  color: var(--soft);
+}
+.plot .key span:before {
+  content: "";
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-right: 0.4em;
+  background: var(--color);
+}
+.plot svg {
+  font: 14px var(--mono);
+  fill: var(--soft);
+  width: 100%;
+  display: block;
+}
+@container (max-width:800px) {
+  .record[data-selected] {
+    display: block;
+  }
+  [data-selected] .evidence {
+    border: 0;
+    padding-bottom: 0;
+  }
+  .paper-links {
+    margin-top: 1.05em;
+  }
+}
+@container (max-width:610px) {
+  .evidence {
+    grid-template-columns: 100%;
+    gap: 22px;
+    margin: 14px 0 18px;
+  }
+  .evidence h3 {
+    font-size: clamp(25px, 6.7cqw, 32px);
+  }
+  .evidence .plot {
+    margin: 3px 0 6px;
+  }
+  [data-selected] .evidence {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 15px;
+  }
+  #selected {
+    scroll-margin-top: 114px;
+  }
+}
