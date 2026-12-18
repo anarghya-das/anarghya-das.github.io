@@ -40,14 +40,16 @@ Use `currentColor` for icons and CSS variables for SVG traces. Canvas layers nee
 | --- | --- |
 | Name, headings and project titles | Iowan Old Style (`--serif`), regular weight with tight spacing and balanced lines. |
 | Affiliation | Iowan Old Style italic. |
-| Navigation, summaries and publication records | Source Sans 3 (`--sans`). Use 17 px body text with 1.52 line height. Set paper titles in medium weight. |
+| Navigation, summaries and publication records | Source Sans 3 (`--sans`). Use 16 to 20 px for body copy and 17 to 22 px for introductions at the default browser size. Keep line height near 1.5. Set paper titles in medium weight. |
 | Article prose | Iowan Old Style, 18 to 24 px with 1.55 line height and a 36em reading measure. |
-| Year and short labels | IBM Plex Mono (`--mono`), medium weight, uppercase, 10 to 13 px. Use 0.07em tracking or 0.04em in publication records. |
+| Year and short labels | IBM Plex Mono (`--mono`), medium weight, uppercase, 12 to 15 px. Use 0.07em tracking or 0.04em in publication records. |
 | Code | IBM Plex Mono, regular weight, 13 to 16 px with 1.65 line height. Long lines scroll inside the block. |
 
 Use the font variables in [portfolio.css](src/styles/portfolio.css) in both themes. Use Iowan Old Style when installed. Fall back to Source Serif 4, then Georgia and the system serif. The build serves the open fonts and their licenses locally. [type.css](src/styles/type.css) defines the available weights and styles.
 
-Center the page in a 1120 px maximum width with `clamp(20px, 5vw, 68px)` side padding. Above 1600 CSS pixels, scale the entire page together. Add 5 percentage points per 320 pixels of viewport width, reaching the 115% cap at 2560 px. Browsers without CSS length division use 105%, 110% and 115% at 1800, 2100 and 2400 px respectively. Keep print and sharing cards at their original sizes. Size sections relative to the content container. The homepage gives 56% of the introduction to text and 44% to the artwork. At 820 px of container width, the five contact links switch to a compact grid. At 550 px, the introduction stacks with the artwork below the text.
+Use the available CSS width and respect the reader’s zoom. On screen, center the page with a maximum width of `clamp(1024px, 792px + 16vw, 1224px)` and side padding of `clamp(20px, 5vw, 52px)`. Keep the reading column bounded on wide displays. Use the shared body, lead, prose and section sizes in [portfolio.css](src/styles/portfolio.css). They combine rem limits with container width. At 1366 px, aim for 18 px research text, 38 px section headings and 68 px page titles. Keep search inputs at least 1rem. Let navigation and controls wrap when space runs out. Release the sticky header on short screens so it leaves room to read. Test at 320 CSS pixels and with a 200% default font size. Keep print and sharing cards at their original sizes.
+
+The homepage gives 56% of the introduction to text and 44% to the artwork. At 820 px of container width, the five contact links switch to a compact grid. At 550 px, the introduction stacks with the artwork below the text.
 
 ## CV and résumés
 

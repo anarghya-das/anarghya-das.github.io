@@ -1,6 +1,6 @@
 /* Publications and recognition share the same rows. */
 .record {
-  padding: clamp(20px, 3.2cqw, 32px) 0;
+  padding: clamp(20px, 2.65cqw, 30px) 0;
   border-top: 1px solid var(--line);
 }
 .record-meta {
@@ -9,7 +9,7 @@
   align-items: baseline;
   gap: 1em;
   color: var(--accent);
-  font: 500 clamp(13px, 1.85cqw, 17px)/1.35 var(--sans);
+  font: 500 clamp(0.875rem, 1.85cqw, 1.125rem)/1.35 var(--sans);
   text-wrap: pretty;
 }
 .paper-group h2 {
@@ -52,7 +52,7 @@
 }
 .record-title {
   margin-top: 0.28em;
-  font: 400 clamp(20px, 3.35cqw, 30px)/1.19 var(--serif);
+  font: 400 clamp(1.25rem, 0.75rem + 1.65cqw, 2rem)/1.19 var(--serif);
   letter-spacing: -0.024em;
   text-wrap: pretty;
 }
@@ -87,7 +87,7 @@
 .record .award-description,
 .record .authors,
 .record .honor {
-  font-size: clamp(14px, 1.8cqw, 17px);
+  font-size: clamp(0.9375rem, 0.625rem + 0.75cqw, 1.1875rem);
   line-height: 1.5;
   margin-top: 0.6em;
 }
@@ -123,7 +123,7 @@
   margin-bottom: 1em;
 }
 .story-title {
-  font: 400 clamp(27px, 4.65cqw, 45px)/1.08 var(--serif);
+  font: 400 var(--section-size, clamp(27px, 4.65cqw, 45px))/1.08 var(--serif);
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
@@ -135,7 +135,7 @@
 .story-summary {
   margin-top: 0.85em;
   color: var(--soft);
-  font: 400 clamp(16px, 2.1cqw, 20px)/1.45 var(--sans);
+  font: 400 var(--body-size, clamp(16px, 2.1cqw, 20px))/1.45 var(--sans);
   text-wrap: pretty;
 }
 .story-actions,

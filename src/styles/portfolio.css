@@ -39,13 +39,18 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--sheet);
-  font: 17px/1.52 var(--sans);
+  font: 1.0625rem/1.52 var(--sans);
   letter-spacing: 0;
 }
 main {
+  --body-size: clamp(1rem, 0.75rem + 0.65cqw, 1.25rem);
+  --lead-size: clamp(1.0625rem, 0.625rem + 0.9cqw, 1.375rem);
+  --prose-size: clamp(1.125rem, 0.875rem + 0.85cqw, 1.5rem);
+  --section-size: clamp(1.625rem, 0.875rem + 2.6cqw, 2.75rem);
   --contact-width: 56%;
   container-type: inline-size;
   max-width: 1120px;
+  overflow-wrap: anywhere;
   margin: auto;
   color: var(--ink);
   background: var(--sheet);
@@ -53,27 +58,11 @@ main {
   border-radius: var(--radius, 0);
 }
 
-/* Scale the whole composition together, keeping article line lengths intact. */
-@media screen and (min-width: 1800px) {
+/* Allow text and the reading column to grow independently of browser zoom. */
+@media screen {
   main {
-    zoom: 1.05;
-  }
-}
-@media screen and (min-width: 2100px) {
-  main {
-    zoom: 1.1;
-  }
-}
-@media screen and (min-width: 2400px) {
-  main {
-    zoom: 1.15;
-  }
-}
-@media screen and (min-width: 1600px) {
-  @supports (zoom: calc(100vw / 1600px)) {
-    main {
-      zoom: clamp(1, calc(0.75 + 100vw / 6400px), 1.15);
-    }
+    max-width: clamp(1024px, 792px + 16vw, 1224px);
+    padding-inline: clamp(20px, 5vw, 52px);
   }
 }
 
@@ -141,7 +130,7 @@ footer,
   justify-content: space-between;
 }
 header {
-  padding: 3.1cqw 0;
+  padding: clamp(1rem, 2.4cqw, 2rem) 0;
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -149,8 +138,17 @@ header {
   background: var(--sheet);
 }
 nav {
-  gap: 3.3cqw;
+  flex-wrap: wrap;
+  gap: 0.5em 3.3cqw;
   margin-left: auto;
+}
+nav a {
+  min-height: 24px;
+}
+@media screen and (max-height: 30rem) {
+  .site-header {
+    position: relative;
+  }
 }
 .theme-toggle {
   display: grid;
@@ -189,13 +187,13 @@ nav,
 .actions,
 .levels,
 .search {
-  font-size: clamp(13px, 1.88cqw, 18px);
+  font-size: clamp(0.9375rem, 0.75rem + 0.55cqw, 1.1875rem);
 }
 .intro {
   display: grid;
-  grid-template-columns: var(--contact-width) 1fr;
+  grid-template-columns: var(--contact-width) minmax(0, 1fr);
   align-items: center;
-  padding: 4.7cqw 0 5.4cqw;
+  padding: 4cqw 0 4.5cqw;
 }
 .identity {
   gap: 2.3cqw;
@@ -218,7 +216,7 @@ nav,
   font: italic clamp(16px, 2.45cqw, 24px)/1.4 var(--serif);
 }
 .meta {
-  font: 500 clamp(10px, 1.5cqw, 13px)/1.5 var(--mono);
+  font: 500 clamp(0.75rem, 1.5cqw, 0.875rem)/1.5 var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--soft);
@@ -231,22 +229,23 @@ h3 {
   line-height: 1.08;
 }
 h1 {
-  font-size: 9.05cqw;
+  font-size: clamp(2.5rem, 8.5cqw, 6rem);
   letter-spacing: -0.052em;
   margin: 2cqw 0;
 }
 .intro p {
-  font-size: clamp(15px, 2.35cqw, 23px);
+  font-size: var(--lead-size);
   max-width: 22em;
   text-wrap: pretty;
   line-height: 1.45;
 }
 .shortcuts {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: clamp(6px, 1.1cqw, 12px);
   margin-top: clamp(20px, 2.7cqw, 30px);
-  font-size: clamp(13px, 1.65cqw, 16px);
+  font-size: clamp(0.8125rem, 1.65cqw, 1rem);
 }
 .shortcuts a {
   display: flex;
@@ -287,7 +286,7 @@ article,
   align-items: start;
   row-gap: clamp(10px, 1.45cqw, 15px);
   padding-inline: 2.6cqw;
-  font-size: clamp(16px, 1.85cqw, 18px);
+  font-size: var(--body-size);
   line-height: 1.45;
   text-wrap: pretty;
 }
@@ -364,7 +363,7 @@ article,
   }
 }
 .overview + .overview {
-  margin-top: 6.3cqw;
+  margin-top: 5.2cqw;
 }
 .heading {
   padding-bottom: 1.6cqw;
@@ -372,7 +371,7 @@ article,
   gap: 8px;
 }
 h2 {
-  font-size: clamp(26px, 4.25cqw, 44px);
+  font-size: var(--section-size);
 }
 details,
 article,
@@ -389,7 +388,7 @@ summary::-webkit-details-marker {
 }
 footer p,
 .citation {
-  font-size: clamp(14px, 2cqw, 19px);
+  font-size: clamp(0.9375rem, 0.625rem + 0.8cqw, 1.1875rem);
   color: var(--soft);
   line-height: 1.44;
   text-wrap: pretty;
@@ -441,6 +440,7 @@ footer p,
   opacity: 1;
 }
 .search input {
+  font-size: max(1rem, 1em);
   flex: 1;
   min-width: 0;
   padding: 0.4em 0;
@@ -471,7 +471,7 @@ article {
   padding: 3.8cqw 0 5cqw;
 }
 article h1 {
-  font-size: clamp(36px, 6.7cqw, 70px);
+  font-size: clamp(2.25rem, 1rem + 4.8cqw, 4.25rem);
   max-width: 22em;
   text-wrap: balance;
   letter-spacing: -0.054em;
@@ -497,7 +497,7 @@ article h1 {
   font-size: clamp(23px, 3.2cqw, 34px);
 }
 .explanation p {
-  font: clamp(18px, 2.65cqw, 24px)/1.55 var(--serif);
+  font: var(--prose-size)/1.55 var(--serif);
   max-width: 36em;
   margin: 0.75em 0;
   text-wrap: pretty;
@@ -558,8 +558,8 @@ footer > a {
   }
   .shortcuts {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    font-size: clamp(11px, 3.85cqw, 13px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.1rem), 1fr));
+    font-size: clamp(0.75rem, 3.85cqw, 0.875rem);
   }
   .shortcuts a {
     flex-direction: column;
@@ -580,7 +580,7 @@ footer > a {
     width: 100%;
     justify-content: space-between;
     gap: 2cqw;
-    font-size: clamp(12px, 4cqw, 15px);
+    font-size: clamp(0.875rem, 4cqw, 1rem);
   }
   .theme-toggle {
     width: 34px;
@@ -601,7 +601,7 @@ footer > a {
     right: 0;
   }
   .intro {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 8cqw 0;
   }
   .identity {
@@ -674,7 +674,7 @@ footer > a {
   }
   .levels {
     gap: 3cqw;
-    font-size: 12px;
+    font-size: 0.875rem;
   }
 }
 nav [aria-current] {
@@ -683,15 +683,15 @@ nav [aria-current] {
   text-underline-offset: 0.45em;
 }
 .page-title {
-  padding: 6cqw 0 4cqw;
+  padding: 4.8cqw 0 3.2cqw;
 }
 .page-title h1 {
   margin: 0;
-  font-size: clamp(38px, 8cqw, 82px);
+  font-size: clamp(2.375rem, 1.375rem + 5cqw, 5rem);
 }
 .research-intro {
   max-width: 36em;
-  font-size: clamp(17px, 2.35cqw, 24px);
+  font-size: var(--lead-size);
   margin-bottom: 1.35em;
   text-wrap: pretty;
 }
@@ -718,13 +718,13 @@ nav [aria-current] {
 }
 .study {
   display: grid;
-  grid-template-columns: 31% 1fr;
-  padding: 5cqw 0;
+  grid-template-columns: 31% minmax(0, 1fr);
+  padding: 4cqw 0;
   gap: 3cqw;
 }
 
 .study-body {
-  font-size: clamp(16px, 2.05cqw, 20px);
+  font-size: var(--body-size);
   line-height: 1.55;
 }
 .study-body p + p {
@@ -759,16 +759,13 @@ nav [aria-current] {
     flex-wrap: wrap;
   }
   .page-title h1 {
-    font-size: 11cqw;
+    font-size: clamp(1.875rem, 11cqw, 3rem);
   }
   .heading a {
-    font-size: 12px;
+    font-size: 0.875rem;
   }
   .search {
     padding: 4cqw 0;
-  }
-  .search input {
-    font-size: 14px;
   }
   .heading:not(.page-title) h2 {
     font-size: clamp(21px, 7cqw, 30px);
@@ -783,7 +780,7 @@ nav [aria-current] {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 1em 2em;
-  font-size: clamp(14px, 1.9cqw, 18px);
+  font-size: clamp(0.9375rem, 1.9cqw, 1.125rem);
 }
 .filters,
 .jump {
@@ -800,7 +797,7 @@ nav [aria-current] {
 }
 figcaption,
 .article-nav {
-  font-size: clamp(14px, 1.8cqw, 17px);
+  font-size: clamp(0.875rem, 1.8cqw, 1.0625rem);
   line-height: 1.5;
 }
 .actions {
@@ -871,7 +868,7 @@ figcaption a,
 /* Blog */
 article {
   border: 0;
-  padding: 5cqw 0;
+  padding: 4cqw 0;
   max-width: 84cqw;
   margin: auto;
 }
@@ -880,7 +877,8 @@ article {
   margin-bottom: 4cqw;
 }
 .levels {
-  gap: 2.2em;
+  flex-wrap: wrap;
+  gap: 0.25em 2.2em;
   margin: 3cqw 0 4cqw;
   border-bottom: 1px solid var(--line);
 }
@@ -910,9 +908,9 @@ article {
     padding-bottom: 5cqw;
   }
   .filters {
-    justify-content: space-between;
-    font-size: clamp(12px, 3.6cqw, 14px);
-    gap: 1cqw;
+    justify-content: flex-start;
+    font-size: 0.9375rem;
+    gap: 0.5em 1em;
   }
   .actions {
     font-size: 14px;
@@ -944,7 +942,7 @@ article {
     margin: 5cqw 0 7cqw;
   }
   .page-title .meta {
-    font-size: 10px;
+    font-size: 0.75rem;
   }
 }
 @container (max-width:355px) {
@@ -990,7 +988,7 @@ article {
 }
 .grant p {
   color: var(--soft);
-  font-size: clamp(16px, 1.95cqw, 19px);
+  font-size: var(--body-size);
   margin-top: 0.55em;
   text-wrap: pretty;
 }
@@ -1030,7 +1028,7 @@ article {
   flex-wrap: wrap;
   gap: 0.35em 1.3em;
   color: var(--soft);
-  font-size: clamp(14px, 1.8cqw, 17px);
+  font-size: clamp(0.875rem, 1.8cqw, 1.0625rem);
   margin: 1em 0 2em;
 }
 .byline a,
@@ -1041,7 +1039,7 @@ article {
 }
 .explanation :is(ul, ol, blockquote) {
   max-width: 36em;
-  font: clamp(18px, 2.65cqw, 24px)/1.55 var(--serif);
+  font: var(--prose-size)/1.55 var(--serif);
 }
 .explanation :is(pre, table) {
   overflow-x: auto;
