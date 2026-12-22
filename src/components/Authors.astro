@@ -1,0 +1,17 @@
+---
+import { person } from "../lib/data";
+interface Props {
+  names: string;
+}
+const [before, after] = Astro.props.names.split(person.name);
+---
+
+<p class="authors">
+  {before}
+  {after !== undefined && (
+    <>
+      <strong>{person.name}</strong>
+      {after}
+    </>
+  )}
+</p>

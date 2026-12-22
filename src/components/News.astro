@@ -5,7 +5,7 @@ import { path } from "../lib/urls";
 
 <section class="part" id="news" aria-labelledby="news-heading">
   <h2 id="news-heading">In the news</h2>
-  <p class="news-intro">{site.news_intro}</p>
+  <p class="part-intro">{site.news_intro}</p>
   <div class="news-list">
     {media.map((item, index) => (
       <div class:list={["news-item", { "news-lead": index === 0 }]}>

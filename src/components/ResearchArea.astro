@@ -1,0 +1,95 @@
+---
+import { Image } from "astro:assets";
+import Authors from "./Authors.astro";
+import ResearchIcon from "./ResearchIcon.astro";
+import type { ResearchArea } from "../lib/data";
+import { figureImage } from "../lib/figures";
+import { fileUrl, publisher } from "../lib/library.js";
+import { path, paperPath } from "../lib/urls";
+interface Props {
+  area: ResearchArea;
+}
+const { area } = Astro.props;
+const { paper, study, benchmark, finding, chart } = area.work;
+const figure = chart ? undefined : study.figure;
+const source = paper && publisher(paper);
+---
+
+<section class="area">
+  <a class="area-why" href={path("research/#" + area.id)}>
+    <ResearchIcon type={area.illustration} />
+    <h3>{area.title}</h3>
+    <p class="area-question">{area.question}</p>
+    <p class="area-description">{area.description}</p>
+    <span class="area-more">Explore projects</span>
+  </a>
+  <div class="area-work">
+    <div class="record-meta">
+      <span>{paper?.venue ?? benchmark?.event}</span>
+      {paper && <time datetime={String(paper.year)}>{paper.year}</time>}
+    </div>
+    <p class="area-finding">{finding}</p>
+    {chart && (
+      <figure class="plot">
+        <div class="measure">{chart.title}</div>
+        <div class="series">
+          {chart.bars.map(({ label, score }, i) => (
+            <>
+              <span>{label}</span>
+              <i
+                aria-hidden="true"
+                style={`--size:${score}%;--color:var(--${i ? "trace-1" : "accent"})`}
+              />
+              <b>{score}%</b>
+            </>
+          ))}
+        </div>
+        {chart.note && <figcaption>{chart.note}</figcaption>}
+      </figure>
+    )}
+    {figure && (
+      <figure>
+        <a
+          class="plate"
+          href={path("figures/" + study.id + ".png")}
+          target="_blank"
+          rel="noopener"
+          aria-label={"Enlarge " + study.title + " figure"}
+        >
+          <Image
+            src={figureImage(study.id)}
+            alt={figure.alt}
+            loading="lazy"
+            width={1280}
+            format="webp"
+            quality={90}
+          />
+        </a>
+        <figcaption>
+          <a href={paperPath(figure.paper)}>{figure.credit}</a> (
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+        </figcaption>
+      </figure>
+    )}
+    {paper && (
+      <div>
+        <h4>{source ? <a href={source}>{paper.title}</a> : paper.title}</h4>
+        <Authors names={paper.authors} />
+      </div>
+    )}
+    <div class="area-links">
+      {paper?.pdf && (
+        <a href={path(fileUrl(paper, "pdf"))} target="_blank" rel="noopener">
+          Read PDF
+        </a>
+      )}
+      {paper && <a href={paperPath(paper.id)}>Cite paper</a>}
+      {benchmark && (
+        <a href={benchmark.url} target="_blank" rel="noopener noreferrer">
+          View leaderboard
+        </a>
+      )}
+      {benchmark && <a href={path("research/#" + study.id)}>View project</a>}
+    </div>
+  </div>
+</section>

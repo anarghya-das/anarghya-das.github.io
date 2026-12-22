@@ -1,44 +1,10 @@
 tagline: Wearable Sensing and AI for Digital Health
-intro: I’m an applied research scientist specializing in non-invasive brain-computer interfaces, wearable sensing, and machine learning for digital health. I develop smart health technologies from custom sensing hardware to clinical validation, working with clinicians and researchers to translate laboratory prototypes into practical healthcare solutions.
-selected_publications:
-  - paper: scirep-2026
-    project: synapse
-    question: Can sensors around the ear record brain activity during listening tasks?
-    finding: We recorded brain activity in 34 adults. Signal quality was similar for the 21 participants with hyperacusis and the 13 without it.
-    chart: setup
-  - paper: jbhi-2025
-    project: mindvoice
-    question: How well does speech recognition hold up in noise?
-    finding: NeuroSpeech combined EEG and audio. With added noise, it reached an F1 score of 0.92 on Spanish commands and vowels and 0.70 on English phonemes and words.
-    chart: speech
-    scores:
-      - { label: Spanish, clean: 0.986, noisy: 0.920 }
-      - { label: English, clean: 0.837, noisy: 0.700 }
-  - paper: jmir-2025
-    project: sense2quit
-    question: Can a smartwatch tell smoking from eating or drinking?
-    finding: In a study with 30 participants, Sense2Quit distinguished smoking from 15 similar hand movements with an F1 score of 97.52%.
-    chart: smoking
-    scores:
-      - { label: Sense2Quit, score: 97.52 }
-      - { label: Baseline 1, score: 94.87 }
-      - { label: Baseline 2, score: 90.84 }
-      - { label: Baseline CNN, score: 67.06 }
-  - paper: bsn-2023
-    question: Can a model learn directly from compressed EEG?
-    finding: We trained a model without reconstructing the original signals. On a typing task with one participant, two compression settings gave the same 17.86% error rate.
-    chart: compression
-    settings:
-      - { factor: 0.01, error: 34.52 }
-      - { factor: 0.09, error: 29.76 }
-      - { factor: 0.24, error: 25 }
-      - { factor: 0.38, error: 17.86 }
-      - { factor: 0.75, error: 17.86 }
+intro: I’m an applied research scientist turning signals from the brain and body into health tools for home and clinic. I work on every step, from wearable sensors and AI models to studies with patients and clinicians, so that promising prototypes reach the people who need them.
 chapter_signal:
   paper: scirep-2026
   credit: Das et al., Figure 2a
   description: Four electrodes around the left ear recorded this trial during our Aversive Sound Test. The shaded interval marks the five seconds when the sound played.
-research_intro: We use ear-EEG to study why everyday sounds can become uncomfortable. We also study how brain and motion signals can help people communicate and recover movement after a stroke.
+research_intro: My research spans brain-computer interfaces, hearing, wearable sensing and the path from lab to clinic. Each project starts with a question, followed by how we approached it and what we have learned so far.
 news_intro: Stories about my research and the team projects I have contributed to.
 contact: I’d love to hear from teams studying hearing, neural decoding and wearable sensing.
 interpretation:
@@ -57,63 +23,123 @@ interpretation:
     question: Did the model learn to recognize the dataset?
     finding: We evaluated a speech benchmark for dementia research in three languages. A model that knew only which dataset each recording came from scored nearly as well as our best speech model (0.576 vs. 0.600 macro-F1).
     limit: The difference was statistically inconclusive. Before linking a prediction to a clinical condition, we need to test it on recordings collected under a common protocol.
+# Research on Home and the groups on the Research page. Both use the same titles and order.
+# question, description and work appear on Home. Keep results and project names out of the first two.
+# Set work to a paper, or to a project with a benchmark result. Add a chart, or use the project's figure.
+# For studies, role is what Anarghya did, stage is where the project stands and partners are
+# people outside the group. Take roles from the paper's author statement when it has one.
 research_areas:
-  - id: wearable-mobile-health
-    title: Hearing and hyperacusis
-    illustration: person
-    hook: What did we pick up in half a second of silence?
-    description: Everyday sounds can be painful for people with hyperacusis. We recorded brain activity around the ears of 34 adults, 21 with hyperacusis and 13 without. The groups showed different patterns as speech began. But we saw a similar difference in the silence just before it. What could explain that?
-    selected_publications: [scirep-2026]
-    studies:
-      - project: synapse-engineering
-        title: SYNAPSE
-        goal: Can we measure a listener’s brain activity without getting in the way of the headphones?
-        contribution: For our IRB-approved SYNAPSE study, we designed an ear-EEG system that fits under headphones. We used Lab Streaming Layer to synchronize the recordings with infrared measurements of pupil size and the sounds we played. Participants listened to speech in noise, judged loudness and heard unpleasant sounds.
-        result: All 34 participants completed the tasks, including 21 adults with hyperacusis and 13 controls. Recording quality was similar across groups. During a speech-in-noise task, we saw a difference in signal power between groups. A similar pattern appeared in the silent half-second before the sound. We still need to establish what produced it.
-        figure:
-          paper: scirep-2026
-          credit: Das et al., Fig. 1a–b, excerpt
-          caption: The electrodes fit around each ear, leaving room for headphones. Yellow marks the recording sites.
-          alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
   - id: neurotechnology
-    title: Neural decoding
+    title: Brain-computer interfaces
     illustration: brain
-    hook: Can a brain interface work without a practice run?
-    description: We train EEG foundation models to work across people and recording sessions. In a blind test, our decoder distinguished imagined movement, mental subtraction and word association from four seconds of EEG at a time, without labeled calibration data.
-    selected_publications: [jbhi-2025, bsn-2023]
+    question: Can one model learn to read any brain?
+    description: Brain signals change from person to person and from day to day, so most decoders start over with each new user. I train large models on recordings from many people so that someone new could skip the long setup.
+    work:
+      project: bci-decoding-2026
+      finding: Our decoder told three mental commands apart from four seconds of EEG, without labeled calibration data. The test included people it had never seen. We also pretrained a transformer on EEG from over 3,000 people.
+      chart:
+        title: Balanced accuracy
+        bars:
+          - { label: Our decoder, score: 83.7 }
+          - { label: Chance, score: 33.3 }
+        note: Tied for the 14th-highest score among 309 entries. Results are provisional.
     studies:
       - project: bci-decoding-2026
+        title: Decoding without calibration
         goal: Can a brain-computer interface recognize a command without a calibration session?
-        result: The decoder distinguished imagined movement, mental subtraction and word association from 41 channels of EEG.
+        result: The decoder told imagined movement, mental subtraction and word association apart with 83.7% balanced accuracy. It tied for the 14th-highest score among 309 entries in the 2026 EEG/EMG Foundation Challenge.
+        role: I built the decoder and ran the experiments.
+        stage: Challenge results are provisional until the organizers finish their audit.
       - project: eeg-foundation-2025
+        title: Large EEG models
         goal: Can one EEG model learn across people and tasks?
-      - project: mindvoice-engineering
-        title: Matching EEG and speech
-        goal: Can we match brain activity to speech with fewer EEG sensors?
-        contribution: We designed a wireless circuit board that records EEG and audio together. We used contrastive learning to match each brain recording to the corresponding speech sample.
-        result: We recorded 13 speakers using 20 words and three passages. The study reported 98.94% top-1 validation accuracy on the matching task. With just one EEG channel (F4), it scored 97.90%. These scores measure matching within the experiment. We did not test transcription of new conversations.
       - project: eeg-compression
         title: Learning from compressed EEG
         goal: How much EEG can we discard before a model loses information?
         contribution: We compressed EEG signals with wavelets and trained a classifier directly on the coefficients. This let us skip the step of reconstructing the signal.
         result: On a typing task with one participant, compression factors of 0.38 and 0.75 both gave a 17.86% error rate.
+      - project: mindvoice-engineering
+        title: Matching EEG and speech
+        goal: Can we match brain activity to speech with fewer EEG sensors?
+        contribution: We designed a wireless circuit board that records EEG and audio together. We used contrastive learning to match each brain recording to the corresponding speech sample.
+        result: We recorded 13 speakers using 20 words and three passages. The study reported 98.94% top-1 validation accuracy on the matching task. With just one EEG channel (F4), it scored 97.90%. These scores measure matching within the experiment. We did not test transcription of new conversations.
+        role: I led the development of the AI model.
+        stage: Pilot recordings from 13 speakers.
+  - id: wearable-mobile-health
+    title: Hearing and the brain
+    illustration: person
+    question: Why does an everyday sound hurt one person and not another?
+    description: There is still no objective test for this kind of sensitivity. I look for signals in the brain and body that could help explain it and guide care.
+    work:
+      paper: scirep-2026
+      project: synapse
+      finding: We recorded brain activity around the ear in 34 adults as they listened. Signal quality was similar for the 21 participants with hyperacusis and the 13 without it.
+    studies:
+      - project: synapse-engineering
+        title: Ear-EEG for sound sensitivity
+        goal: Can we measure a listener’s brain activity without getting in the way of the headphones?
+        contribution: We designed an ear-EEG system that fits under headphones and used it in an IRB-approved study. Participants listened to speech in noise, judged loudness and heard unpleasant sounds. We used Lab Streaming Layer to synchronize the recordings with the sounds we played. We report our work on pupil responses separately.
+        result: All 34 participants completed the tasks, including 21 adults with hyperacusis and 13 controls. Recording quality was similar across groups. During a speech-in-noise task, we saw a difference in signal power between groups. A similar pattern appeared in the silent half-second before the sound, so its source is still unclear. None of our 29 planned tests held up after correction across the full group. We estimate that confirming this one needs 47 to 104 people per group.
+        role: I designed the study, built the analysis and wrote the paper.
+        stage: Tested with 34 adults. Invention disclosed in 2025. The findings need to be confirmed in a larger group.
+        partners:
+          - { name: Wei Sun, place: "Communicative Disorders and Sciences, University at Buffalo" }
+        figure:
+          paper: scirep-2026
+          credit: Das et al., Fig. 1a–b, excerpt
+          caption: The electrodes fit around each ear, leaving room for headphones. Yellow marks the recording sites.
+          alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
   - id: human-centered-ai
-    title: Wearable and digital health
+    title: Wearable health sensing
     illustration: watch
-    hook: Can a watch tell a puff from a sip?
-    description: Both gestures bring a hand to the mouth. We trained Sense2Quit to tell smoking apart from 15 other activities using wrist motion alone. When we tested the model on one new wearer at a time, it averaged 86% accuracy.
-    selected_publications: [jmir-2025]
+    question: What could your body tell you between doctor visits?
+    description: A clinic visit captures a few minutes. The devices we already wear can follow the rest of the day. I want them to notice small changes early and offer help when it matters.
+    work:
+      paper: jmir-2025
+      project: sense2quit
+      finding: In a study with 30 participants, our smartwatch model told smoking apart from 15 similar hand movements, such as eating and drinking.
+      chart:
+        title: Smoking detection F1 score
+        bars:
+          - { label: Sense2Quit, score: 97.52 }
+          - { label: Baseline 1, score: 94.87 }
+          - { label: Baseline 2, score: 90.84 }
+          - { label: Baseline CNN, score: 67.06 }
     studies:
       - project: sense2quit
         title: Sense2Quit smoking detection
         goal: How can a smartwatch support someone trying to quit smoking?
         contribution: We worked with Columbia University researchers to recruit participants and designed a protocol to record everyday gestures. We trained a convolutional network on smartwatch accelerometer and gyroscope data. Our Flutter app runs on iOS and Android and detects smoking gestures in real time.
         result: Across 30 participants and 15 confounding activities, pooled F1 reached 97.52%. In a separate test, we trained on all but one person at a time. Accuracy for the unseen person averaged 86% and ranged from 77% to 99%.
+        role: I led the model development and data analysis.
+        stage: Working app for iOS and Android. Tried by 60 people in a feasibility study.
+        partners:
+          - { name: Rebecca Schnall, place: "School of Nursing, Columbia University" }
+          - { name: Jianfang Liu, place: "School of Nursing, Columbia University" }
+          - { name: Patricia A. Cioe, place: "College of Nursing, University of Rhode Island" }
+  - id: lab-to-clinic
+    title: From lab to clinic
+    illustration: bridge
+    question: What does it take for a prototype to reach a patient?
+    description: Too much health technology stops at a working prototype. This is the gap I most want to close. It means designing with patients and clinicians from the start, testing in daily life and earning the trust of the people who will use it.
+    work:
+      paper: mobicom-2026-demo
+      project: mrehab
+      finding: mRehab turns a phone and a 3D-printed mug or bowl into guided stroke exercise at home. In one study, 19 clinicians and 12 patient advocates tried it. In another, feedback from 22 community consultants led to design changes.
+    studies:
       - project: mrehab-engineering
         title: mRehab stroke rehabilitation
         goal: How can a phone measure everyday movements after a stroke?
-        contribution: We designed mRehab so people can practice everyday movements at home. A phone fits inside a 3D-printed mug or bowl. Its motion sensors track each repetition and the app gives feedback during practice.
+        contribution: mRehab helps people practice everyday movements at home. A phone fits inside a 3D-printed mug or bowl. Its motion sensors track each repetition and the app gives feedback during practice. The project began with earlier studies at UB. Our current work improves how it measures movement and makes it easier to use.
         result: In our ACRM study, 19 clinicians and 12 patient advocates tried the system. A separate design study with 22 community consultants led to changes such as tilting the bowl holder from 90° to 45°.
+        role: I lead the project, from research direction and development to work with our collaborators.
+        stage: Tried by 19 clinicians and 12 patient advocates. Invention disclosed in 2025. Now being redesigned with community feedback.
+        partners:
+          - { name: Sutanuka Bhattacharjya, place: "Occupational Therapy, Georgia State University" }
+          - { name: Veronica Rowe, place: "Occupational Therapy, Georgia State University" }
+          - { name: Lora Cavuoto, place: "Industrial and Systems Engineering, University at Buffalo" }
+          - { name: Hang Jin Jo, place: "Rehabilitation Science, University at Buffalo" }
+          - { name: Heamchand Subryan, place: "Interaction Design, UB IDEA Center" }
         figure:
           paper: mobicom-2026-demo
           credit: Dandapat et al., Fig. 1

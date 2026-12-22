@@ -13,7 +13,7 @@
     - bci-meeting-2025
     - smarthealth-2024
 - id: synapse-engineering
-  short_title: SYNAPSE
+  short_title: Ear-EEG for sound sensitivity
   technologies:
     - CEEGrid
     - OpenBCI

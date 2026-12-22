@@ -34,9 +34,9 @@ export async function buildConcepts({
     target: "browser",
   });
   if (!animation.success) throw new AggregateError(animation.logs);
-  const rows = home.match(/<section class="record"[^>]*>[\s\S]*?<\/section>/g);
-  if (rows?.length !== site.selected_publications.length)
-    throw Error("Missing selected publications in the homepage preview");
+  const rows = home.match(/<section class="area"[^>]*>[\s\S]*?<\/section>/g);
+  if (rows?.length !== site.research_areas.length)
+    throw Error("Missing research areas in the homepage preview");
   const archive = await Bun.file(join(out, "blog/index.html")).text();
   const posts =
     archive.match(/<section class="story preview"[^>]*>[\s\S]*?<\/section>/g) ??
@@ -83,7 +83,7 @@ export async function buildConcepts({
     <a class="source" href="${reference(paper)}">Read the paper (${e(paper.venue_short)}, ${paper.year})</a>`;
   const footer = `<footer><div id="contact"><h2>Get in touch</h2>
     <p>${e(site.contact)}</p></div><a href="#top">Back to top</a></footer>`;
-  const studies = `<div class="section-title"><h2>Selected publications</h2><a href="publications.html">View all</a></div>${rows.join("")}`;
+  const studies = `<div class="section-title"><h2>Research</h2><a href="publications.html">All publications</a></div>${rows.join("")}`;
   const blog = `<div class="section-title"><h2>Blog</h2><a href="/blog/">View all</a></div>${writing}`;
   const art = (dark) => `<div class="drawing">
     <canvas width="1000" height="${dark ? 330 : 850}" aria-hidden="true"></canvas>

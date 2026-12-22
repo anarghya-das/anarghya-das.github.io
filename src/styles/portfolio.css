@@ -107,7 +107,7 @@ button:hover,
 summary:hover,
 h1 span,
 .actions,
-.heading > a,
+.heading a,
 .citation span,
 .levels [aria-pressed="true"] {
   color: var(--accent);
@@ -287,94 +287,6 @@ article,
 .explanation {
   scroll-margin-top: calc(6.2cqw + 48px);
 }
-.research-columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: clamp(8px, 1cqw, 12px) 0 0;
-}
-.area-link {
-  display: grid;
-  grid-row: span 5;
-  grid-template-rows: subgrid;
-  align-items: start;
-  row-gap: clamp(10px, 1.45cqw, 15px);
-  padding-inline: 2.6cqw;
-  font-size: var(--body-size);
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-.area-link:first-child {
-  padding-left: 0;
-}
-.area-link:last-child {
-  padding-right: 0;
-}
-.area-link + .area-link {
-  border-left: var(--rule-item);
-}
-.area-link > svg {
-  width: clamp(58px, 7.5cqw, 75px);
-}
-.area-link h3 {
-  font-size: clamp(22px, 3.15cqw, 32px);
-  line-height: 1.13;
-  text-wrap: balance;
-  margin: 0.2em 0;
-}
-.area-hook {
-  font-weight: 550;
-  color: var(--ink);
-}
-.area-description {
-  color: var(--soft);
-}
-.explore-projects {
-  color: var(--accent);
-  font-weight: 550;
-  margin-top: 0.55em;
-  text-decoration: underline;
-  text-decoration-color: var(--link-line);
-  text-underline-offset: 0.26em;
-  text-decoration-thickness: 1px;
-}
-.area-link:is(:hover, :focus-visible) h3 {
-  color: var(--accent);
-}
-.area-link:is(:hover, :focus-visible) .explore-projects {
-  text-decoration-color: currentColor;
-}
-@container (max-width:630px) {
-  .research-columns {
-    display: block;
-    padding: 0;
-  }
-  .area-link,
-  .area-link + .area-link {
-    grid-template-columns: 46px 1fr;
-    grid-template-rows: auto;
-    gap: 10px 14px;
-    padding: 22px 0;
-    border-left: 0;
-  }
-  .area-link + .area-link {
-    border-top: var(--rule-item);
-  }
-  .area-link > svg {
-    width: 46px;
-  }
-  .area-link h3 {
-    align-self: center;
-    margin: 0;
-    font-size: clamp(22px, 5cqw, 26px);
-  }
-  .area-link p,
-  .explore-projects {
-    grid-column: 1/-1;
-  }
-  .explore-projects {
-    margin-top: 0.2em;
-  }
-}
 /* A part is a titled section of a page. Its line sits close to its title. */
 .part,
 footer {
@@ -394,6 +306,11 @@ footer:not(:has(h2)) {
   padding-bottom: 1.6cqw;
   align-items: baseline;
   gap: 8px;
+}
+.heading-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.4em;
 }
 h2 {
   font-size: var(--section-size);
@@ -763,9 +680,36 @@ nav [aria-current] {
 }
 .study {
   display: grid;
-  grid-template-columns: 31% minmax(0, 1fr);
+  grid-template: auto 1fr / 31% minmax(0, 1fr);
   padding: 4cqw 0;
-  gap: 3cqw;
+  gap: 1.6em 3cqw;
+}
+.study-body {
+  grid-area: 1/2/3;
+}
+/* Who did what, how far it got and who we work with. */
+.study-facts {
+  display: grid;
+  align-content: start;
+  gap: 1.15em;
+  margin: 0;
+  color: var(--soft);
+  font-size: clamp(14px, 1.7cqw, 16px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.study-facts dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+.study-facts dd {
+  margin: 0.15em 0 0;
+}
+.study-facts dd + dd {
+  margin-top: 0.5em;
+}
+.study-facts span {
+  color: var(--ink);
 }
 
 .study-body {
@@ -798,6 +742,9 @@ nav [aria-current] {
   .study {
     display: block;
     padding: 7cqw 0;
+  }
+  .study-facts {
+    margin-top: 1.7em;
   }
   .page-title {
     padding: 9cqw 0 6cqw;
@@ -839,6 +786,10 @@ nav [aria-current] {
 }
 .jump a {
   color: var(--accent);
+}
+/* Names the links or buttons that follow it on the same line. */
+.row-label {
+  color: var(--soft);
 }
 .jump a:hover {
   text-decoration: underline;
@@ -987,15 +938,24 @@ article {
   }
 }
 /* Research funding */
+.part-intro {
+  max-width: 36em;
+  color: var(--soft);
+  font-size: var(--lead-size);
+  text-wrap: pretty;
+}
+.invention + .invention {
+  border-top: var(--rule-item);
+}
+.invention > a {
+  display: inline-block;
+}
 .project-grants {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .grant {
   padding: clamp(16px, 2.5cqw, 26px) 0;
-}
-.travel + .travel {
-  border-top: var(--rule-item);
 }
 .project-grants .grant {
   padding-block: 0;
@@ -1027,21 +987,9 @@ article {
   text-decoration-color: var(--link-line);
   text-underline-offset: 4px;
 }
-.grant:target :is(h3, h4),
+.grant:target h3,
 .grant a:hover {
   color: var(--accent);
-}
-.travel-heading {
-  font-size: clamp(24px, 3.3cqw, 34px);
-  margin: 1.5em 0 0.1em;
-}
-.travel h4 {
-  color: var(--ink);
-  font: 600 clamp(17px, 2.15cqw, 21px)/1.3 var(--sans);
-}
-.travel p {
-  font-size: clamp(15px, 1.8cqw, 17px);
-  margin-top: 0.3em;
 }
 @container (max-width:630px) {
   .project-grants {

@@ -3,15 +3,9 @@ import ArchiveControls from "../components/ArchiveControls.astro";
 import Jump from "../components/Jump.astro";
 import News from "../components/News.astro";
 import Site from "../layouts/Site.astro";
-import {
-  person,
-  awards,
-  highlights,
-  projectGrants,
-  travelGrants,
-} from "../lib/data";
+import { person, awards, highlights, projectGrants } from "../lib/data";
 import { path, paperPath } from "../lib/urls";
-const grantIds = [...projectGrants, ...travelGrants].map((item) => item.id);
+const grantIds = projectGrants.map((item) => item.id);
 ---
 
 <Site

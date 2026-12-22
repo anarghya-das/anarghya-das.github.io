@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import portrait from "../assets/portrait.jpeg";
 import Site from "../layouts/Site.astro";
 import Teaser from "../components/Teaser.astro";
-import Publication from "../components/Publication.astro";
+import ResearchArea from "../components/ResearchArea.astro";
 import {
   site,
   listener,
@@ -11,12 +11,10 @@ import {
   role,
   affiliation,
   researchAreas,
-  selectedPapers,
   record,
 } from "../lib/data";
 import { stories } from "../lib/posts";
 import { path, postPath } from "../lib/urls";
-import ResearchIcon from "../components/ResearchIcon.astro";
 import { shortcuts, escape, link } from "../lib/illustrations";
 import { researchArt } from "../../designs/art.js";
 import { trialMotion } from "../../designs/trial-motion.js";
@@ -63,34 +61,21 @@ const artwork = researchArt({
     </div>
     <Fragment set:html={"<!-- artwork -->" + artwork + "<!-- /artwork -->"} />
   </div>
-  <section class="part overview" data-chapter="research">
+  <section
+    class="part overview"
+    id="research"
+    data-chapter="research"
+    aria-labelledby="research-heading"
+  >
     <div class="heading">
-      <h2>Research areas</h2>
-      <a href={path("research/")}>Explore research</a>
+      <h2 id="research-heading">Research</h2>
+      <div class="heading-links">
+        <a href={path("research/")}>All projects</a>
+        <a href={path("publications/")}>All publications</a>
+      </div>
     </div>
-    <div class="research-columns">
-      {researchAreas.map(({ id, illustration, title, hook, description }) => (
-        <a
-          class="area-link"
-          href={path("research/#" + id)}
-          aria-label={"Explore " + title + " projects"}
-        >
-          <ResearchIcon type={illustration} />
-          <h3>{title}</h3>
-          <p class="area-hook">{hook}</p>
-          <p class="area-description">{description}</p>
-          <span class="explore-projects">Explore projects</span>
-        </a>
-      ))}
-    </div>
-  </section>
-  <section class="part overview" id="selected" data-chapter="publications">
-    <div class="heading">
-      <h2>Selected publications</h2>
-      <a href={path("publications/")}>View all</a>
-    </div>
-    {selectedPapers.map((item) => (
-      <Publication paper={item.paper} preview={item} />
+    {researchAreas.map((area) => (
+      <ResearchArea area={area} />
     ))}
   </section>
   {stories.length > 0 && (

@@ -50,9 +50,6 @@ const distinctions = z
 export const awards = distinctions.filter(
   (item) => item.category === "Award" || item.category === "Honor",
 );
-export const travelGrants = distinctions.filter(
-  (item) => item.category === "Travel grant",
-);
 const publication = z.looseObject({
   id,
   title: text,
@@ -105,6 +102,7 @@ const projectInfo = z.object({
   technologies: z.array(text),
   description: text,
   related_publications: z.array(text).optional(),
+  benchmark: z.object({ event: text, url: z.url() }).optional(),
 });
 const study = z
   .object({
@@ -113,6 +111,9 @@ const study = z
     goal: text,
     contribution: text.optional(),
     result: text.optional(),
+    role: text.optional(),
+    stage: text.optional(),
+    partners: z.array(z.object({ name: text, place: text })).optional(),
     figure: z
       .object({ paper: id, alt: text, caption: text, credit: text })
       .optional(),
@@ -140,20 +141,71 @@ const study = z
       links,
     };
   });
+const illustration = z.enum(["brain", "watch", "person", "bridge"]);
+export type Illustration = z.infer<typeof illustration>;
+const work = z.object({
+  paper: id.optional(),
+  project: id,
+  finding: text,
+  chart: z
+    .object({
+      title: text,
+      bars: z
+        .array(z.object({ label: text, score: z.number().min(0).max(100) }))
+        .nonempty(),
+      note: text.optional(),
+    })
+    .optional(),
+});
 export const researchAreas = z
   .array(
     z.object({
       id,
       title: text,
-      illustration: z.enum(["brain", "watch", "person"]),
-      hook: text,
+      illustration,
+      question: text,
       description: text,
+      work,
       studies: z.array(study).nonempty(),
     }),
   )
   .nonempty()
-  .parse(site.research_areas);
+  .parse(site.research_areas)
+  .map((area) => {
+    const study = area.studies.find((study) => study.id === area.work.project);
+    if (!study)
+      throw Error("Add " + area.work.project + " to the studies in " + area.id);
+    const paper = area.work.paper ? record(area.work.paper) : undefined;
+    const benchmark = paper ? undefined : study.project.benchmark;
+    if (!paper && !benchmark)
+      throw Error("Add a paper or a benchmark for " + study.id);
+    if (!area.work.chart && (!paper || study.figure?.paper !== paper.id))
+      throw Error("Add a chart or a figure from the paper for " + study.id);
+    return { ...area, work: { ...area.work, study, paper, benchmark } };
+  });
+export type ResearchArea = (typeof researchAreas)[number];
 export const featured = researchAreas.flatMap((area) => area.studies);
+export const inventions = z
+  .array(
+    z.object({
+      id: text,
+      title: text,
+      inventors: text,
+      year: z.number().int(),
+      project: text,
+    }),
+  )
+  .parse(data("disclosures"))
+  .map((item) => {
+    // A disclosure can name the project that produced a study's paper.
+    const study = featured.find(
+      (study) =>
+        study.id === item.project ||
+        study.links.some((paper) => paper.project === item.project),
+    );
+    if (!study) throw Error("Missing research project for " + item.id);
+    return { ...item, study };
+  });
 export const media = z
   .array(
     z.object({
@@ -181,56 +233,6 @@ export const media = z
     };
   })
   .sort((a, b) => order(b) - order(a));
-const summary = { paper: id, question: text, finding: text };
-const fraction = z.number().min(0).max(1);
-const selection = z.discriminatedUnion("chart", [
-  z.object({ ...summary, chart: z.literal("setup"), project: id }),
-  z.object({
-    ...summary,
-    chart: z.literal("speech"),
-    project: id,
-    scores: z
-      .array(z.object({ label: text, clean: fraction, noisy: fraction }))
-      .nonempty(),
-  }),
-  z.object({
-    ...summary,
-    chart: z.literal("smoking"),
-    project: id,
-    scores: z
-      .array(z.object({ label: text, score: z.number().min(0).max(100) }))
-      .nonempty(),
-  }),
-  z.object({
-    ...summary,
-    chart: z.literal("compression"),
-    settings: z
-      .array(
-        z.object({
-          factor: z.number().min(0).max(0.8),
-          error: z.number().min(0).max(40),
-        }),
-      )
-      .nonempty(),
-  }),
-]);
-export const selectedPapers = z
-  .array(selection)
-  .nonempty()
-  .parse(site.selected_publications)
-  .map((item) => {
-    const paper = record(item.paper);
-    const project =
-      "project" in item
-        ? featured.find((study) => study.id === item.project)
-        : undefined;
-    if ("project" in item && !project)
-      throw Error("Unknown project: " + item.project);
-    if (item.chart === "setup" && project?.figure?.paper !== paper.id)
-      throw Error("Missing setup figure for " + paper.id);
-    return { paper, summary: item, project };
-  });
-export type Selection = (typeof selectedPapers)[number];
 export const highlights = z
   .array(
     z.object({

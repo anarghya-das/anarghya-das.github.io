@@ -1,15 +1,12 @@
 ---
-import PaperEvidence from "./PaperEvidence.astro";
-import type { Paper, Selection } from "../lib/data";
-import { person } from "../lib/data";
+import Authors from "./Authors.astro";
+import type { Paper } from "../lib/data";
 import { bibtex, fileUrl, publisher, reference } from "../lib/library.js";
-import { path, paperPath } from "../lib/urls";
+import { path } from "../lib/urls";
 interface Props {
   paper: Paper;
-  preview?: Selection;
 }
-const { paper: p, preview } = Astro.props;
-const Title = preview ? "div" : "h3";
+const { paper: p } = Astro.props;
 const source = publisher(p);
 const submitted = p.status === "submitted";
 const metadata = [
@@ -30,12 +27,10 @@ const pdf = p.pdf
   : p.publisher && /\.pdf$/i.test(new URL(p.publisher).pathname)
     ? p.publisher
     : undefined;
-const authors = p.authors.split(person.name);
 ---
 
 <section
   class="record"
-  data-selected={preview ? "true" : undefined}
   id={"pub-" + p.id}
   data-group={group}
   data-lead={String(p.first_author)}
@@ -54,38 +49,12 @@ const authors = p.authors.split(person.name);
     <span>{metadata}</span>
     <time datetime={String(p.year)}>{p.year}</time>
   </div>
-  {preview && <PaperEvidence item={preview} />}
-  <Title class="record-title">
+  <h3 class="record-title">
     {source ? <a href={source}>{p.title}</a> : p.title}
-  </Title>
-  <p class="authors">
-    {authors[0]}
-    {authors.length > 1 && (
-      <>
-        <strong>{person.name}</strong>
-        {authors[1]}
-      </>
-    )}
-  </p>
-  {!preview && p.award && <p class="honor">{p.award}</p>}
-  {preview && (
-    <div class="paper-links">
-      {pdf && (
-        <a href={pdf} target="_blank" rel="noopener">
-          Read PDF
-        </a>
-      )}
-      {preview.project ? (
-        <a href={path("research/#" + preview.project.id)}>
-          {preview.project.id === p.project ? "View project" : "Related work"}
-        </a>
-      ) : (
-        p.code && <a href={p.code}>View code</a>
-      )}
-      <a href={paperPath(p.id)}>Cite paper</a>
-    </div>
-  )}
-  {!preview && !submitted && (
+  </h3>
+  <Authors names={p.authors} />
+  {p.award && <p class="honor">{p.award}</p>}
+  {!submitted && (
     <div class="actions">
       {pdf && (
         <a href={pdf} title={p.pdf ? undefined : "Conference program PDF"}>

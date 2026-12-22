@@ -641,18 +641,21 @@ aside {
   }
 }
 
-.concept .story {
+.concept :is(.area, .story) {
   --trace-1: #19364a;
   --story-warm: #e99363;
 }
-.trace .story {
+.trace :is(.area, .story) {
   --trace-1: #98bcb5;
   --story-warm: #ba5636;
 }
 .columns > section {
   container-type: inline-size;
 }
-.concept :is(.record, .story) {
+.concept :is(.area, .story) {
+  --rule-item: 1px solid var(--line);
+  --control: 1px solid var(--line);
+  --link-line: color-mix(in srgb, var(--accent) 44%, transparent);
   --serif: "Iowan Old Style", "Source Serif 4", Georgia, serif;
   --sans: "Source Sans 3", Arial, sans-serif;
   --mono: "IBM Plex Mono", monospace;
@@ -660,6 +663,6 @@ aside {
   font-family: var(--sans);
   margin: 0;
 }
-.section-title + :is(.record, .story) {
+.section-title + :is(.area, .story) {
   border-top: 0;
 }

@@ -1,7 +1,7 @@
 ---
-import type { researchAreas } from "../lib/data";
+import type { Illustration } from "../lib/data";
 interface Props {
-  type: (typeof researchAreas)[number]["illustration"];
+  type: Illustration;
 }
 const { type } = Astro.props;
 // Coordinates and activation times for the branching neural sketch.
@@ -85,6 +85,25 @@ const branches = [
       </svg>
     </>
   )}
+  {type === "bridge" && (
+    <>
+      <rect x="9" y="36" width="17" height="17" rx="3" />
+      <path d="M13.5 36v-4M21.5 36v-4M13.5 53v4M21.5 53v4M9 40.5H5M9 48.5H5M26 40.5h4M26 48.5h4M14.5 44.5h6" />
+      <path
+        class="arrive"
+        d="M36 57q.5-8 7.5-9.5l.6-3q-3.4-2.7-3.4-7.7a6.3 6.3 0 0 1 12.6 0q0 5-3.4 7.7l.6 3q7 1.5 7.5 9.5"
+      />
+      <path d="M17.5 24Q31 5 47 22" />
+      <path
+        d="M17.5 24Q31 5 47 22"
+        pathLength="1"
+        class="spark"
+        style="--delay:150ms;--duration:1000ms"
+      />
+      <circle class="neuron" cx="17.5" cy="24" r="3.25" style="--delay:0ms" />
+      <circle class="neuron" cx="47" cy="22" r="3.25" style="--delay:1100ms" />
+    </>
+  )}
   {type === "person" && (
     <>
       <path d="M19 46q1-6 8-8l1-4q-4-3-4-10a8 8 0 0 1 16 0q0 7-4 10l1 4q7 2 8 8M27 38q5 5 10 0" />
@@ -159,6 +178,11 @@ const branches = [
     .playing .neuron {
       animation: fire 0.58s ease-in-out var(--delay) both;
     }
+    .playing .arrive {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: beat 0.7s ease-in-out 1.35s both;
+    }
     .playing .ticker {
       animation: scroll-wave 1.8s cubic-bezier(0.35, 0, 0.58, 1) both;
     }
@@ -189,6 +213,11 @@ const branches = [
       32% {
         transform: scale(1.7);
         fill: var(--ink);
+      }
+    }
+    @keyframes beat {
+      35% {
+        transform: scale(1.13);
       }
     }
     @keyframes scroll-wave {
