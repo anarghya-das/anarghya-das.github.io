@@ -4,6 +4,10 @@ import Site from "../layouts/Site.astro";
 import Resources from "../components/Resources.astro";
 import {
   projectGrants,
+  grants,
+  proposals,
+  disclosures,
+  person,
   site,
   researchAreas,
   travelGrants,
@@ -12,15 +16,7 @@ import {
 import { stories, type Story } from "../lib/posts";
 import { path, paperPath, postPath } from "../lib/urls";
 import ResearchIcon from "../components/ResearchIcon.astro";
-import mindvoiceFigure from "../../figures/mindvoice.png";
 import mrehabFigure from "../../figures/mrehab.png";
-import synapseFigure from "../../figures/synapse.png";
-
-const figureImages = new Map([
-  ["mindvoice", mindvoiceFigure],
-  ["mrehab", mrehabFigure],
-  ["synapse", synapseFigure],
-]);
 ---
 
 <Site page="research" description={site.research_intro}>
@@ -34,126 +30,191 @@ const figureImages = new Map([
     <a href={path("publications/")}>All publications</a>
   </div>
   <p class="research-intro">{site.research_intro}</p>
-  <div class="jump">
-    {researchAreas.map(({ id, title }) => (
-      <a href={"#" + id}>{title}</a>
-    ))}
-    <a class="grant-jump" href="#grants">
-      Grants
-    </a>
-  </div>
-  {researchAreas.map((area) => (
-    <section class="research-area" id={area.id}>
-      <h2>
-        <ResearchIcon type={area.illustration} />
-        {area.title}
-      </h2>
-      {area.studies.map(
-        ({ id, project, links, title, goal, contribution, result, figure }) => {
-          const paper = links[0];
-          const image = figure && figureImages.get(id);
-          if (figure && !image) throw Error("Missing figure image for " + id);
-          const story = stories.find(
-            (s: Story) => s.paper && links.includes(s.paper),
-          );
-          const news = media.find((m) => m.project?.toLowerCase() === id);
-          return (
-            <section class="study" id={id}>
-              <div class="study-name">
-                <h3>{title}</h3>
-                <p class="tools">
-                  {project.technologies.slice(0, 4).join(", ")}
-                </p>
-              </div>
-              <div class="study-body">
-                <p class="objective">{goal}</p>
-                <p>{contribution || project.description}</p>
-                {figure && image && (
-                  <figure>
-                    <a
-                      class="plate"
-                      href={path("figures/" + id + ".png")}
-                      target="_blank"
-                      rel="noopener"
-                      aria-label={"Enlarge " + title + " figure"}
-                    >
-                      <Image
-                        src={image}
-                        alt={figure.alt}
-                        loading="lazy"
-                        width={1280}
-                        format="webp"
-                        quality={90}
-                      />
-                    </a>
-                    <figcaption>
-                      {figure.caption}{" "}
-                      <a href={paperPath(figure.paper)}>{figure.credit}</a> (
+  <section class="research-part" id="projects">
+    <div class="area-heading">
+      <h2 id="areas">Research areas</h2>
+      <div
+        class="jump research-jump"
+        role="navigation"
+        aria-label="More on this page"
+      >
+        <a href="#grants">Grants</a>
+        <a href="#patents">Invention disclosures</a>
+      </div>
+    </div>
+    <div class="area-index">
+      {researchAreas.map((area) => (
+        <a href={"#" + area.id}>{area.title}</a>
+      ))}
+    </div>
+    {researchAreas.map((area) => (
+      <section class="research-area" id={area.id}>
+        <h3>
+          <ResearchIcon type={area.illustration} />
+          {area.title}
+        </h3>
+        {area.studies.map(
+          ({
+            id,
+            project,
+            links,
+            title,
+            goal,
+            contribution,
+            result,
+            figure,
+          }) => {
+            const paper = links[0];
+            const benchmark = project.benchmark;
+            const image = id === "mrehab" ? mrehabFigure : undefined;
+            if (figure && !image && id !== "synapse")
+              throw Error("Missing figure image for " + id);
+            const story = stories.find(
+              (s: Story) => s.paper && links.includes(s.paper),
+            );
+            const news = media.find((m) => m.project?.toLowerCase() === id);
+            return (
+              <section class="study" id={id}>
+                <div class="study-name">
+                  <h4>{title}</h4>
+                  <p class="tools">
+                    {project.technologies.slice(0, 4).join(", ")}
+                  </p>
+                </div>
+                <div class="study-body">
+                  <p class="objective">{goal}</p>
+                  <p>{contribution || project.description}</p>
+                  {figure && image && (
+                    <figure>
                       <a
-                        href="https://creativecommons.org/licenses/by/4.0/"
+                        class="plate"
+                        href={path("figures/" + id + ".png")}
                         target="_blank"
                         rel="noopener"
+                        aria-label={"Enlarge " + title + " figure"}
                       >
-                        CC BY 4.0
+                        <Image
+                          src={image}
+                          alt={figure.alt}
+                          loading="lazy"
+                          width={1280}
+                          format="webp"
+                          quality={90}
+                        />
                       </a>
-                      )
-                    </figcaption>
-                  </figure>
-                )}
-                {result && <p>{result}</p>}
-                <div class="actions">
-                  {projectGrants
-                    .filter((grant) => grant.study.id === id)
-                    .map((grant) => (
-                      <a href={"#" + grant.id}>{grant.title}</a>
-                    ))}
-                  {paper && <Resources paper={paper} />}
-                  {story && <a href={postPath(story.id)}>Read the explainer</a>}
-                  {news && (
-                    <a
-                      href={news.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Media coverage
-                    </a>
+                      <figcaption>
+                        {figure.caption}{" "}
+                        <a href={paperPath(figure.paper)}>{figure.credit}</a> (
+                        <a
+                          href="https://creativecommons.org/licenses/by/4.0/"
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          CC BY 4.0
+                        </a>
+                        )
+                      </figcaption>
+                    </figure>
+                  )}
+                  {result && <p>{result}</p>}
+                  {benchmark && (
+                    <aside class="benchmark">
+                      <a href={benchmark.url}>{benchmark.event}</a>
+                      <strong>{benchmark.metric}</strong>
+                      <p>{benchmark.detail}</p>
+                    </aside>
+                  )}
+                  {!benchmark && (
+                    <div class="actions">
+                      {id === "synapse" && figure && (
+                        <a href={path("figures/" + id + ".png")}>
+                          Electrode placement
+                        </a>
+                      )}
+                      {projectGrants
+                        .filter((grant) => grant.study.id === id)
+                        .map((grant) => (
+                          <a href={"#" + grant.id}>{grant.title}</a>
+                        ))}
+                      {paper?.id === site.gesture_comparison.paper && (
+                        <a href={path("#area-" + area.id)}>
+                          Compare wrist movements
+                        </a>
+                      )}
+                      {paper && <Resources paper={paper} />}
+                      {story && (
+                        <a href={postPath(story.id)}>
+                          Replay one listener’s EEG
+                        </a>
+                      )}
+                      {news && (
+                        <a
+                          href={news.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Media coverage
+                        </a>
+                      )}
+                    </div>
+                  )}
+                  {links.length > 0 && (
+                    <details open class="related-work">
+                      <summary>
+                        Related publications ({links.length})
+                        <span class="plus" aria-hidden="true"></span>
+                      </summary>
+                      {links.map((p) => (
+                        <a class="citation" href={paperPath(p.id)}>
+                          {p.title}
+                        </a>
+                      ))}
+                    </details>
                   )}
                 </div>
-                {links.length > 0 && (
-                  <details open class="related-work">
-                    <summary>
-                      Related publications ({links.length})
-                      <span class="plus" aria-hidden="true"></span>
-                    </summary>
-                    {links.map((p) => (
-                      <a class="citation" href={paperPath(p.id)}>
-                        {p.title}
-                      </a>
-                    ))}
-                  </details>
-                )}
-              </div>
-            </section>
-          );
-        },
-      )}
-    </section>
-  ))}
-  <section id="grants" aria-labelledby="grant-heading">
+              </section>
+            );
+          },
+        )}
+      </section>
+    ))}
+  </section>
+  <section class="research-part" id="grants" aria-labelledby="grant-heading">
     <h2 id="grant-heading">Grants</h2>
     <div class="project-grants">
       {projectGrants.map((grant) => (
         <section class="grant" id={grant.id}>
           <div class="record-meta">
-            <span>Research grant</span>
+            <span>{grant.funding?.role ?? "Research grant"}</span>
             <time datetime={String(grant.year)}>{grant.year}</time>
           </div>
-          <h3 class="record-title">{grant.title}</h3>
+          <h3 class="record-title">
+            {grant.funding?.url ? (
+              <a href={grant.funding.url}>{grant.title}</a>
+            ) : (
+              grant.title
+            )}
+          </h3>
           <p>{grant.description}</p>
           <a href={"#" + grant.study.id}>{grant.study.title}</a>
         </section>
       ))}
     </div>
+    {grants.map((grant) => (
+      <section class="grant" id={grant.id}>
+        <div class="record-meta">{grant.funder}</div>
+        <h3 class="record-title">{grant.title}</h3>
+        <p>{grant.role}</p>
+      </section>
+    ))}
+    <h3 class="travel-heading">Submitted proposals</h3>
+    {proposals.map((grant) => (
+      <section class="grant travel" id={grant.id}>
+        <div class="record-meta">{grant.funder}</div>
+        <h4>{grant.title}</h4>
+        <p>{grant.role}</p>
+      </section>
+    ))}
     <h3 class="travel-heading">Conference travel</h3>
     {travelGrants.map((grant) => (
       <section class="grant travel" id={grant.id}>
@@ -162,6 +223,27 @@ const figureImages = new Map([
           <time datetime={String(grant.year)}>{grant.year}</time>
         </div>
         <p>{grant.description}</p>
+      </section>
+    ))}
+  </section>
+  <section class="research-part" id="patents">
+    <h2>Invention disclosures</h2>
+    {disclosures.map((item) => (
+      <section class="grant" id={"disclosure-" + item.id}>
+        <div class="record-meta">
+          <span>Disclosure #{item.id}</span>
+          <time datetime={String(item.year)}>{item.year}</time>
+        </div>
+        <h3 class="record-title">{item.title}</h3>
+        <p>
+          {item.inventors.split(", ").map((name, i) => (
+            <>
+              {i > 0 && ", "}
+              {name === person.name ? <strong>{name}</strong> : name}
+            </>
+          ))}
+        </p>
+        <p>{item.status}</p>
       </section>
     ))}
   </section>

@@ -1,0 +1,22 @@
+- id: nsf-ret-2026
+  title: "RET Site: Brain-Computer Interface and Artificial Intelligence Technologies for K-12 Teachers"
+  funder: National Science Foundation (NSF)
+  role: Co-Principal Investigator
+  status: submitted
+- id: nsf-ires
+  title: International Research Experiences for Students (IRES)
+  funder: National Science Foundation (NSF)
+  role: Grant Research Assistant
+  status: submitted
+- id: nsf-dst
+  title: Exploring Early Signs of Speech and Language Disabilities in Low-Resource Language Speaking Children via Radio-Frequency Sensor Technologies
+  funder: National Science Foundation (NSF-DST)
+  role: Grant Research Assistant
+  status: awarded
+- id: ieee-epics
+  title: "MindVoice: EEG-Enhanced Voice Assistance for Older Adults"
+  funder: IEEE Engineering Projects in Community Service (EPICS)
+  role: Principal Grant Author
+  status: awarded
+  url: https://epics.ieee.org/project/mindvoice-eeg-enhanced-voice-assistance-for-older-adults-usa-4930/
+  award: ieee-epics-award

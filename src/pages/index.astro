@@ -11,12 +11,11 @@ import {
   role,
   affiliation,
   researchAreas,
-  selectedPapers,
   record,
 } from "../lib/data";
 import { stories } from "../lib/posts";
 import { path, postPath } from "../lib/urls";
-import ResearchIcon from "../components/ResearchIcon.astro";
+import PaperEvidence from "../components/PaperEvidence.astro";
 import { shortcuts, escape, link } from "../lib/illustrations";
 import { researchArt } from "../../designs/art.js";
 import { trialMotion } from "../../designs/trial-motion.js";
@@ -63,35 +62,25 @@ const artwork = researchArt({
     </div>
     <Fragment set:html={"<!-- artwork -->" + artwork + "<!-- /artwork -->"} />
   </div>
-  <section class="overview" data-chapter="research">
-    <div class="heading">
+  <section class="overview" id="research" data-chapter="research">
+    <div class="heading" id="selected">
       <h2>Research areas</h2>
-      <a href={path("research/")}>Explore research</a>
+      <a href={path("publications/")}>All publications</a>
     </div>
-    <div class="research-columns">
-      {researchAreas.map(({ id, illustration, title, hook, description }) => (
-        <a
-          class="area-link"
-          href={path("research/#" + id)}
-          aria-label={"Explore " + title + " projects"}
-        >
-          <ResearchIcon type={illustration} />
-          <h3>{title}</h3>
-          <p class="area-hook">{hook}</p>
-          <p class="area-description">{description}</p>
-          <span class="explore-projects">Explore projects</span>
-        </a>
-      ))}
-    </div>
-  </section>
-  <section class="overview" id="selected" data-chapter="publications">
-    <div class="heading">
-      <h2>Selected publications</h2>
-      <a href={path("publications/")}>View all</a>
-    </div>
-    {selectedPapers.map((item) => (
-      <Publication paper={item.paper} preview={item} />
+    <!-- research features -->
+    {researchAreas.map((area) => (
+      <section class="area-feature" id={"area-" + area.id}>
+        <PaperEvidence area={area} />
+        {area.selected.map((paper) => (
+          <Publication paper={paper} preview />
+        ))}
+      </section>
     ))}
+    <!-- /research features -->
+    <div class="research-links">
+      <a href={path("research/")}>Explore all research</a>
+      <a href={path("publications/")}>Browse publications</a>
+    </div>
   </section>
   {stories.length > 0 && (
     <section class="overview" id="blog" data-chapter="blog">

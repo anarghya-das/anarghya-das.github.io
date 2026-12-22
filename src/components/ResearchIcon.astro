@@ -35,6 +35,13 @@ const branches = [
   stroke-linejoin="round"
   aria-hidden="true"
 >
+  {type === "ear" && (
+    <>
+      <path d="M12 25C12 12 21 5 33 5c12 0 20 9 20 20 0 9-5 14-11 18-5 4-4 15-14 15-6 0-10-4-10-10" />
+      <path d="M20 25c0-8 5-13 13-13s13 6 13 13c0 5-3 9-7 12M26 24c6-1 10 3 9 8-1 4-5 4-6 9s-7 5-8 0" />
+      <path class="pulse" pathLength="1" d="M3 33h6l3-6 4 12 4-8 2 2h6" />
+    </>
+  )}
   {type === "brain" && (
     <>
       {[false, true].map((flip) => (
@@ -117,7 +124,7 @@ const branches = [
   });
   for (const icon of document.querySelectorAll(".research-icon")) {
     observer.observe(icon);
-    const trigger = icon.closest("a, h2");
+    const trigger = icon.closest("a, h3");
     function replay() {
       for (const animation of icon.getAnimations({ subtree: true })) {
         animation.currentTime = 0;
@@ -162,6 +169,7 @@ const branches = [
     .playing .ticker {
       animation: scroll-wave 1.8s cubic-bezier(0.35, 0, 0.58, 1) both;
     }
+    .playing .pulse,
     .playing .connections path {
       stroke-dasharray: 1;
       animation: connect 1.2s linear both;

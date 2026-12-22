@@ -1,0 +1,91 @@
+---
+import { site, type Paper } from "../lib/data";
+import traces from "../../figures/gestures.json";
+
+interface Props {
+  paper: Paper;
+}
+const { paper } = Astro.props;
+const info = site.gesture_comparison;
+const choices = ["drinking", "eating", "yawning"] as const;
+// All four plots cover five seconds. Use a common vertical range of -0.8 to -0.1.
+function line({ width, points }: typeof traces.smoking) {
+  return points
+    .map(
+      ([x, value]) =>
+        `${((400 * x) / width).toFixed(1)},${(-200 * (value + 0.1)).toFixed(1)}`,
+    )
+    .join(" ");
+}
+---
+
+<figure class="gesture-comparison">
+  <fieldset>
+    <legend>Compare smoking with</legend>
+    <div class="gesture-options">
+      {choices.map((name) => (
+        <label>
+          <input
+            type="radio"
+            name="gesture"
+            value={name}
+            checked={name === "drinking"}
+          />
+          <span>{name}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="gesture-plot" aria-hidden="true">
+    <div class="gesture-key">
+      <span>Smoking</span>
+      {choices.map((name) => (
+        <span class={name}>{name}</span>
+      ))}
+    </div>
+    <svg viewBox="0 0 400 140" fill="none" preserveAspectRatio="none">
+      {[0, 1, 2, 3, 4, 5].map((second) => (
+        <path
+          d={`M${80 * second} 0v140`}
+          stroke="var(--line)"
+          stroke-dasharray="3 4"
+        />
+      ))}
+      <path d="M0 80H400M0 140H400" stroke="var(--line)" />
+      <polyline points={line(traces.smoking)} stroke="var(--trace-1)" />
+      {choices.map((name) => (
+        <polyline
+          class={name}
+          points={line(traces[name])}
+          stroke="var(--accent)"
+          stroke-dasharray="5 4"
+        />
+      ))}
+    </svg>
+    <div class="gesture-time">
+      {[0, 1, 2, 3, 4, 5].map((second) => (
+        <span>{second}s</span>
+      ))}
+    </div>
+  </div>
+  <figcaption>
+    <div aria-live="polite">
+      {choices.map((name) => (
+        <span class={name}>{info[name]}</span>
+      ))}
+    </div>
+    <details>
+      <summary>Wrist rotation · Figure 10, Das et al.</summary>
+      <p>
+        We redrew the x-axis rotation traces from
+        <a href={info.source}>Figure 10</a> on a common scale.
+        {info.copyright} {paper.title}. Originally published in the
+        <a href="https://www.jmir.org/">{paper.venue}</a> on {info.published},
+        {String(paper.volume)}, {String(paper.pages)}.
+        <a href={"https://doi.org/" + paper.doi}>doi:{paper.doi}</a>. Licensed
+        under{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      </p>
+    </details>
+  </figcaption>
+</figure>

@@ -96,12 +96,41 @@ export function record(key: string) {
   if (!paper) throw Error("Unknown published work: " + key);
   return paper;
 }
+export const disclosures = z
+  .array(
+    z.object({
+      id,
+      title: text,
+      inventors: text,
+      year: z.number().int(),
+      status: text,
+    }),
+  )
+  .parse(data("disclosures"));
+const funding = z
+  .array(
+    z.object({
+      id,
+      title: text,
+      funder: text,
+      role: text,
+      status: z.enum(["awarded", "submitted"]),
+      url: z.url().optional(),
+      award: id.optional(),
+    }),
+  )
+  .parse(data("funding"));
+export const grants = funding.filter((g) => g.status === "awarded" && !g.award);
+export const proposals = funding.filter((g) => g.status === "submitted");
 const projects = [...data("engineering"), ...data("projects")];
 const projectInfo = z.object({
   short_title: text,
   technologies: z.array(text),
   description: text,
   related_publications: z.array(text).optional(),
+  benchmark: z
+    .object({ event: text, metric: text, detail: text, url: z.url() })
+    .optional(),
 });
 const study = z
   .object({
@@ -139,68 +168,32 @@ const study = z
   });
 export const researchAreas = z
   .array(
-    z.object({
-      id,
-      title: text,
-      illustration: z.enum(["brain", "watch", "person"]),
-      hook: text,
-      description: text,
-      studies: z.array(study).nonempty(),
-    }),
+    z
+      .object({
+        id,
+        title: text,
+        illustration: z.enum(["ear", "brain", "watch", "person"]),
+        question: text,
+        description: text,
+        selected_publications: z.array(id).nonempty(),
+        studies: z.array(study).nonempty(),
+      })
+      .transform((area) => {
+        const selected = area.selected_publications.map((key) => {
+          const paper = record(key);
+          if (!area.studies.some((s) => s.links.includes(paper)))
+            throw Error(
+              "Publication " + key + " does not belong to " + area.id,
+            );
+          return paper;
+        });
+        return { ...area, selected };
+      }),
   )
   .nonempty()
   .parse(site.research_areas);
+export type ResearchArea = (typeof researchAreas)[number];
 export const featured = researchAreas.flatMap((area) => area.studies);
-const summary = { paper: id, question: text, finding: text };
-const fraction = z.number().min(0).max(1);
-const selection = z.discriminatedUnion("chart", [
-  z.object({ ...summary, chart: z.literal("setup"), project: id }),
-  z.object({
-    ...summary,
-    chart: z.literal("speech"),
-    project: id,
-    scores: z
-      .array(z.object({ label: text, clean: fraction, noisy: fraction }))
-      .nonempty(),
-  }),
-  z.object({
-    ...summary,
-    chart: z.literal("smoking"),
-    project: id,
-    scores: z
-      .array(z.object({ label: text, score: z.number().min(0).max(100) }))
-      .nonempty(),
-  }),
-  z.object({
-    ...summary,
-    chart: z.literal("compression"),
-    settings: z
-      .array(
-        z.object({
-          factor: z.number().min(0).max(0.8),
-          error: z.number().min(0).max(40),
-        }),
-      )
-      .nonempty(),
-  }),
-]);
-export const selectedPapers = z
-  .array(selection)
-  .nonempty()
-  .parse(site.selected_publications)
-  .map((item) => {
-    const paper = record(item.paper);
-    const project =
-      "project" in item
-        ? featured.find((study) => study.id === item.project)
-        : undefined;
-    if ("project" in item && !project)
-      throw Error("Unknown project: " + item.project);
-    if (item.chart === "setup" && project?.figure?.paper !== paper.id)
-      throw Error("Missing setup figure for " + paper.id);
-    return { paper, summary: item, project };
-  });
-export type Selection = (typeof selectedPapers)[number];
 export const highlights = z
   .array(
     z.object({
@@ -221,7 +214,13 @@ export const projectGrants = distinctions
   .map((grant) => {
     const study = featured.find((study) => study.id === grant.project);
     if (!study) throw Error("Missing research project for grant " + grant.id);
-    return { ...grant, study };
+    return {
+      ...grant,
+      study,
+      funding: funding.find(
+        (g) => g.award === grant.id && g.status === "awarded",
+      ),
+    };
   });
 export const examples = z
   .array(

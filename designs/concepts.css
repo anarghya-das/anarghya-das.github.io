@@ -641,18 +641,18 @@ aside {
   }
 }
 
-.concept .story {
+.concept :is(.area-feature, .story) {
   --trace-1: #19364a;
   --story-warm: #e99363;
 }
-.trace .story {
+.trace :is(.area-feature, .story) {
   --trace-1: #98bcb5;
   --story-warm: #ba5636;
 }
 .columns > section {
   container-type: inline-size;
 }
-.concept :is(.record, .story) {
+.concept :is(.area-feature, .record, .story) {
   --serif: "Iowan Old Style", "Source Serif 4", Georgia, serif;
   --sans: "Source Sans 3", Arial, sans-serif;
   --mono: "IBM Plex Mono", monospace;
@@ -660,6 +660,21 @@ aside {
   font-family: var(--sans);
   margin: 0;
 }
-.section-title + :is(.record, .story) {
+.section-title + :is(.area-feature, .record, .story) {
   border-top: 0;
+}
+
+.concept .area-feature {
+  --sheet: var(--paper);
+  overflow-wrap: anywhere;
+}
+.concept .area-name svg {
+  display: block;
+  color: var(--accent);
+}
+.concept .area-name .spark {
+  display: none;
+}
+.concept .area-name circle {
+  fill: currentColor;
 }

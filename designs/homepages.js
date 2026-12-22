@@ -34,9 +34,15 @@ export async function buildConcepts({
     target: "browser",
   });
   if (!animation.success) throw new AggregateError(animation.logs);
-  const rows = home.match(/<section class="record"[^>]*>[\s\S]*?<\/section>/g);
-  if (rows?.length !== site.selected_publications.length)
-    throw Error("Missing selected publications in the homepage preview");
+  const features = home.match(
+    /<!-- research features -->([\s\S]*?)<!-- \/research features -->/,
+  )?.[1];
+  if (
+    !features ||
+    features.match(/data-selected=/g)?.length !==
+      researchAreas.flatMap((area) => area.selected).length
+  )
+    throw Error("Missing research features in the homepage preview");
   const archive = await Bun.file(join(out, "blog/index.html")).text();
   const posts =
     archive.match(/<section class="story preview"[^>]*>[\s\S]*?<\/section>/g) ??
@@ -72,9 +78,6 @@ export async function buildConcepts({
         `<a class="award" href="${reference({ id: r.paper })}">${e(r.label)}</a>`,
     )
     .join("");
-  const areaLinks = researchAreas
-    .map(({ id, title }) => `<a href="/research/#${id}">${e(title)}</a>`)
-    .join("");
   const proof = ({
     paper,
     finding,
@@ -83,7 +86,7 @@ export async function buildConcepts({
     <a class="source" href="${reference(paper)}">Read the paper (${e(paper.venue_short)}, ${paper.year})</a>`;
   const footer = `<footer><div id="contact"><h2>Get in touch</h2>
     <p>${e(site.contact)}</p></div><a href="#top">Back to top</a></footer>`;
-  const studies = `<div class="section-title"><h2>Selected publications</h2><a href="publications.html">View all</a></div>${rows.join("")}`;
+  const studies = `<div class="section-title"><h2>Research areas</h2><a href="publications.html">All publications</a></div>${features}`;
   const blog = `<div class="section-title"><h2>Blog</h2><a href="/blog/">View all</a></div>${writing}`;
   const art = (dark) => `<div class="drawing">
     <canvas width="1000" height="${dark ? 330 : 850}" aria-hidden="true"></canvas>
@@ -98,19 +101,18 @@ export async function buildConcepts({
       <section class="questions">
         <div class="section-title"><h2>What explains a <em>result?</em></h2><a href="research.html">All research</a></div>
         ${examples.map((item, i) => `<details ${i === 0 ? "open" : ""}><summary><span class="label"><b>0${i + 1}</b> ${e(item.topic)}</span><span>${e(item.question)}</span></summary><div class="answer">${proof(item)}</div></details>`).join("")}
-        <div class="projects"><span class="label">Research areas</span>${areaLinks}</div>
       </section>
       <section>${studies}</section>
       <div class="columns"><section>${blog}</section><section><div class="section-title"><h2>Recognition</h2><a href="recognition.html">All honors</a></div>${awards}</section></div>
     </main>${footer}`;
   const trace = `<header>${brand}${nav}</header>
     <div class="layout"><aside><h1>${name}</h1>${identity}<p>${e(site.intro)}</p>${shortcuts}
-      <div class="projects"><div class="label">Research areas</div>${areaLinks}</div></aside>
+      </aside>
     <main><section class="explorer">
       <div class="label">${e(site.tagline)}</div>
       <h2>What did the model <em>learn?</em></h2>${art(true)}
-      <div class="choices" role="group" aria-label="Explore research questions">${examples.map((item, i) => `<button aria-pressed="${i === 1}" aria-controls="example-${i}">${e(item.topic)}</button>`).join("")}</div>
-      ${examples.map((item, i) => `<div class="example" id="example-${i}" ${i === 1 ? "" : "hidden"}><h3>${e(item.question)}</h3>${proof(item)}</div>`).join("")}
+      <div class="choices" role="group" aria-label="Explore research questions">${examples.map((item, i) => `<button aria-pressed="${i === 0}" aria-controls="example-${i}">${e(item.topic)}</button>`).join("")}</div>
+      ${examples.map((item, i) => `<div class="example" id="example-${i}" ${i === 0 ? "" : "hidden"}><h3>${e(item.question)}</h3>${proof(item)}</div>`).join("")}
     </section>
     <section>${studies}</section><section>${blog}</section>
     <section><div class="section-title"><h2>Recognition</h2><a href="recognition.html">All honors</a></div>${awards}</section>

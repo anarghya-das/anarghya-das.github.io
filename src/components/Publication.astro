@@ -1,15 +1,14 @@
 ---
-import PaperEvidence from "./PaperEvidence.astro";
-import type { Paper, Selection } from "../lib/data";
+import type { Paper } from "../lib/data";
 import { person } from "../lib/data";
 import { bibtex, fileUrl, publisher, reference } from "../lib/library.js";
 import { path, paperPath } from "../lib/urls";
 interface Props {
   paper: Paper;
-  preview?: Selection;
+  preview?: boolean;
 }
 const { paper: p, preview } = Astro.props;
-const Title = preview ? "div" : "h3";
+const Title = preview ? "h4" : "h3";
 const source = publisher(p);
 const submitted = p.status === "submitted";
 const metadata = [
@@ -54,7 +53,6 @@ const authors = p.authors.split(person.name);
     <span>{metadata}</span>
     <time datetime={String(p.year)}>{p.year}</time>
   </div>
-  {preview && <PaperEvidence item={preview} />}
   <Title class="record-title">
     {source ? <a href={source}>{p.title}</a> : p.title}
   </Title>
@@ -75,13 +73,7 @@ const authors = p.authors.split(person.name);
           Read PDF
         </a>
       )}
-      {preview.project ? (
-        <a href={path("research/#" + preview.project.id)}>
-          {preview.project.id === p.project ? "View project" : "Related work"}
-        </a>
-      ) : (
-        p.code && <a href={p.code}>View code</a>
-      )}
+      {p.code && <a href={p.code}>View code</a>}
       <a href={paperPath(p.id)}>Cite paper</a>
     </div>
   )}

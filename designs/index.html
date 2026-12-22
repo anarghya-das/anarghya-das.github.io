@@ -303,21 +303,21 @@ const stories = [
   {
     topic:'Speech recognition with EEG',
     question:'Can brain signals help a voice assistant understand someone whose speech is hard to recognize?',
-    intro:'I paired a wireless EEG sensor with a microphone to help voice assistants recognize speech more accurately.',
-    detail:'I designed a coin-sized circuit board that records brain activity and speech together. Speech-language pathologists helped shape the recording protocol. We ran pilots with 13 speakers in Kunshan and with older adults in Buffalo.',
+    intro:'We paired a wireless EEG sensor with a microphone to help voice assistants recognize speech more accurately.',
+    detail:'We designed a coin-sized circuit board that records brain activity and speech together. Speech-language pathologists helped shape the recording protocol. We ran pilots with 13 speakers in Kunshan and with older adults in Buffalo.',
     paper:2
   },
   {
     topic:'Measuring sound sensitivity',
     question:'What happens in the brain and eyes when everyday sounds feel too loud?',
-    intro:'I measure brain activity and changes in pupil size together to study sensitivity to sound.',
-    detail:'I built a system that synchronizes electrodes around the ear with an infrared camera. I designed four listening tests so we could compare physiological signals with how people describe the sounds they hear.'
+    intro:'We measure brain activity and changes in pupil size together to study sensitivity to sound.',
+    detail:'Our system synchronizes electrodes around the ear with an infrared camera. We designed four listening tests so we could compare physiological signals with how people describe the sounds they hear.'
   },
   {
     topic:'Stroke rehabilitation at home',
     question:'How can someone practice everyday movements at home after a stroke?',
-    intro:'I turn familiar objects, like a mug and a bowl, into tools for practicing movement after a stroke.',
-    detail:'A smartphone measures movement as someone lifts a 3D-printed object. The app gives feedback during each exercise. I led the engineering and gathered feedback from 19 clinicians and 12 patient advocates.',
+    intro:'We turn familiar objects, like a mug and a bowl, into tools for practicing movement after a stroke.',
+    detail:'A smartphone measures movement as someone lifts a 3D-printed object. The app gives feedback during each exercise. We gathered feedback from 19 clinicians and 12 patient advocates.',
     paper:0
   }
 ]
@@ -539,7 +539,7 @@ function reading(){
    body=heading('Selected papers')+papers.map(p=>external(paperUrl(p),`<span class="mono">${p.venue}, ${p.year}</span><span>${p.title}</span>`,'ref')).join('')+
    `<div class="links">${external(profile.scholar,'All publications on Google Scholar')}</div>`
  }else{
-   body=`${heading(p.name)}<p>${p.question}</p><h2>What I built</h2><p>${p.detail}</p>
+   body=`${heading(p.name)}<p>${p.question}</p><h2>How we studied it</h2><p>${p.detail}</p>
     <div class="facts mono">${p.tools.join(' &nbsp; / &nbsp; ')}</div>
     <div class="links">${related(p)}<button class="link" data-project="${(current+1)%3}">Next project ${right}</button></div>`
  }

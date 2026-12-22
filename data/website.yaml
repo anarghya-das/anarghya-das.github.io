@@ -1,46 +1,25 @@
 tagline: Wearable Sensing and AI for Digital Health
 intro: I’m an applied research scientist specializing in non-invasive brain-computer interfaces, wearable sensing, and machine learning for digital health. I develop smart health technologies from custom sensing hardware to clinical validation, working with clinicians and researchers to translate laboratory prototypes into practical healthcare solutions.
-selected_publications:
-  - paper: scirep-2026
-    project: synapse
-    question: Can sensors around the ear record brain activity during listening tasks?
-    finding: We recorded brain activity in 34 adults. Signal quality was similar for the 21 participants with hyperacusis and the 13 without it.
-    chart: setup
-  - paper: jbhi-2025
-    project: mindvoice
-    question: How well does speech recognition hold up in noise?
-    finding: NeuroSpeech combined EEG and audio. With added noise, it reached an F1 score of 0.92 on Spanish commands and vowels and 0.70 on English phonemes and words.
-    chart: speech
-    scores:
-      - { label: Spanish, clean: 0.986, noisy: 0.920 }
-      - { label: English, clean: 0.837, noisy: 0.700 }
-  - paper: jmir-2025
-    project: sense2quit
-    question: Can a smartwatch tell smoking from eating or drinking?
-    finding: In a study with 30 participants, Sense2Quit distinguished smoking from 15 similar hand movements with an F1 score of 97.52%.
-    chart: smoking
-    scores:
-      - { label: Sense2Quit, score: 97.52 }
-      - { label: Baseline 1, score: 94.87 }
-      - { label: Baseline 2, score: 90.84 }
-      - { label: Baseline CNN, score: 67.06 }
-  - paper: bsn-2023
-    question: Can a model learn directly from compressed EEG?
-    finding: We trained a model without reconstructing the original signals. On a typing task with one participant, two compression settings gave the same 17.86% error rate.
-    chart: compression
-    settings:
-      - { factor: 0.01, error: 34.52 }
-      - { factor: 0.09, error: 29.76 }
-      - { factor: 0.24, error: 25 }
-      - { factor: 0.38, error: 17.86 }
-      - { factor: 0.75, error: 17.86 }
 chapter_signal:
   paper: scirep-2026
   credit: Das et al., Figure 2a
   description: Four electrodes around the left ear recorded this trial during our Aversive Sound Test. The shaded interval marks the five seconds when the sound played.
-research_intro: My research spans neural speech decoding, auditory disorder assessment, behavioral monitoring, and stroke rehabilitation. I combine multimodal sensing, machine learning, and clinical research to develop and evaluate technologies for real-world healthcare applications.
-contact: I’d love to hear from R&D teams working on neural decoding, interpretable machine learning, and wearable sensing.
+gesture_comparison:
+  paper: jmir-2025
+  source: https://www.jmir.org/2025/1/e67186/
+  copyright: © Anarghya Das, Juntao Feng, Maeve Brin, Patricia Cioe, Rebecca Schnall, Ming-Chun Huang and Wenyao Xu.
+  published: May 20, 2025
+  drinking: The two traces start far apart. Just after four seconds, they almost overlap.
+  eating: The eating trace has four sharp peaks. The smoking trace rises and falls more gradually.
+  yawning: After an initial drop, the yawning trace stays nearly flat while the smoking trace keeps changing.
+research_intro: We use ear-EEG to study why everyday sounds can become uncomfortable. We also study how brain and motion signals can help people communicate and recover movement after a stroke.
+contact: I’d love to hear from teams studying hearing, neural decoding and wearable sensing.
 interpretation:
+  - topic: Neural signals
+    paper: scirep-2026
+    question: What if the difference began before the sound?
+    finding: In our ear-EEG study of 34 adults, we saw a difference between groups around the start of a listening task. It was already present before the sound began.
+    limit: The timing makes it hard to attribute the difference to the sound itself. The next step is to separate activity before the sound from the response that follows.
   - topic: Model design
     paper: jbhi-2025
     question: Which training choices mattered most?
@@ -49,65 +28,73 @@ interpretation:
   - topic: Clinical evidence
     paper: information-2026
     question: Did the model learn to recognize the dataset?
-    finding: I helped validate a speech benchmark for dementia research in three languages. A model that knew only which dataset each recording came from scored nearly as well as our best speech model (0.576 vs. 0.600 macro-F1).
-    limit: The difference was statistically inconclusive. Before linking a prediction to a clinical condition, I’d want to test it on recordings collected under a common protocol.
-  - topic: Neural signals
-    paper: scirep-2026
-    question: What if the difference began before the sound?
-    finding: In our ear-EEG study of 34 adults, we saw a difference between groups around the start of a listening task. It was already present before the sound began.
-    limit: The timing makes it hard to attribute the difference to the sound itself. The next step is to separate activity before the sound from the response that follows.
+    finding: We evaluated a speech benchmark for dementia research in three languages. A model that knew only which dataset each recording came from scored nearly as well as our best speech model (0.576 vs. 0.600 macro-F1).
+    limit: The difference was statistically inconclusive. Before linking a prediction to a clinical condition, we need to test it on recordings collected under a common protocol.
 research_areas:
-  - id: neurotechnology
-    title: Neurotechnology
-    illustration: brain
-    hook: Can sensors around the ear help explain why everyday sounds hurt?
-    description: Non-invasive EEG helps us study sound sensitivity, identify potential biomarkers, and decode speech from brain activity.
+  - id: wearable-mobile-health
+    title: Hearing and hyperacusis
+    illustration: ear
+    question: What did we pick up in half a second of silence?
+    description: Everyday sounds can be painful for people with hyperacusis. We recorded brain activity around the ears of 34 adults, 21 with hyperacusis and 13 without. The groups showed different patterns as speech began. But we saw a similar difference in the silence just before it. What could explain that?
+    selected_publications: [scirep-2026]
     studies:
       - project: synapse-engineering
-        title: Ear-EEG and sound sensitivity
-        goal: Can sensors around the ear record how the brain responds to sound?
-        contribution: I designed the ear-EEG study and built the analysis pipeline. Our team recorded brain activity as adults listened to speech in noise, judged loudness, and heard unpleasant sounds.
-        result: All 34 participants completed the tasks, including 21 adults with hyperacusis and 13 controls. Recording quality was similar across groups. We found differences worth testing in a larger study. Their source remains uncertain.
+        title: SYNAPSE
+        goal: Can we measure a listener’s brain activity without getting in the way of the headphones?
+        contribution: For our IRB-approved SYNAPSE study, we designed an ear-EEG system that fits under headphones. We used Lab Streaming Layer to synchronize the recordings with infrared measurements of pupil size and the sounds we played. Participants listened to speech in noise, judged loudness and heard unpleasant sounds.
+        result: All 34 participants completed the tasks, including 21 adults with hyperacusis and 13 controls. Recording quality was similar across groups. During a speech-in-noise task, we saw a difference in signal power between groups. A similar pattern appeared in the silent half-second before the sound. We still need to establish what produced it.
         figure:
           paper: scirep-2026
           credit: Das et al., Fig. 1a–b, excerpt
           caption: The electrodes fit around each ear, leaving room for headphones. Yellow marks the recording sites.
           alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
-      - project: mindvoice-engineering
-        title: Neural speech decoding
-        goal: Can we match brain activity to speech with fewer EEG sensors?
-        contribution: I built a wireless board that records EEG and audio together. I led the model development for matching brain recordings to speech samples using contrastive learning.
-        result: We recorded 13 speakers using 20 words and three passages. The study reported 98.94% top-1 validation accuracy on the matching task. With just one EEG channel (F4), it scored 97.90%. We tested matching within this experiment. Transcribing a new conversation is a separate challenge.
-        figure:
-          paper: bci-meeting-2025
-          credit: Das, Li & Xu, Fig. 1
-          caption: Two encoders turn EEG and audio into patterns the model can compare. The diagonal marks matching pairs.
-          alt: EEG and speech follow separate paths into a cross-attention model that compares paired recordings.
-  - id: wearable-mobile-health
-    title: Wearable & Mobile Health
-    illustration: watch
-    hook: What can lifting a mug tell us about recovery after a stroke?
-    description: Embedding sensors into everyday objects turns familiar movements into measurable rehabilitation exercises that patients can practice at home.
+  - id: neurotechnology
+    title: Neural decoding
+    illustration: brain
+    question: Can a brain interface work without a practice run?
+    description: We train EEG foundation models to work across people and recording sessions. In a blind test, our decoder distinguished imagined movement, mental subtraction and word association from four seconds of EEG at a time, without labeled calibration data.
+    selected_publications: [jbhi-2025, bsn-2023]
     studies:
+      - project: bci-decoding-2026
+        goal: Can a brain-computer interface recognize a command without a calibration session?
+        result: The decoder distinguished imagined movement, mental subtraction and word association from 41 channels of EEG.
+      - project: eeg-foundation-2025
+        goal: Can one EEG model learn across people and tasks?
+      - project: mindvoice-engineering
+        title: Matching EEG and speech
+        goal: Can we match brain activity to speech with fewer EEG sensors?
+        contribution: We designed a wireless circuit board that records EEG and audio together. We used contrastive learning to match each brain recording to the corresponding speech sample.
+        result: We recorded 13 speakers using 20 words and three passages. The study reported 98.94% top-1 validation accuracy on the matching task. With just one EEG channel (F4), it scored 97.90%. These scores measure matching within the experiment. We did not test transcription of new conversations.
+      - project: eeg-compression
+        title: Learning from compressed EEG
+        goal: How much EEG can we discard before a model loses information?
+        contribution: We compressed EEG signals with wavelets and trained a classifier directly on the coefficients. This let us skip the step of reconstructing the signal.
+        result: On a typing task with one participant, compression factors of 0.38 and 0.75 both gave a 17.86% error rate.
+  - id: human-centered-ai
+    title: Wearable and digital health
+    illustration: watch
+    question: Can a watch tell a puff from a sip?
+    description: Both gestures bring a hand to the mouth. We trained Sense2Quit to tell smoking apart from 15 other activities using wrist motion alone. When we tested the model on one new wearer at a time, it averaged 86% accuracy.
+    selected_publications: [jmir-2025]
+    studies:
+      - project: sense2quit
+        title: Sense2Quit smoking detection
+        goal: How can a smartwatch support someone trying to quit smoking?
+        contribution: We worked with Columbia University researchers to recruit participants and designed a protocol to record everyday gestures. We trained a convolutional network on smartwatch accelerometer and gyroscope data. Our Flutter app runs on iOS and Android and detects smoking gestures in real time.
+        result: Across 30 participants and 15 confounding activities, pooled F1 reached 97.52%. In a separate test, we trained on all but one person at a time. Accuracy for the unseen person averaged 86% and ranged from 77% to 99%.
       - project: mrehab-engineering
+        title: mRehab stroke rehabilitation
         goal: How can a phone measure everyday movements after a stroke?
-        contribution: I lead engineering for a home rehabilitation app. A phone fits inside a 3D-printed mug or bowl. Its motion sensors track each repetition and the app gives feedback during practice.
+        contribution: We designed mRehab so people can practice everyday movements at home. A phone fits inside a 3D-printed mug or bowl. Its motion sensors track each repetition and the app gives feedback during practice.
         result: In our ACRM study, 19 clinicians and 12 patient advocates tried the system. A separate design study with 22 community consultants led to changes such as tilting the bowl holder from 90° to 45°.
         figure:
           paper: mobicom-2026-demo
           credit: Dandapat et al., Fig. 1
           caption: The mRehab kit turns a familiar movement, such as lifting a mug, into a measurable exercise.
           alt: The mRehab smartphone, mug, bowl, and portable kit.
-  - id: human-centered-ai
-    title: Human-Centered AI for Healthcare
-    illustration: person
-    hook: Can a smartwatch tell the difference between taking a puff and taking a sip?
-    description: Bringing AI beyond the lab means recognizing everyday behaviors, delivering timely interventions, and building technology that fits into people's lives.
-    studies:
-      - project: sense2quit
-        goal: How can a smartwatch support someone trying to quit smoking?
-        contribution: I built a system for iOS and Android that uses smartwatch motion data to recognize smoking gestures in real time. I designed the data collection protocol and led model training in collaboration with public health researchers at Columbia University.
-        result: We tested the model with 30 participants and 15 other activities that could look like smoking. A separate study examined how people living with HIV experienced the app while trying to quit.
+      - project: speech-benchmark
+        goal: Can a speech model pick up differences between datasets instead of differences between patients?
+        result: A classifier that knew only the source dataset scored 0.576 macro-F1, close to the best speech model at 0.600. We could not confidently attribute the difference to speech patterns associated with dementia.
 recognition:
   - award: aaa-poster-award
     label: AAA Professional Poster Award
@@ -123,10 +110,10 @@ recognition:
 open_research:
   - paper: bsn-2023
     title: Training on compressed EEG
-    description: I developed a wavelet representation that lets a model learn from compressed EEG without reconstructing the signal first. We tested the approach on motor imagery tasks.
+    description: We developed a wavelet representation that lets a model learn from compressed EEG without reconstructing the signal first. We tested the approach on motor imagery tasks.
   - paper: information-2026
     title: Comparing speech models across languages
-    description: I helped validate a benchmark of eight speech encoders on 2,064 recordings in three languages. The five strongest models were statistically indistinguishable on macro-F1.
+    description: We evaluated a benchmark of eight speech encoders on 2,064 recordings in three languages. The five strongest models were statistically indistinguishable on macro-F1.
 # Optional visual concepts for designs/studies.js.
 art_studies:
   - name: Weave

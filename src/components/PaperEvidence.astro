@@ -1,60 +1,43 @@
 ---
 import { Image } from "astro:assets";
-import type { Selection } from "../lib/data";
+import { site, type ResearchArea } from "../lib/data";
 import { path, paperPath } from "../lib/urls";
 import setup from "../../figures/synapse.png";
+import ResearchIcon from "./ResearchIcon.astro";
+import GestureComparison from "./GestureComparison.astro";
 interface Props {
-  item: Selection;
+  area: ResearchArea;
 }
-const { summary, project } = Astro.props.item;
-const figure = project?.figure;
-const speech = summary.chart === "speech";
-const bestError =
-  summary.chart === "compression"
-    ? Math.min(...summary.settings.map((s) => s.error))
-    : undefined;
-const bars =
-  summary.chart === "speech"
-    ? summary.scores.flatMap(({ label, clean, noisy }) => [
-        {
-          label,
-          value: clean * 100,
-          display: clean.toFixed(3),
-          accent: false,
-          description: "Clean audio",
-        },
-        {
-          label: "",
-          value: noisy * 100,
-          display: noisy.toFixed(3),
-          accent: true,
-          description: label + " with added noise",
-        },
-      ])
-    : summary.chart === "smoking"
-      ? summary.scores.map(({ label, score }, i) => ({
-          label,
-          value: score,
-          display: score.toFixed(2) + "%",
-          accent: i === 0,
-          description: "",
-        }))
-      : [];
+const { area } = Astro.props;
+const gesturePaper = area.selected.find(
+  (paper) => paper.id === site.gesture_comparison.paper,
+);
+const figure = area.studies.find((study) => study.id === "synapse")?.figure;
+const challenges = area.studies.flatMap(({ id, project }) =>
+  project.benchmark ? [{ id, ...project.benchmark }] : [],
+);
 ---
 
 <div class="evidence">
   <div>
-    <h3>{summary.question}</h3>
-    <p>{summary.finding}</p>
+    <a class="area-name" href={path("research/#" + area.id)}>
+      <ResearchIcon type={area.illustration} />
+      {area.title}
+    </a>
+    <h3>{area.question}</h3>
+    <p>{area.description}</p>
+    <a class="area-more" href={path("research/#" + area.id)}>
+      Explore {area.title.toLowerCase()}
+    </a>
   </div>
-  {summary.chart === "setup" && figure && (
+  {figure && (
     <figure>
       <a
         class="plate"
         href={path("figures/synapse.png")}
         target="_blank"
         rel="noopener"
-        aria-label="Enlarge ear-EEG recording setup"
+        aria-label="Enlarge the ear-EEG recording setup"
       >
         <Image
           src={setup}
@@ -66,82 +49,20 @@ const bars =
         />
       </a>
       <figcaption>
-        <a href={paperPath(figure.paper)}>{figure.credit}</a> (
+        {figure.caption} <a href={paperPath(figure.paper)}>{figure.credit}</a> (
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
       </figcaption>
     </figure>
   )}
-  {bars.length > 0 && (
-    <figure class="plot">
-      <figcaption class="measure">
-        {speech ? "NeuroSpeech F1 score" : "Smoking detection F1 score"}
-      </figcaption>
-      <div class="series">
-        {bars.map((bar) => (
-          <>
-            <span>{bar.label}</span>
-            <i
-              aria-hidden="true"
-              style={`--size:${bar.value}%;--color:var(--${bar.accent ? "accent" : "trace-1"})`}
-            ></i>
-            <b>
-              {bar.description && (
-                <span class="chart-label">{bar.description} </span>
-              )}
-              {bar.display}
-            </b>
-          </>
-        ))}
-      </div>
-      {speech && (
-        <div class="key">
-          <span style="--color:var(--trace-1)">Clean audio</span>
-          <span style="--color:var(--accent)">Added noise, SNR 0.5</span>
-        </div>
-      )}
-    </figure>
+  {challenges.length > 0 && (
+    <div class="challenge-results">
+      {challenges.map((item) => (
+        <a href={path("research/#" + item.id)}>
+          <span>{item.event}</span>
+          <strong>{item.metric}</strong>
+        </a>
+      ))}
+    </div>
   )}
-  {summary.chart === "compression" && (
-    <figure class="plot">
-      <div class="measure">Model error</div>
-      <svg
-        viewBox="0 0 360 183"
-        role="img"
-        aria-label={
-          "Compression factor and model error: " +
-          summary.settings
-            .map(({ factor, error }) => factor + " at " + error + "%")
-            .join(", ")
-        }
-      >
-        {[0, 10, 20, 30, 40].map((y) => (
-          <>
-            <path d={`M40 ${140 - 3.2 * y}H347`} stroke="var(--line)" />
-            <text x="33" y={144 - 3.2 * y} text-anchor="end">
-              {y}%
-            </text>
-          </>
-        ))}
-        {[0, 1, 2, 3, 4].map((i) => (
-          <text x={40 + i * 76} y="157" text-anchor="middle">
-            {(i * 0.2).toFixed(1)}
-          </text>
-        ))}
-        {summary.settings.map(({ factor, error }) => (
-          <circle
-            cx={40 + factor * 380}
-            cy={140 - error * 3.2}
-            r="5"
-            fill={error === bestError ? "var(--accent)" : "var(--trace-1)"}
-          />
-        ))}
-        <text x="193" y="180" text-anchor="middle">
-          Compression factor
-        </text>
-      </svg>
-      <figcaption>
-        Settings from Table I. Lower factors mean more compression.
-      </figcaption>
-    </figure>
-  )}
+  {gesturePaper && <GestureComparison paper={gesturePaper} />}
 </div>
