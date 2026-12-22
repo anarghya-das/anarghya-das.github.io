@@ -1,0 +1,483 @@
+---
+import "./instruments.css";
+import signals from "../../../figures/ear-eeg.json";
+
+// Contact positions follow the left array in the montage, clockwise from L1.
+const contacts = [
+  [23, 135],
+  [56, 84],
+  [112, 84],
+  [145, 135],
+  [154, 173],
+  [154, 211],
+  [145, 249],
+  [112, 300],
+  [56, 300],
+  [23, 249],
+];
+const start = 222,
+  end = 492;
+const x = (ms: number) => start + ((ms + 1000) / 7496) * (end - start);
+const channels = (["L4", "L5", "L7", "L8"] as const).map((name, i) => {
+  const [cx, cy] = contacts[Number(name.slice(1)) - 1];
+  const y = [74, 146, 220, 302][i];
+  const values = signals[name].map(([, v]) => v).sort((a, b) => a - b);
+  const median =
+    (values[Math.floor((values.length - 1) / 2)] +
+      values[Math.floor(values.length / 2)]) /
+    2;
+  // Keep every vertex and a single gain for the four traces.
+  const points = signals[name]
+    .map(
+      ([ms, v]) =>
+        `${x(ms).toFixed(2)},${+(y - (v - median) * 0.19).toFixed(2)}`,
+    )
+    .join(" ");
+  return { name, cx, cy, y, points, color: `var(--trace-${i + 1})` };
+});
+const ribbon =
+  "M23 135C46 50 122 47 145 135C157 177 157 207 145 249C122 337 46 334 23 249";
+---
+
+<ear-signals
+  role="group"
+  aria-label="Four EEG signals recorded around the left ear during one trial. Sound played from 0 to 5 seconds."
+>
+  <div class="stage">
+    <svg viewBox="0 0 500 400" aria-hidden="true">
+      <defs>
+        <linearGradient id="ear-strip" x2="0.65" y2="1">
+          <stop stop-color="var(--rim)" />
+          <stop offset=".32" stop-color="var(--strip-shine)" />
+          <stop offset=".64" stop-color="var(--rim)" />
+          <stop offset="1" stop-color="var(--strip-shine)" />
+        </linearGradient>
+        <linearGradient id="ear-contact" x2="0.6" y2="1">
+          <stop stop-color="var(--metal-glint)" />
+          <stop offset=".5" stop-color="var(--contact)" />
+          <stop offset="1" stop-color="var(--soft)" />
+        </linearGradient>
+        <linearGradient id="ear-fold" x1=".2" x2=".7" y2="1">
+          <stop stop-color="var(--story-warm)" stop-opacity=".23" />
+          <stop offset="1" stop-color="var(--story-warm)" stop-opacity=".02" />
+        </linearGradient>
+        <clipPath id="ear-revealed">
+          <rect x={start} y="30" width={end - start} height="340" />
+        </clipPath>
+      </defs>
+
+      <rect
+        x={x(0)}
+        y="38"
+        width={x(5000) - x(0)}
+        height="325"
+        fill="var(--story-warm)"
+        opacity=".14"
+      />
+      <path
+        d={`M${x(0)} 363V38h${x(5000) - x(0)}V363`}
+        stroke="var(--story-warm)"
+        stroke-width="1"
+        opacity=".7"
+      />
+      <g text-anchor="middle">
+        <text class="sound" x={x(2500)} y="26">
+          Sound
+        </text>
+        {[0, 5000].map((ms) => (
+          <text x={x(ms)} y="387">
+            {ms / 1000} s
+          </text>
+        ))}
+      </g>
+
+      <!-- A few contours give the open side of the array a frame of reference. -->
+      <g stroke="var(--fold)">
+        <path
+          d="M45 159C45 106 100 100 116 142Q104 125 87 127C72 125 51 140 45 159ZM110 167C108 210 94 210 92 229C90 243 86 250 77 252C82 248 87 234 86 222C87 203 103 191 110 167Z"
+          fill="url(#ear-fold)"
+          stroke="none"
+        />
+        <path
+          fill="url(#ear-fold)"
+          stroke-width="2.25"
+          d="M41 173C36 143 51 111 81 110C112 109 127 137 124 169C121 202 103 213 99 244C96 264 83 279 66 273C51 268 57 250 49 239"
+        />
+        <path
+          stroke-width="1.8"
+          d="M55 157C57 130 80 117 99 134C114 147 109 174 103 188C97 203 86 209 87 226M49 188C63 189 68 201 60 210C50 220 54 229 66 226C78 222 81 234 75 241"
+        />
+        <path
+          stroke-width="1.55"
+          d="M77 144C76 159 88 167 89 181C90 199 77 203 78 213M62 163C68 172 80 165 88 179M96 146Q86 156 87 171M67 240Q66 250 73 251"
+        />
+        <path
+          fill="url(#ear-fold)"
+          stroke="none"
+          d="M50 180C61 181 64 170 74 173C92 179 77 199 65 212C73 192 64 186 50 180Z"
+        />
+      </g>
+      <g stroke-linecap="round" fill="none">
+        <path
+          d={ribbon}
+          transform="translate(1 3)"
+          stroke="var(--instrument-shadow)"
+          stroke-width="32"
+          opacity=".18"
+        />
+        <path d={ribbon} stroke="var(--edge)" stroke-width="30" />
+        <path d={ribbon} stroke="url(#ear-strip)" stroke-width="28" />
+        {[25, 21, 17].map((w) => (
+          <>
+            <path
+              d={ribbon}
+              stroke="var(--contact)"
+              stroke-width={w}
+              opacity=".32"
+            />
+            <path d={ribbon} stroke="url(#ear-strip)" stroke-width={w - 1.3} />
+          </>
+        ))}
+      </g>
+      {contacts.map(([cx, cy], i) => (
+        <g transform={`translate(${cx} ${cy})`}>
+          <circle r="12.6" stroke="var(--rim)" fill="var(--rim)" />
+          <circle
+            r="10.4"
+            fill="url(#ear-contact)"
+            opacity={i === 2 ? 0.48 : 0.85}
+          />
+          <circle r="7.5" stroke="var(--rim)" opacity=".4" />
+        </g>
+      ))}
+
+      {channels.map(({ name, cx, cy, y, points, color }) => (
+        <g data-channel={name} style={`color:${color}`}>
+          <path
+            d={`M${cx} ${cy} C${cx + 27} ${cy} 172 ${y} 193 ${y}H${start}`}
+            class="wire"
+            stroke="currentColor"
+            stroke-width="2.1"
+          />
+          <circle
+            cx={cx}
+            cy={cy}
+            r="10.5"
+            fill="var(--dial)"
+            stroke="var(--metal-glint)"
+          />
+          <circle cx={cx} cy={cy} r="8" class="pad" fill="currentColor" />
+          <circle cx={cx} cy={cy} r="3.1" fill="var(--dial)" />
+          <rect
+            x="182"
+            y={y - 13}
+            width="33"
+            height="26"
+            rx="8"
+            fill="var(--sheet)"
+          />
+          <text x="198.5" y={y + 6.5} text-anchor="middle" class="lead">
+            {name}
+          </text>
+          <path
+            d={`M${start} ${y}H${end}`}
+            stroke="currentColor"
+            opacity=".18"
+          />
+          <defs>
+            <polyline
+              points={points}
+              id={`ear-${name}`}
+              fill="none"
+              stroke="currentColor"
+            />
+          </defs>
+          <use href={`#ear-${name}`} class="signal" opacity=".16" />
+          <use
+            href={`#ear-${name}`}
+            class="signal"
+            clip-path="url(#ear-revealed)"
+          />
+          <circle
+            class="tip"
+            r="4.5"
+            fill="currentColor"
+            stroke="var(--sheet)"
+            stroke-width="2.1"
+          />
+          <circle cx={cx} cy={cy} r="23.5" fill="transparent" />
+          <rect
+            x={start}
+            y={y - 27}
+            width={end - start}
+            height="54"
+            fill="transparent"
+          />
+        </g>
+      ))}
+      <path
+        pointer-events="none"
+        class="cursor"
+        d="M0 38V363"
+        stroke="var(--ink)"
+        stroke-opacity=".48"
+      />
+    </svg>
+    {channels.map(({ name, y }) => (
+      <button
+        type="button"
+        value={name}
+        class="pick"
+        aria-label={`Highlight ${name}`}
+        aria-pressed="false"
+        style={`top:${y / 4}%`}
+      ></button>
+    ))}
+  </div>
+  <div class="instrument-controls">
+    <button type="button">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path class="resume" d="M5 3v14l11-7Z" />
+        <path class="again" d="M3 8a7 7 0 1 1 1.4 6M3 3v5h5" />
+        <path class="pause" stroke-width="2.5" d="M7 4v12M13 4v12" />
+      </svg>
+      <span>Replay</span>
+      <span class="complete">Full trial</span>
+    </button>
+    <input
+      type="range"
+      min="-1000"
+      max="6496"
+      step="8"
+      value="6496"
+      aria-label="Time in the EEG trial"
+      aria-valuetext="6.5 seconds"
+    />
+    <span class="time">6.5 s</span>
+  </div>
+</ear-signals>
+<script>
+  import { playback, sample } from "./motion";
+  class EarSignals extends HTMLElement {
+    private cleanup?: () => void;
+    connectedCallback() {
+      const slider = this.querySelector("input")!;
+      const time = this.querySelector(".time")!;
+      const play = this.querySelector<HTMLButtonElement>(
+        ".instrument-controls button",
+      )!;
+      const action = play.querySelector("span")!;
+      const cursor = this.querySelector(".cursor")!;
+      const clip = this.querySelector("clipPath rect")!;
+      const channels = [
+        ...this.querySelectorAll<SVGGElement>("[data-channel]"),
+      ];
+      const lines = channels.map((g) => ({
+        points: g.querySelector("polyline")!.points,
+        tip: g.querySelector(".tip")!,
+      }));
+      const buttons = this.querySelectorAll<HTMLButtonElement>(".pick");
+      const points = lines[0].points;
+      const start = points[0].x,
+        width = points[points.length - 1].x - start;
+      const clock = playback(this, 4200, (p, running) => {
+        const x = start + width * p;
+        const ms = Math.round((7496 * p - 1000) / 8) * 8;
+        clip.setAttribute("width", String(width * p));
+        cursor.setAttribute("transform", `translate(${x})`);
+        for (const { points, tip } of lines) {
+          tip.setAttribute("cx", String(x));
+          tip.setAttribute("cy", String(sample(points, x)));
+        }
+        this.toggleAttribute("data-tracking", p < 1);
+        this.toggleAttribute("data-playing", running);
+        slider.valueAsNumber = ms;
+        slider.style.setProperty("--position", 100 * p + "%");
+        const seconds = (ms / 1000).toFixed(1).replace("-", "−");
+        slider.setAttribute("aria-valuetext", seconds + " seconds");
+        time.textContent = seconds + " s";
+        const label = running ? "Pause" : p < 1 ? "Play" : "Replay";
+        if (action.textContent !== label) action.textContent = label;
+      });
+      slider.oninput = () => clock.seek((slider.valueAsNumber + 1000) / 7496);
+      play.onclick = () => clock.toggle();
+      let selected = -1;
+      function highlight(active: number) {
+        channels.forEach((group, index) => {
+          group.classList.toggle("dim", active >= 0 && active !== index);
+          group.classList.toggle("chosen", active === index);
+          buttons[index].setAttribute(
+            "aria-pressed",
+            String(index === selected),
+          );
+        });
+      }
+      buttons.forEach((button, i) => {
+        const group = channels[i];
+        group.onclick = button.onclick = () => {
+          selected = selected === i ? -1 : i;
+          highlight(selected);
+        };
+        group.onpointerenter = button.onpointerenter = (
+          event: PointerEvent,
+        ) => {
+          if (event.pointerType === "mouse") highlight(i);
+        };
+        group.onpointerleave = button.onpointerleave = () =>
+          highlight(selected);
+        button.onfocus = () => {
+          if (button.matches(":focus-visible")) highlight(i);
+        };
+        button.onblur = () => highlight(selected);
+      });
+      this.cleanup = clock.dispose;
+    }
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define("ear-signals", EarSignals);
+</script>
+<style>
+  ear-signals {
+    --fold: #9c6347;
+    --strip-shine: #43403b;
+    --contact: #ceb48e;
+    --edge: #13171a;
+  }
+  :global(html[data-theme="dark"]) ear-signals {
+    --fold: #d59c78;
+    --strip-shine: #49433c;
+    --contact: #dab792;
+    --edge: #96816d;
+  }
+  .stage {
+    position: relative;
+    aspect-ratio: 5/4;
+  }
+  .stage svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  text {
+    font-size: 19px;
+  }
+  .sound {
+    font: 600 20px var(--sans);
+    fill: var(--accent);
+  }
+  .stage .lead {
+    font-weight: 500;
+    fill: currentColor;
+  }
+  :global(html[data-theme="dark"]) .pad {
+    fill: color-mix(in srgb, currentColor 61%, var(--rim));
+  }
+  .pick {
+    position: absolute;
+    left: 39.7%;
+    transform: translate(-50%, -50%);
+    width: max(28px, 7%);
+    height: max(28px, 7%);
+    border-radius: 32px;
+  }
+  .pick:focus-visible {
+    outline-offset: -3px;
+  }
+  ear-signals:not([data-ready]) .pick {
+    visibility: hidden;
+  }
+  ear-signals[data-ready] [data-channel] {
+    cursor: pointer;
+  }
+  .signal {
+    stroke-width: 1.1;
+  }
+
+  .dim :is(.wire, circle, use) {
+    opacity: 0.32;
+  }
+  .dim .signal[opacity] {
+    opacity: 0.06;
+  }
+  .dim .lead {
+    fill: var(--soft);
+    font-weight: 400;
+  }
+  .chosen .signal {
+    stroke-width: 1.65;
+  }
+  .chosen .lead {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .chosen .wire {
+    stroke-width: 2.8;
+  }
+  .complete,
+  .tip,
+  .cursor,
+  .pause,
+  .resume,
+  [data-tracking] .again {
+    display: none;
+  }
+  [data-tracking] :is(.tip, .cursor),
+  [data-playing] .pause,
+  [data-tracking]:not([data-playing]) .resume {
+    display: block;
+  }
+  .instrument-controls button {
+    width: 6.2em;
+    padding-inline: 0;
+  }
+  .instrument-controls {
+    gap: 3.2cqw;
+  }
+  .time {
+    font: 500 clamp(12px, 3.5cqw, 15px)/1 var(--mono);
+    min-width: 6ch;
+    text-align: right;
+    color: var(--soft);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    margin: 0;
+    cursor: pointer;
+    touch-action: pan-y;
+    background: linear-gradient(
+        to right,
+        var(--accent) var(--position, 100%),
+        var(--line) 0
+      )
+      center / 100% 2px no-repeat;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  input::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .instrument-controls button :not(.complete) {
+      display: none;
+    }
+    .complete {
+      display: inline;
+    }
+  }
+</style>

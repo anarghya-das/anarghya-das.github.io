@@ -1,0 +1,580 @@
+---
+import { gesture } from "./gesture";
+const still = gesture(1, 0.5);
+---
+
+<g class="subject" transform="translate(2 8) scale(.953)">
+  <defs>
+    <linearGradient id="wrist-skin" x1="0" x2="1" y1=".7" y2=".2">
+      <stop stop-color="var(--skin-shadow)" />
+      <stop offset=".37" stop-color="var(--skin)" />
+      <stop offset=".9" stop-color="var(--skin-light)" />
+    </linearGradient>
+    <linearGradient id="wrist-arm">
+      <stop stop-color="var(--skin-shadow)" />
+      <stop offset=".22" stop-color="var(--skin)" />
+      <stop offset=".8" stop-color="var(--skin-light)" />
+      <stop offset="1" stop-color="var(--skin)" />
+    </linearGradient>
+    <linearGradient id="wrist-hair" x1=".3" y1="1" x2=".8" y2="0">
+      <stop stop-color="var(--hair)" />
+      <stop offset=".62" stop-color="var(--hair-mid)" />
+      <stop offset="1" stop-color="var(--hair-lit)" />
+    </linearGradient>
+    <linearGradient id="wrist-shirt" x1=".15" y1=".05" x2=".75" y2="1">
+      <stop stop-color="var(--cloth-lit)" />
+      <stop offset=".52" stop-color="var(--cloth)" />
+      <stop offset="1" stop-color="var(--cloth-shadow)" />
+    </linearGradient>
+    <radialGradient id="wrist-blush">
+      <stop stop-color="var(--rose)" stop-opacity=".62" />
+      <stop offset="1" stop-color="var(--rose)" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="wrist-brass" x2=".85" y2=".4">
+      <stop stop-color="var(--bronze)" />
+      <stop offset=".25" stop-color="var(--needle)" />
+      <stop offset=".4" stop-color="var(--metal-glint)" />
+      <stop offset=".7" stop-color="var(--strap)" />
+      <stop offset="1" stop-color="var(--bronze)" />
+    </linearGradient>
+    <linearGradient id="wrist-water">
+      <stop stop-color="var(--glass-edge)" />
+      <stop offset=".32" stop-color="var(--water)" />
+      <stop offset=".78" stop-color="var(--ice)" />
+      <stop offset="1" stop-color="var(--water)" />
+    </linearGradient>
+    <linearGradient id="wrist-wisp" x2="0" y2="1">
+      <stop stop-color="var(--smoke)" stop-opacity="0" />
+      <stop offset=".5" stop-color="var(--smoke)" stop-opacity=".6" />
+      <stop offset="1" stop-color="var(--smoke)" />
+    </linearGradient>
+    <clipPath id="wrist-tumbler">
+      <path d="M0 0H30L26 39Q15 43 4 39Z" />
+    </clipPath>
+    <clipPath id="wrist-crop">
+      <path d="M-10-5H170V187Q84 220-10 191Z" />
+    </clipPath>
+    <clipPath id="wrist-bitten">
+      <path d="M18-15H60V30H-6V14Q5 17 7 10Q16 12 13 4Q21 3 16-5Z" />
+    </clipPath>
+  </defs>
+
+  <!-- The back shoulder and shirt carry the weight of the pose. -->
+  <g clip-path="url(#wrist-crop)">
+    <g data-joint="torso" transform={still.torso}>
+      <path
+        d="M101 116C123 114 127 134 129 154L139 211H99Z"
+        fill="url(#wrist-skin)"
+      />
+      <path
+        d="M94 103Q121 108 126 129L132 157Q118 164 102 163Z"
+        fill="url(#wrist-shirt)"
+      />
+      <path d="M101 159Q118 161 131 154" stroke="var(--cloth-lit)" />
+      <path
+        d="M34 102L52 96L84 99L107 108Q120 136 116 159L120 219H21L15 140Q12 108 34 102Z"
+        fill="url(#wrist-shirt)"
+      />
+      <path d="M55 94L86 95Q99 119 92 145L84 204L55 114Z" fill="var(--linen)" />
+      <path
+        d="M54 72L83 76L84 101L91 109C90 122 65 126 51 107Z"
+        fill="url(#wrist-skin)"
+      />
+      <path
+        d="M54 72L83 76L84 102Q67 97 61 90L54 95Z"
+        fill="var(--skin-dark)"
+        opacity=".66"
+      />
+      <path d="M58 112Q74 129 93 116" stroke="var(--fold)" stroke-width="1.4" />
+      <path
+        d="M51 93Q46 99 40 108L47 137L58 131Q74 157 83 205L84 163Q74 124 51 93Z"
+        fill="var(--cloth-shadow)"
+      />
+      <path
+        d="M49 91L39 106L46 128L57 124L76 147L66 119Z"
+        fill="var(--cloth-lit)"
+      />
+      <path
+        d="M44 103L56 123L49 127M57 123L68 133"
+        stroke="var(--seam)"
+        opacity=".7"
+      />
+      <path
+        d="M84 94L96 102L104 123L97 120L92 149L86 204L81 177Q94 136 84 94Z"
+        fill="var(--cloth-shadow)"
+      />
+      <path
+        d="M84 94L95 102L102 119L96 116L91 136Q93 109 84 94Z"
+        fill="var(--cloth-lit)"
+      />
+      <path
+        d="M91 104L96 116L100 118M91 137L84 176"
+        stroke="var(--seam)"
+        opacity=".7"
+      />
+      <path
+        d="M97 145L113 142L114 169L106 175L98 171Z"
+        fill="var(--cloth)"
+        stroke="var(--cloth-lit)"
+        stroke-width=".8"
+      />
+      <path d="M97 149L113 146" stroke="var(--seam)" opacity=".75" />
+      <path
+        d="M30 127Q47 132 55 162L35 146L49 173L29 208Z"
+        fill="var(--cloth-shadow)"
+        opacity=".65"
+      />
+      <path
+        d="M113 121Q116 133 113 140M21 124Q25 113 34 110"
+        stroke="var(--seam)"
+        opacity=".55"
+      />
+      <circle cx="83" cy="170" r="1.6" fill="var(--seam)" />
+      <circle cx="83" cy="193" r="1.6" fill="var(--seam)" />
+    </g>
+  </g>
+
+  <!-- Head in three-quarter view. The chin, lids and brows move independently. -->
+  <g data-joint="head" transform={still.head}>
+    <path
+      d="M44 62C32 49 35 25 52 19C65 7 95 17 100 33L94 61L58 82Q46 79 44 62Z"
+      fill="var(--hair)"
+    />
+    <g data-joint="jaw" transform={still.jaw}>
+      <path
+        d="M52 54L101 53L100 67Q98 76 96 81Q91 96 79 93C69 92 55 83 52 70Z"
+        fill="url(#wrist-skin)"
+      />
+      <path
+        d="M54 71C60 86 80 94 89 89Q86 96 73 92Q57 86 54 71Z"
+        fill="var(--skin-shadow)"
+        opacity=".67"
+      />
+      <path
+        d="M81 87Q87 88 91 84"
+        stroke="var(--skin-lit)"
+        stroke-width="1.6"
+        opacity=".73"
+      />
+    </g>
+    <path
+      d="M48 57C46 38 51 22 73 21C97 20 105 37 102 54L101 65L98 74Q92 84 78 84Q59 83 50 66Z"
+      fill="url(#wrist-skin)"
+    />
+    <path
+      d="M51 59L60 45Q69 42 78 37Q93 39 99 31Q69 19 54 32L47 55Z"
+      fill="var(--skin-shadow)"
+      opacity=".45"
+    />
+    <path
+      d="M95 38Q102 48 100 57"
+      stroke="var(--skin-lit)"
+      stroke-width="1.5"
+      opacity=".72"
+    />
+    <ellipse cx="68" cy="66" rx="13" ry="9" fill="url(#wrist-blush)" />
+    <ellipse cx="97" cy="65" rx="6" ry="8" fill="url(#wrist-blush)" />
+    <path d="M53 58C47 50 38 54 42 65Q47 76 55 70Z" fill="var(--skin)" />
+    <path
+      d="M45 62Q45 56 50 60L51 66Q48 63 47 67"
+      stroke="var(--skin-dark)"
+      stroke-width="1.5"
+    />
+    <path
+      d="M52 71Q49 72 46 69"
+      stroke="var(--skin-light)"
+      stroke-width="1.35"
+    />
+    <path
+      d="M55 58Q58 49 58 40Q70 42 82 31Q95 35 104 27C110 20 102 13 96 15C92 7 77 9 70 15C63 10 51 14 47 22C34 22 29 39 39 44Q35 53 43 56Q48 50 52 59L53 62Z"
+      fill="url(#wrist-hair)"
+    />
+    <path
+      d="M38 37Q35 24 52 24Q57 13 69 17Q55 20 52 30Q42 26 38 37ZM55 38Q60 25 78 24Q89 24 94 16Q96 28 78 29Q65 29 55 38Z"
+      fill="var(--hair-lit)"
+      opacity=".62"
+    />
+    <path
+      d="M67 24Q84 11 94 18M80 30Q99 31 102 21M40 41Q42 35 49 34M51 48Q50 42 54 38"
+      stroke="var(--hair-rim)"
+      stroke-width="1.45"
+      opacity=".83"
+    />
+    <path
+      d="M47 21Q48 14 55 13M79 15Q89 6 98 11"
+      stroke="var(--hair-lit)"
+      stroke-width="1.5"
+    />
+    <path
+      d="M43 44Q40 39 47 36M57 33Q62 25 73 25M83 26Q93 25 95 20"
+      stroke="var(--hair)"
+      opacity=".64"
+    />
+    <path
+      d="M71 22Q81 16 89 18M52 22Q56 17 62 17"
+      stroke="var(--hair-rim)"
+      stroke-width="1.1"
+    />
+    <g data-joint="brows" transform={still.brows} fill="var(--hair-mid)">
+      <path d="M61 49Q66 42 77 47Q79 50 75 49Q68 47 61 49Z" />
+      <path d="M90 47Q97 43 101 48Q98 47 91 49Q89 49 90 47Z" />
+    </g>
+    <g data-joint="eyes" transform={still.eyes}>
+      <path
+        d="M63 55Q69 50 76 55Q70 60 63 55ZM90 55Q95 50 99 54Q97 59 90 55Z"
+        fill="var(--eye)"
+      />
+      <g data-joint="gaze" transform={still.gaze} fill="var(--hair)">
+        <ellipse cx="71" cy="55" rx="2.6" ry="2.8" />
+        <ellipse cx="95.8" cy="54.6" rx="2.2" ry="2.6" />
+        <path
+          d="M69.9 54h.25M95 53.7h.16"
+          stroke="var(--linen)"
+          stroke-width="1.3"
+        />
+      </g>
+      <path
+        d="M63 55Q69 50 76 55M90 55Q95 50 99 54"
+        stroke="var(--hair)"
+        stroke-width="1.7"
+      />
+    </g>
+    <g
+      data-joint="lids"
+      transform={still.lids}
+      stroke="var(--hair)"
+      stroke-width="2"
+    >
+      <path d="M63 54Q69 59 76 54M90 54Q95 58 99 54" />
+    </g>
+    <path
+      d="M83 54Q83 62 80 66Q84 70 89 67L92 65Q87 59 87 54Z"
+      fill="var(--skin)"
+      opacity=".8"
+    />
+    <path
+      d="M86 55Q87 61 91 65Q91 67 87 67M81 67L84 68"
+      stroke="var(--skin-dark)"
+      stroke-width="1.25"
+    />
+    <path
+      d="M83 62L83 64"
+      stroke="var(--skin-lit)"
+      stroke-width="1.9"
+      opacity=".7"
+    />
+
+    <g data-joint="mouth" transform={still.mouth}>
+      <g data-joint="smile" transform={still.smile}>
+        <path
+          d="M-9-2Q-4-3-1-3L1-2L5-3L9-2Q4 6-4 3Z"
+          fill="var(--rose)"
+          opacity=".8"
+        />
+        <path d="M-9-2Q-2 1 8-2" stroke="var(--lip)" stroke-width="1.5" />
+      </g>
+      <g data-joint="lips" transform={still.lips}>
+        <ellipse rx="10" ry="8.6" fill="var(--lip)" />
+        <path d="M-7 5Q0 0 7 5Q2 10-7 5Z" fill="var(--rose)" />
+      </g>
+    </g>
+  </g>
+
+  <g data-joint="upper" transform={still.upper}>
+    <path
+      d="M-13 24L-12 64C-12 81 10 83 12 65L14 24Z"
+      fill="url(#wrist-arm)"
+      stroke="var(--skin-shadow)"
+      stroke-width="1.1"
+    />
+    <path
+      d="M-14 23L-12 42L13 46L14 21Z"
+      fill="var(--skin-shadow)"
+      opacity=".71"
+    />
+    <path
+      d="M-17 35L-16 5C-16-16 1-23 12-11Q21-3 19 17L18 37Q1 31-17 35Z"
+      fill="url(#wrist-shirt)"
+    />
+    <path d="M-17 30Q-2 27 18 31L18 38Q1 34-17 37Z" fill="var(--cloth-lit)" />
+    <path
+      d="M-16 33Q-4 30 17 34M-12 5Q-8-12 5-12"
+      stroke="var(--seam)"
+      stroke-width="1.2"
+      opacity=".77"
+    />
+    <path
+      d="M7 24Q14 15 11 2Q18 12 14 29Z"
+      fill="var(--cloth-shadow)"
+      opacity=".6"
+    />
+    <path
+      d="M-14 16Q-15 5-10 0M-12 20L-12 16"
+      stroke="var(--cloth-lit)"
+      stroke-width="1.6"
+    />
+  </g>
+
+  <g data-joint="forearm" transform={still.forearm}>
+    <path
+      d="M-8-3L-10 28C-10 44-17 54-12 76C-9 91 9 92 12 77C16 59 11 47 10 30L8-3Z"
+      fill="url(#wrist-arm)"
+      stroke="var(--skin-shadow)"
+      stroke-width="1.15"
+    />
+    <path
+      d="M6 18Q6 27 9 47M-8 67Q-9 77-5 80"
+      stroke="var(--skin-lit)"
+      stroke-width="1.9"
+      opacity=".29"
+    />
+  </g>
+  <g
+    data-joint="hand"
+    transform={still.hand}
+    stroke="var(--skin-dark)"
+    stroke-width="1.1"
+    fill="url(#wrist-skin)"
+  >
+    <g data-grip="Puff" display="none">
+      <path d="M-25 29Q-27 15-21 9L-11-2Q-6-6 6-5L13-5C18-5 18 0 14 1L1 2L10 7L11 17Q10 22 0 23L-11 34Z" />
+      <path
+        d="M-10 12Q-5 8 3 11L10 15Q12 19 7 20L-4 17M-13 17Q-6 14 2 20Q5 23 0 24L-8 23"
+        fill="var(--skin)"
+      />
+      <g transform="rotate(8)" stroke="var(--bronze)" stroke-width=".85">
+        <rect
+          x="0"
+          y="-2.1"
+          width="38"
+          height="4.2"
+          rx="1.4"
+          fill="var(--linen)"
+        />
+        <path d="M1 0H9" stroke="var(--strap)" stroke-width="3.7" />
+        <path d="M37 0H39" stroke="var(--ember)" stroke-width="4.1" />
+      </g>
+      <path
+        d="M-12 7L-3 3L13 3Q19 3 18 7Q17 10 12 10L1 10L-5 12"
+        fill="url(#wrist-skin)"
+      />
+      <path
+        d="M-15 8L-6-2Q-2-5 6-5H13Q18-4 16-1Q15 1 10 1L0 1L-6 6"
+        fill="url(#wrist-skin)"
+      />
+      <path
+        d="M-5-1L2-3H11M1 5L10 5M-4 13L5 15"
+        stroke="var(--skin-lit)"
+        stroke-width="1.3"
+        opacity=".72"
+        fill="none"
+      />
+      <g transform="translate(39 4)">
+        <g data-joint="smoke" opacity="0" fill="none" stroke="var(--smoke)">
+          <path
+            d="M0 0C-11-13 11-16 3-29C-3-40 1-44 6-52"
+            stroke="url(#wrist-wisp)"
+            stroke-width="1.9"
+          />
+          <path
+            d="M-1-8C3-16 12-19 4-31S3-47 7-51"
+            stroke="url(#wrist-wisp)"
+            stroke-width=".9"
+          />
+        </g>
+      </g>
+    </g>
+    <g data-grip="Sip">
+      <path d="M-14 36C-19 22-12 15-4 14L20 6Q25 5 24 10L18 21L17 34Q13 42-1 44Z" />
+      <g stroke="var(--glass-edge)" stroke-width="1.35">
+        <path d="M-1 0H31L27 42Q15 47 3 42Z" fill="var(--ice)" />
+        <g clip-path="url(#wrist-tumbler)" stroke="none">
+          <g data-joint="water" transform={still.water}>
+            <path d="M-15 10H48V62H-15Z" fill="url(#wrist-water)" />
+            <ellipse cx="15" cy="10" rx="17" ry="2.4" fill="var(--water)" />
+            <path d="M7 9H23" stroke="var(--linen)" opacity=".58" />
+          </g>
+        </g>
+        <ellipse cx="15" rx="16" ry="3.2" fill="var(--ice)" />
+        <path
+          d="M3 1Q15 4 27 1M27 6L24 32M9 40Q15 42 24 40"
+          stroke="var(--linen)"
+          stroke-width="1.9"
+          fill="none"
+        />
+      </g>
+      <path d="M-15 36Q-18 20-10 16L4 10L18 11C24 11 23 17 18 17L7 17L20 18C24 18 24 24 19 24L8 24L18 25C22 25 21 31 17 31L6 31L14 32C18 33 17 38 13 39L2 39L-2 45L-13 43Z" />
+      <path d="M7 17L0 19M8 24L0 26M6 31L1 32" stroke-width="1" fill="none" />
+      <path
+        d="M3 12L14 13M12 20H18M10 27H16M9 34H13"
+        stroke="var(--skin-lit)"
+        stroke-width="1.5"
+        opacity=".74"
+      />
+    </g>
+    <g data-grip="Bite" display="none">
+      <path d="M-20 31Q-24 14-11 11L15 3Q24 7 16 20L7 30L-6 39Z" />
+      <g
+        data-sandwich
+        data-joint="bread"
+        transform={still.bread}
+        stroke-width="1.1"
+        stroke="var(--bronze)"
+      >
+        <path d="M-1 6L43 7L39 19L10 19Z" fill="var(--toast)" />
+        <path d="M0 8L43 8L44 13L3 14Z" fill="var(--tomato)" />
+        <path
+          d="M-1 6L44 4Q49 10 43 11Q38 8 35 12Q30 15 26 10Q21 8 17 12Q9 14 6 10L1 11Z"
+          fill="var(--lettuce)"
+          stroke="var(--leaf)"
+        />
+        <path
+          d="M-2 4L22-12Q27-15 32-10L44 4Q46 8 41 8H0Z"
+          fill="var(--toast)"
+        />
+        <path
+          d="M-1 4L22-10Q26-13 30-9L39 3L17 5Z"
+          fill="var(--crumb)"
+          stroke="none"
+        />
+        <path
+          d="M11 1L14-1M20-3L22-5M28-2H30"
+          stroke="var(--toast)"
+          stroke-width="2"
+        />
+      </g>
+      <path d="M-19 31Q-23 18-11 12L0 6L12 5C18 5 18 11 13 11L5 12L-3 18L6 13L19 14C24 14 25 20 19 20L9 19L1 24L11 20L19 21C23 22 22 26 18 26L10 26L3 30L9 28L15 28C19 29 18 33 14 33L8 33Q3 37-4 36L-8 39Z" />
+      <path
+        d="M-13 17L-5 12L2 9M4 17L9 15L16 16M10 23H15M9 30H12"
+        stroke="var(--skin-lit)"
+        stroke-width="1.25"
+        opacity=".76"
+        fill="none"
+      />
+    </g>
+    <g
+      data-grip="Yawn"
+      data-joint="fingers"
+      transform={still.fingers}
+      display="none"
+    >
+      <path d="M-18 33Q-20 18-17 8L-14-1C-13-6-8-6-8-1L-9 5L-6-9Q-5-14-2-13Q1-12 0-8L-2 4L2-13Q3-18 6-17Q9-16 8-11L5 5L10-8C12-13 18-11 16-6L12 8L11 13L15 8Q20 5 20 10L14 21Q9 27 2 29L-4 38Z" />
+      <path
+        d="M-9 4L-10 10M-2 4L-4 10M5 5L2 12M11 12L9 18"
+        opacity=".6"
+        fill="none"
+      />
+      <path
+        d="M-3-9L-4-5M5-13L4-8M13-7L12-4M-8 14L-10 20M1 15L-2 21"
+        stroke="var(--skin-lit)"
+        stroke-width="1.65"
+        opacity=".63"
+      />
+    </g>
+  </g>
+  <g data-joint="watch" transform={still.watch}>
+    <path
+      d="M-10 0Q0-2 10 0L11 13Q0 11-11 14Z"
+      fill="var(--strap)"
+      stroke="var(--bronze)"
+      stroke-width="1.35"
+    />
+    <path d="M-10 1Q0-1 10 1" stroke="var(--needle)" stroke-width="1.5" />
+    <path
+      d="M-10 2L-10 11M9 3L10 10"
+      stroke="var(--needle)"
+      stroke-width=".95"
+    />
+    <rect
+      x="-9"
+      y="-2"
+      width="17"
+      height="17"
+      rx="5"
+      fill="url(#wrist-brass)"
+      stroke="var(--bronze)"
+      stroke-width="1.25"
+    />
+    <rect
+      x="-7"
+      width="13"
+      height="13"
+      rx="3.5"
+      fill="var(--glass)"
+      stroke="var(--needle)"
+      stroke-width=".9"
+    />
+    <path
+      d="M-5 7H-3L-1 4L1 9L3 6H4"
+      fill="none"
+      stroke="var(--needle)"
+      stroke-width="1.45"
+    />
+    <path d="M-5 2H1L-5 5Z" fill="var(--metal-glint)" opacity=".25" />
+    <path d="M8.5 3V6" stroke="var(--needle)" stroke-width="2" />
+  </g>
+</g>
+<style>
+  .subject {
+    --skin: #bd7049;
+    --skin-light: #eda776;
+    --skin-lit: #ffd1a0;
+    --skin-shadow: #994b38;
+    --skin-dark: #743628;
+    --rose: #b74f3d;
+    --lip: #69352f;
+    --eye: #fff3dd;
+    --hair: #251b1a;
+    --hair-mid: #402724;
+    --hair-lit: #654033;
+    --hair-rim: #925b40;
+    --cloth: #315676;
+    --cloth-lit: #537fa0;
+    --cloth-shadow: #1d374c;
+    --seam: #8faabe;
+    --linen: #fff3d9;
+    --fold: #d8bd98;
+    --bronze: #814228;
+    --strap: #d4662f;
+    --water: #6495aa;
+    --ice: #d3e6e3;
+    --smoke: #77685f;
+    --ember: #dc421a;
+    --toast: #d78d48;
+    --crumb: #ffdc97;
+    --tomato: #be4026;
+    --leaf: #3a5932;
+    --lettuce: #739144;
+  }
+  :global(html[data-theme="dark"]) .subject {
+    --skin: #ba6e4b;
+    --skin-light: #eea875;
+    --skin-lit: #ffcf95;
+    --skin-shadow: #85432e;
+    --skin-dark: #6b3327;
+    --rose: #bc513f;
+    --lip: #602f28;
+    --eye: #fbe9d0;
+    --hair: #2f201d;
+    --hair-mid: #503329;
+    --hair-lit: #774e38;
+    --hair-rim: #b47c53;
+    --cloth: #3a5975;
+    --cloth-lit: #6486a2;
+    --cloth-shadow: #273c50;
+    --seam: #9daebe;
+    --linen: #f7ddbd;
+    --fold: #cca77d;
+    --bronze: #884426;
+    --strap: #e37944;
+    --water: #6492a2;
+    --ice: #c1d8da;
+    --smoke: #e7d7bb;
+    --ember: #ff7845;
+    --toast: #d38444;
+    --crumb: #ffcf85;
+    --tomato: #b84c2f;
+    --leaf: #405731;
+    --lettuce: #8b9b4e;
+  }
+</style>

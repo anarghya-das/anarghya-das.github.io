@@ -1,12 +1,12 @@
 tagline: Wearable Sensing and AI for Digital Health
-intro: I’m an applied research scientist turning signals from the brain and body into health tools for home and clinic. I work on every step, from wearable sensors and AI models to studies with patients and clinicians, so that promising prototypes reach the people who need them.
+intro: I’m an applied research scientist turning signals from the brain and body into health tools for home and clinic. I work on every step, from wearable sensors, signal processing and AI models to studies with patients and clinicians, so that promising prototypes reach the people who need them.
 chapter_signal:
   paper: scirep-2026
   credit: Das et al., Figure 2a
   description: Four electrodes around the left ear recorded this trial during our Aversive Sound Test. The shaded interval marks the five seconds when the sound played.
-research_intro: My research spans brain-computer interfaces, hearing, wearable sensing and the path from lab to clinic. Each project starts with a question, followed by how we approached it and what we have learned so far.
-news_intro: Stories about my research and the team projects I have contributed to.
-contact: I’d love to hear from teams studying hearing, neural decoding and wearable sensing.
+research_intro: I study how signals from the brain and body can improve care, and what it takes for that research to reach patients. Each study starts with a question, then covers the motivation, the results and the impact it has or could have.
+news_intro: Stories about my research and the teams I have worked with.
+contact: I’d love to hear from teams working on brain-computer interfaces and wearable health sensing.
 interpretation:
   - topic: Neural signals
     paper: scirep-2026
@@ -24,130 +24,215 @@ interpretation:
     finding: We evaluated a speech benchmark for dementia research in three languages. A model that knew only which dataset each recording came from scored nearly as well as our best speech model (0.576 vs. 0.600 macro-F1).
     limit: The difference was statistically inconclusive. Before linking a prediction to a clinical condition, we need to test it on recordings collected under a common protocol.
 # Research on Home and the groups on the Research page. Both use the same titles and order.
-# question, description and work appear on Home. Keep results and project names out of the first two.
-# Set work to a paper, or to a project with a benchmark result. Add a chart, or use the project's figure.
-# For studies, role is what Anarghya did, stage is where the project stands and partners are
-# people outside the group. Take roles from the paper's author statement when it has one.
+# question and description open each area. description says who could benefit and what stands in the way.
+# Keep results and project names out of it.
+# highlight names the study that leads the area on Research with a picture. The rest are rows that open.
+# home holds what appears only on Home. Leave it out to show an area on Research alone.
+#   visual names the interactive figure. credit names the paper and panel cited under it. One note in the footer covers the license.
+#   result is one or two measured outcomes. Say when they are provisional.
+#   selected lists the chips. A study opens on Research. A paper opens on Publications.
+# Every study has a goal, motivation, results and impact. Write possible impact as could.
+# project names a record in engineering or projects. Without one, give an id, a title and any papers.
+# recording adds an interactive figure of the signal to a study on Research.
+# formerly keeps an old link to a merged area or study working.
 research_areas:
   - id: neurotechnology
     title: Brain-computer interfaces
     illustration: brain
-    question: Can one model learn to read any brain?
-    description: Brain signals change from person to person and from day to day, so most decoders start over with each new user. I train large models on recordings from many people so that someone new could skip the long setup.
-    work:
-      project: bci-decoding-2026
-      finding: Our decoder told three mental commands apart from four seconds of EEG, without labeled calibration data. The test included people it had never seen. We also pretrained a transformer on EEG from over 3,000 people.
-      chart:
-        title: Balanced accuracy
-        bars:
-          - { label: Our decoder, score: 83.7 }
-          - { label: Chance, score: 33.3 }
-        note: Tied for the 14th-highest score among 309 entries. Results are provisional.
+    question: How much can we read from the brain without surgery?
+    description: Reading the brain usually takes surgery or a cap full of wires. I study sensors that sit around the ear, under ordinary headphones. They could one day help clinicians measure conditions they can only ask about today, such as hyperacusis, where everyday sounds hurt. These signals are faint and differ in every person, so I also build AI models that learn from many people and can work for someone new.
+    highlight: synapse
+    home:
+      visual: ear-listening
+      credit: { paper: scirep-2026, panel: Fig. 2d }
+      result: All 34 adults in our study completed the listening tasks while wearing the sensors. In separate work with scalp sensors, our decoder recognized three mental commands 83.7% of the time on average, in a test that included new people.
+      selected:
+        - { study: bci-decoding-2026, label: Decoding with large EEG models, year: 2026 }
+        - { study: synapse, label: Ear-EEG for sound sensitivity, year: 2026 }
+        - { study: mindvoice, label: EEG and speech, year: 2025 }
+        - { study: eeg-compression, label: Compressed EEG, year: 2023 }
     studies:
       - project: bci-decoding-2026
-        title: Decoding without calibration
-        goal: Can a brain-computer interface recognize a command without a calibration session?
-        result: The decoder told imagined movement, mental subtraction and word association apart with 83.7% balanced accuracy. It tied for the 14th-highest score among 309 entries in the 2026 EEG/EMG Foundation Challenge.
-        role: I built the decoder and ran the experiments.
-        stage: Challenge results are provisional until the organizers finish their audit.
-      - project: eeg-foundation-2025
-        title: Large EEG models
-        goal: Can one EEG model learn across people and tasks?
+        title: Decoding with large EEG models
+        formerly: eeg-foundation-2025
+        goal: Can one model read the brain signals of someone it has never met?
+        motivation: Brain signals differ from person to person and from day to day, so most brain-computer interfaces need a setup session with every new user. That makes them hard to use in daily life.
+        results: We fine-tuned a large EEG model and combined it with two smaller networks. Without labeled calibration data, it told imagined movement, mental subtraction and word association apart with 83.7% balanced accuracy, in a test that included new people. It tied for the 14th-highest score among 309 entries in the 2026 EEG/EMG Foundation Challenge. In earlier work, we trained our own large model on EEG from over 3,000 people.
+        impact: A decoder that skips the setup could bring brain-computer interfaces closer to everyday use, including for people with paralysis.
+        chart:
+          title: Balanced accuracy
+          bars:
+            - { label: Our decoder, score: 83.7 }
+            - { label: Chance, score: 33.3 }
+      - project: synapse-engineering
+        title: Ear-EEG for sound sensitivity
+        formerly: wearable-mobile-health
+        goal: Can we measure a listener’s brain activity without getting in the way of the headphones?
+        motivation: Everyday sounds can be painful for people with hyperacusis, and there is no objective test for it. Clinicians rely on questionnaires and on asking which sounds feel too loud.
+        results: We recorded brain activity around the ears of 34 adults, 21 of them with hyperacusis, as they listened through headphones. Everyone finished the tasks, and recording quality was similar in both groups. The signals lined up with the sound just after it began, though part of that response may not come from the brain. We also saw a difference between the groups, but none of our 29 planned tests held up after correction across the full group.
+        impact: To our knowledge, nobody had tested ear-EEG in hyperacusis before. The study shows it is practical, and it estimates that 47 to 104 people per group could confirm the main difference. In time, it could give clinicians a measure to use alongside questionnaires.
+        recording:
+          visual: ear-signals
+          credit: { paper: scirep-2026, panel: Fig. 2a }
+        figure:
+          paper: scirep-2026
+          panel: Fig. 1a–b
+          alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
       - project: eeg-compression
         title: Learning from compressed EEG
         goal: How much EEG can we discard before a model loses information?
-        contribution: We compressed EEG signals with wavelets and trained a classifier directly on the coefficients. This let us skip the step of reconstructing the signal.
-        result: On a typing task with one participant, compression factors of 0.38 and 0.75 both gave a 17.86% error rate.
+        motivation: Wearable EEG devices are small, and raw brain signals take a lot of storage, power and wireless bandwidth.
+        results: We compressed the signals with wavelets and trained a model directly on the compressed version, without rebuilding the signal first. On a typing task with one participant, compression factors of 0.38 and 0.75 both gave a 17.86% error rate.
+        impact: Learning from compressed signals could let a small device save energy and respond in real time.
       - project: mindvoice-engineering
         title: Matching EEG and speech
         goal: Can we match brain activity to speech with fewer EEG sensors?
-        contribution: We designed a wireless circuit board that records EEG and audio together. We used contrastive learning to match each brain recording to the corresponding speech sample.
-        result: We recorded 13 speakers using 20 words and three passages. The study reported 98.94% top-1 validation accuracy on the matching task. With just one EEG channel (F4), it scored 97.90%. These scores measure matching within the experiment. We did not test transcription of new conversations.
-        role: I led the development of the AI model.
-        stage: Pilot recordings from 13 speakers.
-  - id: wearable-mobile-health
-    title: Hearing and the brain
-    illustration: person
-    question: Why does an everyday sound hurt one person and not another?
-    description: There is still no objective test for this kind of sensitivity. I look for signals in the brain and body that could help explain it and guide care.
-    work:
-      paper: scirep-2026
-      project: synapse
-      finding: We recorded brain activity around the ear in 34 adults as they listened. Signal quality was similar for the 21 participants with hyperacusis and the 13 without it.
-    studies:
-      - project: synapse-engineering
-        title: Ear-EEG for sound sensitivity
-        goal: Can we measure a listener’s brain activity without getting in the way of the headphones?
-        contribution: We designed an ear-EEG system that fits under headphones and used it in an IRB-approved study. Participants listened to speech in noise, judged loudness and heard unpleasant sounds. We used Lab Streaming Layer to synchronize the recordings with the sounds we played. We report our work on pupil responses separately.
-        result: All 34 participants completed the tasks, including 21 adults with hyperacusis and 13 controls. Recording quality was similar across groups. During a speech-in-noise task, we saw a difference in signal power between groups. A similar pattern appeared in the silent half-second before the sound, so its source is still unclear. None of our 29 planned tests held up after correction across the full group. We estimate that confirming this one needs 47 to 104 people per group.
-        role: I designed the study, built the analysis and wrote the paper.
-        stage: Tested with 34 adults. Invention disclosed in 2025. The findings need to be confirmed in a larger group.
-        partners:
-          - { name: Wei Sun, place: "Communicative Disorders and Sciences, University at Buffalo" }
-        figure:
-          paper: scirep-2026
-          credit: Das et al., Fig. 1a–b, excerpt
-          caption: The electrodes fit around each ear, leaving room for headphones. Yellow marks the recording sites.
-          alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
+        motivation: Speech recognition struggles when speech is slurred or full of pauses. Brain signals could add a second source of information, but many sensors are hard to wear.
+        results: We designed a wireless circuit board that records EEG and audio together, and a model that matches each brain recording to its speech sample. With 13 speakers, it reached 98.94% validation accuracy on that matching task, and 97.90% with a single EEG sensor. These scores measure matching within the experiment. We did not test transcription of new conversations.
+        impact: Needing fewer sensors could make a wearable speech aid practical for people with speech difficulties.
+      - id: audiosight
+        title: Pupil response to sound
+        papers: [imwut-2026-audiosight]
+        goal: Can the pupil show how a person responds to sound?
+        motivation: The pupil reacts to sound without any effort from the listener. That could offer the objective test that hyperacusis lacks.
+        results: We built a low-cost platform that measures how the pupil responds to sound. The manuscript is under review.
+        impact: It could make objective screening for hyperacusis easier to offer.
+      - id: private-decoding
+        title: Private brain decoding
+        papers: [smarthealth-2022]
+        goal: Can a brain decoder learn without seeing raw brain signals?
+        motivation: Training a decoder in the cloud usually means sending people’s brain signals there, which puts their privacy at risk.
+        results: Each recording becomes a short code on the person’s side. The code cannot be turned back into the original signal, and the cloud trains the decoder on codes alone. Sending codes also uses far less data.
+        impact: People could benefit from better brain-computer interfaces without giving up their brain data.
   - id: human-centered-ai
     title: Wearable health sensing
     illustration: watch
-    question: What could your body tell you between doctor visits?
-    description: A clinic visit captures a few minutes. The devices we already wear can follow the rest of the day. I want them to notice small changes early and offer help when it matters.
-    work:
-      paper: jmir-2025
-      project: sense2quit
-      finding: In a study with 30 participants, our smartwatch model told smoking apart from 15 similar hand movements, such as eating and drinking.
-      chart:
-        title: Smoking detection F1 score
-        bars:
-          - { label: Sense2Quit, score: 97.52 }
-          - { label: Baseline 1, score: 94.87 }
-          - { label: Baseline 2, score: 90.84 }
-          - { label: Baseline CNN, score: 67.06 }
+    question: Can a watch tell a puff from a sip?
+    description: Much of our health plays out between doctor visits. A watch that notices a cigarette as it happens could offer help in that moment. Shoes that measure walking could show how a recovery is going. I train models to pick out the signals that matter from everyday movement.
+    highlight: sense2quit
+    home:
+      visual: wrist-motion
+      credit: { paper: jmir-2025, panel: Fig. 10 }
+      result: On people it had never seen, our detector averaged 86% accuracy. The app was also tested in a randomized feasibility trial with 60 people.
+      selected:
+        - { study: sense2quit, label: Smoking detection, year: 2025 }
+        - { paper: aibe-2025, label: Sense2Quit trial }
+        - { study: stridesense, label: StrideSense smart shoes, year: 2026 }
+        - { study: vanet, label: Heart rhythm detection, year: 2023 }
     studies:
       - project: sense2quit
         title: Sense2Quit smoking detection
         goal: How can a smartwatch support someone trying to quit smoking?
-        contribution: We worked with Columbia University researchers to recruit participants and designed a protocol to record everyday gestures. We trained a convolutional network on smartwatch accelerometer and gyroscope data. Our Flutter app runs on iOS and Android and detects smoking gestures in real time.
-        result: Across 30 participants and 15 confounding activities, pooled F1 reached 97.52%. In a separate test, we trained on all but one person at a time. Accuracy for the unseen person averaged 86% and ranged from 77% to 99%.
-        role: I led the model development and data analysis.
-        stage: Working app for iOS and Android. Tried by 60 people in a feasibility study.
-        partners:
-          - { name: Rebecca Schnall, place: "School of Nursing, Columbia University" }
-          - { name: Jianfang Liu, place: "School of Nursing, Columbia University" }
-          - { name: Patricia A. Cioe, place: "College of Nursing, University of Rhode Island" }
+        motivation: Most of the work of quitting smoking happens away from the clinic. A watch could offer help in the moment, but eating, drinking and other daily gestures look like smoking to its sensors.
+        results: With researchers at Columbia University, we trained a model on smartwatch motion from 30 people, covering smoking and 15 similar movements. Its pooled F1 score was 97.52%. For people it had never seen, accuracy averaged 86% and ranged from 77% to 99%.
+        impact: The Sense2Quit app runs on iOS and Android. A randomized trial with 60 people, 30 of whom used the app, found the approach feasible and acceptable.
+        recording:
+          visual: wrist-motion
+          credit: { paper: jmir-2025, panel: Fig. 10 }
+        chart:
+          title: Pooled F1 score
+          bars:
+            - { label: Sense2Quit, score: 97.52 }
+            - { label: Baseline 1, score: 94.87 }
+            - { label: Baseline 2, score: 90.84 }
+            - { label: Baseline CNN, score: 67.06 }
+      - project: stridesense
+        title: StrideSense smart shoes
+        goal: Can a pair of shoes show how someone walks?
+        motivation: The way a person walks can say a lot about their health and recovery. Measuring it well usually takes a visit to a motion lab.
+        results: We built a pair of 3D-printed shoes with motion sensors that send data wirelessly to a web browser or an iOS app. The software estimates walking speed, stride length, cadence and how long each foot stays on the ground, and it replays each walk in 3D. This is ongoing work. We still need to test its accuracy against a reference system in the people it is meant for.
+        impact: Shoes that measure walking could help rehabilitation teams follow a person’s progress outside the lab.
+      - id: vanet
+        title: Heart rhythm detection
+        papers: [vanet-2023]
+        goal: Can a model small enough for a watch spot a dangerous heart rhythm?
+        motivation: Ventricular arrhythmia is a leading cause of sudden cardiac death. Fewer than 6% of people survive a sudden cardiac arrest outside a hospital.
+        results: Our model reads an ECG and flags dangerous rhythms within milliseconds. It needs as little as 13 KB of storage and 34 KB of memory, small enough for a smartwatch.
+        impact: Constant, automatic checks could warn someone early, when help matters most.
   - id: lab-to-clinic
-    title: From lab to clinic
+    title: Translational research
     illustration: bridge
-    question: What does it take for a prototype to reach a patient?
-    description: Too much health technology stops at a working prototype. This is the gap I most want to close. It means designing with patients and clinicians from the start, testing in daily life and earning the trust of the people who will use it.
-    work:
-      paper: mobicom-2026-demo
-      project: mrehab
-      finding: mRehab turns a phone and a 3D-printed mug or bowl into guided stroke exercise at home. In one study, 19 clinicians and 12 patient advocates tried it. In another, feedback from 22 community consultants led to design changes.
+    question: What gets a prototype to a patient?
+    description: Too much health technology stops at a working prototype, so patients never benefit. I build with clinicians, patient advocates and community partners, and let their feedback change the design. For stroke, the goal is rehabilitation that people can keep up at home.
+    highlight: mrehab
+    home:
+      visual: rehab-object
+      credit: { paper: mobicom-2026-demo, panel: Fig. 1 }
+      result: Nineteen clinicians and 12 patient advocates have tried our stroke rehab system. Feedback from 22 community consultants led to design changes.
+      selected:
+        - { study: mrehab, label: mRehab stroke rehab, year: 2026 }
+        - { study: clinical-ai-safety, label: Clinical AI safety, year: 2026 }
     studies:
       - project: mrehab-engineering
         title: mRehab stroke rehabilitation
         goal: How can a phone measure everyday movements after a stroke?
-        contribution: mRehab helps people practice everyday movements at home. A phone fits inside a 3D-printed mug or bowl. Its motion sensors track each repetition and the app gives feedback during practice. The project began with earlier studies at UB. Our current work improves how it measures movement and makes it easier to use.
-        result: In our ACRM study, 19 clinicians and 12 patient advocates tried the system. A separate design study with 22 community consultants led to changes such as tilting the bowl holder from 90° to 45°.
-        role: I lead the project, from research direction and development to work with our collaborators.
-        stage: Tried by 19 clinicians and 12 patient advocates. Invention disclosed in 2025. Now being redesigned with community feedback.
-        partners:
-          - { name: Sutanuka Bhattacharjya, place: "Occupational Therapy, Georgia State University" }
-          - { name: Veronica Rowe, place: "Occupational Therapy, Georgia State University" }
-          - { name: Lora Cavuoto, place: "Industrial and Systems Engineering, University at Buffalo" }
-          - { name: Hang Jin Jo, place: "Rehabilitation Science, University at Buffalo" }
-          - { name: Heamchand Subryan, place: "Interaction Design, UB IDEA Center" }
+        motivation: Recovery after a stroke depends on steady practice. Most of it has to happen at home, where no therapist is watching.
+        results: A phone inside a 3D-printed mug or bowl tracks each repetition and gives feedback. The work builds on earlier studies at UB. In our study, 19 clinicians and 12 patient advocates tried the system. In a separate design study, 22 community consultants reviewed it, and their feedback led to changes such as tilting the bowl holder from 90° to 45°.
+        impact: mRehab could help people keep up their exercises at home. A $750,000 federal grant to Georgia State University and UB supports the next stage, including a comparison with a commercial system.
         figure:
           paper: mobicom-2026-demo
-          credit: Dandapat et al., Fig. 1
-          caption: The mRehab kit turns a familiar movement, such as lifting a mug, into a measurable exercise.
+          panel: Fig. 1
           alt: The mRehab smartphone, mug, bowl, and portable kit.
+      - id: clinical-ai-safety
+        title: Clinical AI safety
+        papers: [humansys-2026-safety]
+        goal: How should we judge a chatbot that gives health advice?
+        motivation: More patients now ask chatbots about their rehabilitation. An answer can sound good and still be unsafe.
+        results: Six experts rated how safe the answers were, and three end users rated how helpful they were, across 200 questions. Rating the two apart exposed a disagreement among raters that a single score would have hidden.
+        impact: It offers a more careful way to test health chatbots before patients rely on them.
+      - id: rehab-voice-agent
+        title: Voice assistant for stroke rehab
+        papers: [jrat-2026]
+        goal: Can a voice assistant guide stroke exercises at home?
+        motivation: Small screens and touch controls can be hard to use after a stroke.
+        results: We designed AI agents that guide a person through mRehab by voice. The manuscript is under review.
+        impact: Speaking instead of tapping could open home exercise to more people.
+      - id: monitor-ai-readiness
+        title: AI readiness of heart surgery monitors
+        papers: [frontmed-2026]
+        goal: Are the monitors used around heart surgery ready for AI?
+        motivation: AI could support care teams around heart surgery, but it depends on the data that monitoring devices provide.
+        results: We reviewed the devices that monitor patients around heart surgery and how ready each one is for AI. The manuscript is under review.
+        impact: It could help hospitals and device makers choose equipment that AI can work with.
+  - id: speech-language
+    title: Speech and language
+    illustration: speech
+    question: What can the way we speak reveal about our health?
+    description: Speech can change with language disorders in childhood and with dementia later in life. Assessing it takes experts slow, careful work. I contribute to tools that could help them do it faster and more consistently.
+    studies:
       - project: speech-benchmark
+        title: Speech model evaluation
         goal: Can a speech model pick up differences between datasets instead of differences between patients?
-        result: A classifier that knew only the source dataset scored 0.576 macro-F1, close to the best speech model at 0.600. We could not confidently attribute the difference to speech patterns associated with dementia.
+        motivation: Dementia can change how a person speaks, so speech models could help detect it. But a model can also learn how each dataset was recorded instead of the illness.
+        results: We compared eight speech models on 2,064 recordings from 1,806 people in three languages. The best one scored 0.600 macro-F1. A classifier that knew only which dataset a recording came from scored 0.576, and the difference was inconclusive.
+        impact: It is a warning for the field. Speech tools for dementia need recordings collected in the same way before clinicians can trust them.
+      - id: sate
+        title: Children’s language assessment
+        papers: [imwut-2026]
+        goal: Can software speed up a child’s language assessment?
+        motivation: Developmental language disorder affects about 7 to 10% of children in the United States. Assessing it well takes slow transcription and coding by hand.
+        results: SATE transcribes and analyzes samples of children’s speech. In a user study, it cut the time for the task by 55.3% with accuracy comparable to doing it by hand.
+        impact: Faster assessment could help more children get identified and supported.
+      - id: pulse
+        title: Tongue movement and speech disorders
+        papers: [chase-2026]
+        goal: Which tongue movements help assess a speech disorder?
+        motivation: Ultrasound can show how the tongue moves during speech. Clinics rarely use it, partly because the results are hard to interpret.
+        results: PULSE turns the video into measures of tongue movement that people can understand. In a test on nine children, one held out at a time, adding movement to audio raised the AUC from 0.687 to 0.725.
+        impact: Measures that clinicians can understand could make ultrasound more useful in speech therapy.
+      - id: ultraspeech
+        title: Wireless tongue imaging
+        papers: [imwut-2026-ultraspeech]
+        goal: Can we image a child’s tongue without a headset?
+        motivation: Ultrasound probes are often held in place with a headset, which can be awkward for a child.
+        results: We built a wireless ultrasound system that images the tongue during a speech assessment without a headset. The manuscript is under review.
+        impact: It could make tongue imaging easier to use with children.
+      - id: early-speech-signs
+        title: Early signs of speech and language disabilities
+        goal: Can we notice speech and language disabilities earlier?
+        motivation: Early signs are easy to miss, and children who speak languages with few digital resources have the fewest tools.
+        results: This study is under way with support from the National Science Foundation. It uses radio-frequency sensors to look for early signs in children.
+        impact: Earlier signs could mean earlier support.
 recognition:
   - award: aaa-poster-award
     label: AAA Professional Poster Award

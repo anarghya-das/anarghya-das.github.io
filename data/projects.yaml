@@ -33,22 +33,8 @@
   benchmark:
     event: "EEG/EMG Foundation Challenge 2026, Track 2"
     metric: 83.7% balanced accuracy
-    detail: Our entry tied for the 14th-highest score among 309 entries on the provisional leaderboard. The test included later sessions from known participants and recordings from new participants.
+    detail: Our entry tied for the 14th-highest score among 309 entries on the final leaderboard. The test included later sessions from known participants and recordings from new participants.
     url: "https://neural-interfaces26.github.io/leaderboard.html#track-2"
-  related_publications: []
-- id: eeg-foundation-2025
-  short_title: EEG foundation models
-  technologies:
-    - LaBraM
-    - Masked EEG modeling
-    - LoRA
-    - Mamba
-  description: "We pretrained a transformer on 129-channel EEG from over 3,000 Healthy Brain Network participants across six tasks. The model learned to reconstruct masked EEG tokens. We then fine-tuned it with LoRA to predict response times and psychopathology scores."
-  benchmark:
-    event: NeurIPS 2025 EEG Foundation Challenge
-    metric: 55th of 184 teams
-    detail: We also tested a contrastive learning approach with a Mamba backbone to study how electrode layouts affect transfer between datasets.
-    url: https://eeg2025.github.io/
   related_publications: []
 - id: speech-benchmark
   short_title: Speech model evaluation
@@ -60,3 +46,12 @@
   related_publications:
     - information-2026
     - icibm-2026
+- id: stridesense
+  short_title: StrideSense smart shoes
+  technologies:
+    - Smart shoes
+    - Motion sensors
+    - Gait analysis
+    - Motion capture
+  description: "Smart shoes that measure walking with motion sensors. The work carries forward MidiGait, an earlier smart insole for walking rehabilitation."
+  related_publications: []

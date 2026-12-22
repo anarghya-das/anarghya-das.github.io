@@ -1,0 +1,41 @@
+---
+import { media, projectGrants, type Study } from "../lib/data";
+import { stories, type Story } from "../lib/posts";
+import { path, postPath } from "../lib/urls";
+interface Props {
+  study: Study;
+}
+const { id, title, project, links } = Astro.props.study;
+const story = stories.find((s: Story) => s.paper && links.includes(s.paper));
+const news = media.find((m) => m.study?.id === id);
+const grants = projectGrants.filter((grant) => grant.study.id === id);
+const external = [
+  [project?.benchmark?.url, "Challenge leaderboard"],
+  [news?.url, "Media coverage"],
+] as const;
+// Papers live in Publications. This opens the list filtered to the study.
+const listing =
+  links.length > 0 && path("publications/?q=" + encodeURIComponent(title));
+---
+
+{(listing || story || news || grants.length > 0 || project?.benchmark) && (
+  <div class="actions">
+    {listing && (
+      <a href={listing} aria-label={"Read more about " + title}>
+        Read more
+      </a>
+    )}
+    {story && <a href={postPath(story.id)}>Read the explainer</a>}
+    {external.map(
+      ([url, name]) =>
+        url && (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {name}
+          </a>
+        ),
+    )}
+    {grants.map((grant) => (
+      <a href={"#" + grant.id}>{grant.title}</a>
+    ))}
+  </div>
+)}

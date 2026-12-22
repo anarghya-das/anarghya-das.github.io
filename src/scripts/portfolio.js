@@ -65,6 +65,9 @@ if (search) {
       filter();
     };
   field.oninput = filter;
+  // A study on Research links here with its papers already filtered.
+  const query = new URLSearchParams(location.search).get("q");
+  if (query && !location.hash) field.value = query;
   window.addEventListener("pageshow", filter);
   function revealRecord() {
     const selected = document.getElementById(location.hash.slice(1));

@@ -1,0 +1,15 @@
+---
+import { record, type Credit } from "../lib/data";
+import { paperPath } from "../lib/urls";
+interface Props {
+  credit: Credit;
+}
+const { paper, panel } = Astro.props.credit;
+const surname = record(paper).authors.split(",")[0].split(" ").at(-1);
+---
+
+<figcaption class="figure-credit">
+  <a href={paperPath(paper)}>
+    {surname} et al., {panel}
+  </a>
+</figcaption>

@@ -1,23 +1,22 @@
 ---
-import { Image } from "astro:assets";
 import Authors from "../components/Authors.astro";
 import Jump from "../components/Jump.astro";
 import Site from "../layouts/Site.astro";
-import Resources from "../components/Resources.astro";
-import {
-  inventions,
-  projectGrants,
-  site,
-  researchAreas,
-  media,
-} from "../lib/data";
-import { stories, type Story } from "../lib/posts";
-import { path, paperPath, postPath } from "../lib/urls";
+import { inventions, projectGrants, site, researchAreas } from "../lib/data";
+import { path } from "../lib/urls";
 import ResearchIcon from "../components/ResearchIcon.astro";
-import { figureImage } from "../lib/figures";
+import StudyHighlight from "../components/StudyHighlight.astro";
+import StudyLinks from "../components/StudyLinks.astro";
+import StudyPoints from "../components/StudyPoints.astro";
+
+const areas = researchAreas.map((area) => ({
+  ...area,
+  lead: area.studies.find((study) => study.id === area.highlight),
+  rows: area.studies.filter((study) => study.id !== area.highlight),
+}));
 ---
 
-<Site page="research" description={site.research_intro}>
+<Site page="research" description={site.research_intro} figures>
   <script is:inline>
     if (location.hash === "#recognition") location.replace("../recognition/");
   </script>
@@ -35,144 +34,33 @@ import { figureImage } from "../lib/figures";
       ["grants", "Grants"],
     ]}
   />
-  {researchAreas.map((area) => (
+  {areas.map((area) => (
     <section class="part research-area" id={area.id}>
       <h2>
         <ResearchIcon type={area.illustration} />
         {area.title}
       </h2>
-      {area.studies.map(
-        ({
-          id,
-          project,
-          links,
-          title,
-          goal,
-          contribution,
-          result,
-          ...study
-        }) => {
-          const { figure, role, stage, partners } = study;
-          const paper = links[0];
-          const story = stories.find(
-            (s: Story) => s.paper && links.includes(s.paper),
-          );
-          const news = media.find((m) => m.study?.id === id);
-          return (
-            <section class="study" id={id}>
-              <div class="study-name">
-                <h3>{title}</h3>
-                <p class="tools">
-                  {project.technologies.slice(0, 4).join(", ")}
-                </p>
-              </div>
-              <div class="study-body">
-                <p class="objective">{goal}</p>
-                <p>{contribution || project.description}</p>
-                {figure && (
-                  <figure>
-                    <a
-                      class="plate"
-                      href={path("figures/" + id + ".png")}
-                      target="_blank"
-                      rel="noopener"
-                      aria-label={"Enlarge " + title + " figure"}
-                    >
-                      <Image
-                        src={figureImage(id)}
-                        alt={figure.alt}
-                        loading="lazy"
-                        width={1280}
-                        format="webp"
-                        quality={90}
-                      />
-                    </a>
-                    <figcaption>
-                      {figure.caption}{" "}
-                      <a href={paperPath(figure.paper)}>{figure.credit}</a> (
-                      <a
-                        href="https://creativecommons.org/licenses/by/4.0/"
-                        target="_blank"
-                        rel="noopener"
-                      >
-                        CC BY 4.0
-                      </a>
-                      )
-                    </figcaption>
-                  </figure>
-                )}
-                {result && <p>{result}</p>}
-                <div class="actions">
-                  {projectGrants
-                    .filter((grant) => grant.study.id === id)
-                    .map((grant) => (
-                      <a href={"#" + grant.id}>{grant.title}</a>
-                    ))}
-                  {paper && <Resources paper={paper} />}
-                  {project.benchmark && (
-                    <a
-                      href={project.benchmark.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      View challenge
-                    </a>
-                  )}
-                  {story && <a href={postPath(story.id)}>Read the explainer</a>}
-                  {news && (
-                    <a
-                      href={news.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Media coverage
-                    </a>
-                  )}
-                </div>
-                {links.length > 0 && (
-                  <details open class="related-work">
-                    <summary>
-                      Related publications ({links.length})
-                      <span class="plus" aria-hidden="true"></span>
-                    </summary>
-                    {links.map((p) => (
-                      <a class="citation" href={paperPath(p.id)}>
-                        {p.title}
-                      </a>
-                    ))}
-                  </details>
-                )}
-              </div>
-              {(role || stage || partners) && (
-                <dl class="study-facts">
-                  {role && (
-                    <div>
-                      <dt>My role</dt>
-                      <dd>{role}</dd>
-                    </div>
-                  )}
-                  {stage && (
-                    <div>
-                      <dt>Where it stands</dt>
-                      <dd>{stage}</dd>
-                    </div>
-                  )}
-                  {partners && (
-                    <div>
-                      <dt>{partners.length > 1 ? "Partners" : "Partner"}</dt>
-                      {partners.map(({ name, place }) => (
-                        <dd>
-                          <span>{name}</span>, {place}
-                        </dd>
-                      ))}
-                    </div>
-                  )}
-                </dl>
-              )}
-            </section>
-          );
-        },
-      )}
+      <div class="area-purpose">
+        <p>{area.question}</p>
+        <p>{area.description}</p>
+      </div>
+      {area.lead && <StudyHighlight study={area.lead} />}
+      {area.rows.map((study) => (
+        <details class="study-row" id={study.id}>
+          <summary>
+            <h3>
+              {study.formerly && <span id={study.formerly} />}
+              {study.title}
+            </h3>
+            <span>{study.goal}</span>
+            <span class="plus" aria-hidden="true" />
+          </summary>
+          <div class="study">
+            <StudyPoints study={study} />
+            <StudyLinks study={study} />
+          </div>
+        </details>
+      ))}
     </section>
   ))}
   <section class="part" id="inventions" aria-labelledby="inventions-heading">
@@ -210,3 +98,30 @@ import { figureImage } from "../lib/figures";
     </div>
   </section>
 </Site>
+
+<script>
+  // A link to a study opens the row that holds it. Printing opens every row.
+  function reveal() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    if (!target) return;
+    let closed = false;
+    let row = target.closest("details");
+    while (row) {
+      closed ||= !row.open;
+      row.open = true;
+      row = row.parentElement?.closest("details") ?? null;
+    }
+    if (closed) target.scrollIntoView();
+  }
+  addEventListener("hashchange", reveal);
+  reveal();
+  let folded: HTMLDetailsElement[] = [];
+  addEventListener("beforeprint", () => {
+    folded = [...document.querySelectorAll("details")].filter((d) => !d.open);
+    for (const row of folded) row.open = true;
+  });
+  addEventListener("afterprint", () => {
+    for (const row of folded) row.open = false;
+  });
+</script>

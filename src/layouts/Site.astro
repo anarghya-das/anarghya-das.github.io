@@ -7,6 +7,7 @@ import { person, role, affiliation, site } from "../lib/data";
 import { shortcuts } from "../lib/illustrations";
 import { path, canonical, deployment } from "../lib/urls";
 import type { Story } from "../lib/posts";
+import FigureNote from "../components/FigureNote.astro";
 const navigation = {
   research: "Research",
   publications: "Publications",
@@ -18,8 +19,16 @@ interface Props {
   description?: string;
   story?: Story;
   schema?: object;
+  // Adds one note about the figures on this page to the footer.
+  figures?: boolean;
 }
-const { page, description = site.intro, story, schema } = Astro.props;
+const {
+  page,
+  description = site.intro,
+  story,
+  schema,
+  figures = false,
+} = Astro.props;
 const home = page === "home";
 const title = home
   ? person.name + " | " + site.tagline
@@ -201,6 +210,7 @@ if (analytics && !/^G-[A-Z0-9]+$/.test(analytics))
           </div>
         )}
         {home ? <a href="#top">Back to top</a> : <a href={path()}>Home</a>}
+        {figures && <FigureNote />}
       </footer>
     </main>
   </body>

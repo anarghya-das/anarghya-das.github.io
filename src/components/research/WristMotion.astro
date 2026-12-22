@@ -1,0 +1,236 @@
+---
+import "./instruments.css";
+import GesturePerson from "./GesturePerson.astro";
+import gestures from "../../../figures/gestures.json";
+
+const names = {
+  smoking: "Puff",
+  drinking: "Sip",
+  eating: "Bite",
+  yawning: "Yawn",
+};
+const y = (value: number) => 56 + (-0.1 - value) * 180;
+const traces = (Object.keys(names) as (keyof typeof names)[]).map((key) => {
+  const { width, points } = gestures[key];
+  return {
+    name: names[key],
+    points: points
+      .map(
+        ([x, v]) =>
+          `${+(190 + (x / width) * 180).toFixed(2)},${+y(v).toFixed(2)}`,
+      )
+      .join(" "),
+  };
+});
+---
+
+<wrist-motion
+  role="group"
+  aria-label="An adult wearing a smartwatch demonstrates a puff, sip, bite or yawn beside five seconds of published x-axis gyroscope readings. The movements are illustrative. The dashed line shows a puff."
+>
+  <svg viewBox="0 0 380 230" aria-hidden="true">
+    <defs>
+      <clipPath id="wrist-revealed">
+        <rect x="190" y="51" width="180" height="136" />
+      </clipPath>
+    </defs>
+
+    <GesturePerson />
+
+    <g>
+      <path d="M190 56H370M190 182H370" stroke="var(--line)" />
+      <path d="M190 119H370" stroke="var(--line)" stroke-dasharray="2 5" />
+      {Array.from({ length: 6 }, (_, i) => (
+        <path d={`M${190 + i * 36} 182v5`} stroke="var(--soft)" />
+      ))}
+      <text x="182" y="61" text-anchor="end">
+        −0.1
+      </text>
+      <text x="182" y="187" text-anchor="end">
+        −0.8
+      </text>
+      <text x="190" y="206" text-anchor="middle">
+        0 s
+      </text>
+      <text x="378" y="206" text-anchor="end">
+        5 s
+      </text>
+      <g class="legend">
+        <path d="M189 29h25" class="puff" />
+        <text x="221" y="34">
+          Puff
+        </text>
+        <g class="comparison">
+          <path d="M277 29h25" class="other" />
+          <text x="309" y="34">
+            Sip
+          </text>
+        </g>
+      </g>
+      <path class="cursor" d="M0 56V182" stroke="var(--soft)" opacity=".55" />
+      {traces.map(({ name, points }, i) => (
+        <g
+          class:list={["trace", i === 0 ? "puff" : "other", { active: i < 2 }]}
+        >
+          <defs>
+            <polyline id={`wrist-${name}`} points={points} fill="none" />
+          </defs>
+          <use href={`#wrist-${name}`} opacity=".16" />
+          <use href={`#wrist-${name}`} clip-path="url(#wrist-revealed)" />
+          <circle r="4" stroke="var(--sheet)" stroke-width="1.5" />
+        </g>
+      ))}
+    </g>
+  </svg>
+  <div class="instrument-controls" role="group" aria-label="Replay a movement">
+    {traces.map(({ name }, i) => (
+      <button
+        type="button"
+        value={name}
+        aria-pressed={i === 1 ? "true" : "false"}
+      >
+        {name}
+      </button>
+    ))}
+  </div>
+</wrist-motion>
+<script>
+  import { playback, sample } from "./motion";
+  import { gesture } from "./gesture";
+  class WristMotion extends HTMLElement {
+    private cleanup?: () => void;
+    connectedCallback() {
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      const joints = [
+        ...this.querySelectorAll<SVGGElement>("[data-joint]"),
+      ].map((el) => ({
+        el,
+        key: el.dataset.joint as keyof ReturnType<typeof gesture>,
+      }));
+      const hands = this.querySelectorAll<SVGGElement>("[data-grip]");
+      const smoke = this.querySelector("[data-joint=smoke]")!;
+      const sandwich = this.querySelector("[data-sandwich]")!;
+      let selected = 1,
+        shown = 1,
+        phase = 0,
+        weight = 1;
+      let returning = 0;
+      const pose = (time: number, strength = 1) => {
+        phase = time;
+        weight = strength;
+        const state = gesture(shown, time, strength);
+        for (const { el, key } of joints)
+          el.setAttribute("transform", String(state[key]));
+        smoke.setAttribute("opacity", String(state.smokeOpacity));
+        sandwich.setAttribute(
+          "clip-path",
+          state.bitten ? "url(#wrist-bitten)" : "none",
+        );
+      };
+      const cursor = this.querySelector(".cursor")!;
+      const clip = this.querySelector("clipPath rect")!;
+      const comparison = this.querySelector(".comparison text")!;
+      const buttons = this.querySelectorAll("button");
+      const traces = [...this.querySelectorAll<SVGGElement>(".trace")].map(
+        (group) => ({
+          group,
+          points: group.querySelector("polyline")!.points,
+          tip: group.querySelector("circle")!,
+        }),
+      );
+      if (!reduced.matches) pose(0);
+      const clock = playback(this, 4090, (progress, running) => {
+        // When interrupted, bring the old grip back to chest height before
+        // swapping objects. The new recording starts with the next movement.
+        const lead = returning ? 0.085 : 0;
+        const p = Math.max(0, (progress - lead) / (1 - lead));
+        if (progress < lead) {
+          const t = progress / lead;
+          pose(phase, returning * (1 - t * t * (3 - 2 * t)));
+        } else {
+          if (shown !== selected) {
+            hands[shown].style.display = "none";
+            hands[selected].style.display = "inline";
+            shown = selected;
+          }
+          pose(reduced.matches ? [0.435, 0.5, 0.345, 0.48][selected] : p);
+        }
+        const x = 190 + 180 * p;
+        clip.setAttribute("width", String(180 * p));
+        cursor.setAttribute("transform", `translate(${x})`);
+        this.toggleAttribute("data-playing", running);
+        for (const [i, trace] of traces.entries()) {
+          if (i !== 0 && i !== selected) continue;
+          const y = sample(trace.points, x);
+          trace.tip.setAttribute("cx", String(x));
+          trace.tip.setAttribute("cy", String(y));
+        }
+      });
+      buttons.forEach((button, index) => {
+        button.onclick = () => {
+          returning =
+            !reduced.matches && phase > 0 && phase < 0.96 ? weight : 0;
+          selected = index;
+          this.toggleAttribute("data-solo", index === 0);
+          comparison.textContent = button.value;
+          buttons.forEach((b, i) => {
+            b.setAttribute("aria-pressed", String(i === index));
+            traces[i].group.classList.toggle("active", i === index || i === 0);
+          });
+          clock.seek(0, true);
+        };
+      });
+      reduced.onchange = () => clock.seek(1);
+      this.cleanup = () => {
+        reduced.onchange = null;
+        clock.dispose();
+      };
+    }
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define("wrist-motion", WristMotion);
+</script>
+<style>
+  text {
+    font-size: 15.25px;
+  }
+  .legend text {
+    font: 600 15.5px var(--sans);
+    fill: var(--ink);
+  }
+  .trace,
+  .cursor,
+  .trace circle,
+  [data-solo] .comparison {
+    display: none;
+  }
+  .active,
+  [data-playing] .cursor,
+  [data-playing] .trace circle {
+    display: inline;
+  }
+  .legend {
+    transform: translateX(10px);
+  }
+  [data-solo] .legend {
+    transform: translateX(57px);
+  }
+  .puff {
+    stroke: var(--trace-2);
+    stroke-width: 2.3;
+    stroke-dasharray: 5 4;
+  }
+  .other {
+    stroke: var(--trace-1);
+    stroke-width: 2.5;
+  }
+  .puff circle {
+    fill: var(--trace-2);
+    stroke-dasharray: none;
+  }
+  .other circle {
+    fill: var(--trace-1);
+  }
+</style>

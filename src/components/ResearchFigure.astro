@@ -1,0 +1,23 @@
+---
+import EarListening from "./research/EarListening.astro";
+import EarSignals from "./research/EarSignals.astro";
+import WristMotion from "./research/WristMotion.astro";
+import RehabObject from "./research/RehabObject.astro";
+import FigureCredit from "./FigureCredit.astro";
+import type { Visual } from "../lib/data";
+interface Props {
+  figure: Visual;
+}
+const { visual, credit } = Astro.props.figure;
+const Drawing = {
+  "ear-listening": EarListening,
+  "ear-signals": EarSignals,
+  "wrist-motion": WristMotion,
+  "rehab-object": RehabObject,
+}[visual];
+---
+
+<figure class="instrument">
+  <Drawing />
+  <FigureCredit credit={credit} />
+</figure>

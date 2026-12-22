@@ -35,7 +35,7 @@ export async function buildConcepts({
   });
   if (!animation.success) throw new AggregateError(animation.logs);
   const rows = home.match(/<section class="area"[^>]*>[\s\S]*?<\/section>/g);
-  if (rows?.length !== site.research_areas.length)
+  if (rows?.length !== site.research_areas.filter((area) => area.home).length)
     throw Error("Missing research areas in the homepage preview");
   const archive = await Bun.file(join(out, "blog/index.html")).text();
   const posts =
@@ -83,7 +83,7 @@ export async function buildConcepts({
     <a class="source" href="${reference(paper)}">Read the paper (${e(paper.venue_short)}, ${paper.year})</a>`;
   const footer = `<footer><div id="contact"><h2>Get in touch</h2>
     <p>${e(site.contact)}</p></div><a href="#top">Back to top</a></footer>`;
-  const studies = `<div class="section-title"><h2>Research</h2><a href="publications.html">All publications</a></div>${rows.join("")}`;
+  const studies = `<div class="section-title"><h2>Research</h2><a href="publications.html">All publications</a></div><div class="areas">${rows.join("")}</div>`;
   const blog = `<div class="section-title"><h2>Blog</h2><a href="/blog/">View all</a></div>${writing}`;
   const art = (dark) => `<div class="drawing">
     <canvas width="1000" height="${dark ? 330 : 850}" aria-hidden="true"></canvas>

@@ -10,7 +10,7 @@ import {
   person,
   role,
   affiliation,
-  researchAreas,
+  homeAreas,
   record,
 } from "../lib/data";
 import { stories } from "../lib/posts";
@@ -32,7 +32,7 @@ const artwork = researchArt({
 });
 ---
 
-<Site page="home">
+<Site page="home" figures>
   <div class="intro" data-chapter="intro">
     <div>
       <div class="identity">
@@ -70,13 +70,15 @@ const artwork = researchArt({
     <div class="heading">
       <h2 id="research-heading">Research</h2>
       <div class="heading-links">
-        <a href={path("research/")}>All projects</a>
+        <a href={path("research/")}>Explore all research</a>
         <a href={path("publications/")}>All publications</a>
       </div>
     </div>
-    {researchAreas.map((area) => (
-      <ResearchArea area={area} />
-    ))}
+    <div class="areas">
+      {homeAreas.map((area) => (
+        <ResearchArea area={area} />
+      ))}
+    </div>
   </section>
   {stories.length > 0 && (
     <section class="part overview" id="blog" data-chapter="blog">

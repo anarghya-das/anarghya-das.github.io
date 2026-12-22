@@ -1,0 +1,318 @@
+---
+import ListeningPortrait from "./ListeningPortrait.astro";
+import "./instruments.css";
+import response from "../../../figures/ear-response.json";
+
+const steps = [
+  ["Wear", "Small sensors sit around the ear,", "under ordinary headphones."],
+  ["Hear", "The person listens to spoken numbers", "in background noise."],
+  [
+    "Measure",
+    "The sensors pick up a response just after the sound.",
+    "This is the average of 34 people.",
+  ],
+];
+// Figure 2d. All three series use the same linear transform, including the
+// half second before onset. Preserve the uneven spacing of the vertices.
+const left = 14,
+  right = 486,
+  zero = 331;
+const x = (t: number) => left + ((t + 496) * (right - left)) / 1496;
+const series = (column: number) =>
+  response.map(
+    (row) =>
+      `${x(row[0]).toFixed(3)},${(zero - 1710 * row[column]).toFixed(3)}`,
+  );
+const onset = x(0);
+const extent = [...series(2), ...series(3).reverse()].join(" ");
+---
+
+<ear-listening
+  role="group"
+  aria-label="Small sensors around the ears record signals under headphones. The curve shows how consistently the signals line up with the sound, averaged across 34 people."
+>
+  <svg viewBox="0 0 500 400" aria-hidden="true">
+    <defs>
+      <clipPath id="listen-revealed">
+        <rect x={left} y="250" width={right - left} height="123" />
+      </clipPath>
+      <g id="listen-plot">
+        <polygon points={extent} fill="var(--trace-1)" opacity=".18" />
+        <polyline
+          points={series(1).join(" ")}
+          stroke="var(--trace-1)"
+          stroke-width="3.4"
+          stroke-linecap="butt"
+        />
+      </g>
+    </defs>
+    <ListeningPortrait />
+    <g class="graph">
+      <path
+        d={`M${left} 288V${zero}H${right}`}
+        stroke="var(--soft)"
+        stroke-width="1.35"
+        opacity=".72"
+      />
+      <path
+        d={`M${right} ${zero}V364`}
+        stroke="var(--soft)"
+        stroke-width="1.2"
+        opacity=".45"
+      />
+      <path
+        class="guide"
+        data-onset={onset}
+        d={`M${onset} 220V364`}
+        stroke="var(--accent)"
+        stroke-width="1.9"
+      />
+      <use href="#listen-plot" opacity=".17" />
+      <use
+        class="drawing"
+        href="#listen-plot"
+        clip-path="url(#listen-revealed)"
+      />
+      <circle
+        class="tip"
+        r="6.4"
+        fill="var(--accent)"
+        stroke="var(--sheet)"
+        stroke-width="2.5"
+        opacity="0"
+      />
+      <text x={left} y="279" class="response">
+        Response
+      </text>
+      <text x={onset} y="388" class="start" text-anchor="middle">
+        Sound starts
+      </text>
+      <text x={right} y="388" text-anchor="end">
+        1 second
+      </text>
+    </g>
+  </svg>
+  <div class="instrument-controls" role="group" aria-label="Replay a step">
+    {steps.map(([step], i) => (
+      <button type="button" aria-pressed={i === 2 ? "true" : "false"}>
+        {step}
+      </button>
+    ))}
+  </div>
+  <div class="explanation">
+    {steps.map(([, first, last], i) => (
+      <span hidden={i !== 2}>
+        {first} <span>{last}</span>
+      </span>
+    ))}
+  </div>
+  <span class="visually-hidden" role="status"></span>
+</ear-listening>
+<script>
+  import { playback, sample } from "./motion";
+  const wearEnd = 1760,
+    hearEnd = 3020,
+    finish = 4800;
+  function ease(t: number) {
+    t = Math.max(0, Math.min(1, t));
+    return t * t * (3 - 2 * t);
+  }
+  // Milliseconds on one timeline, shared by autoplay and the step replays.
+  function pose(t: number) {
+    const ramp = (from: number, to: number) => ease((t - from) / (to - from));
+    const hold = (a: number, b: number, c: number, d: number) =>
+      ramp(a, b) - ramp(c, d);
+    const listen = hold(1770, 2720, 3190, 4510);
+    return {
+      strip: ramp(40, 585),
+      headphones: ramp(975, 1510) + 0.012 * hold(1430, 1540, 1540, 1690),
+      tilt: 1.5 * hold(1050, 1550, 1580, 1870) - 4.8 * listen,
+      breath: hold(1580, 2520, 2890, 4310),
+      eyes: hold(530, 610, 634, 752) + hold(2070, 2280, 3280, 3560),
+      sound: hold(1970, 2260, 3510, 4330),
+      lens: hold(2050, 2270, 2470, 2780),
+      send: ramp(2240, hearEnd),
+      ink: 0.42 + 0.58 * ramp(2240, hearEnd),
+      plot: Math.max(0, (t - hearEnd) / (finish - hearEnd)),
+      tip: hold(1970, 2200, 4540, 4800),
+    };
+  }
+  class EarListening extends HTMLElement {
+    private cleanup?: () => void;
+    connectedCallback() {
+      const part = (q: string) => this.querySelector<SVGElement>(q)!;
+      const pieces = (q: string) => [...this.querySelectorAll<SVGElement>(q)];
+      const lens = part("[data-lens]");
+      const strips = pieces("[data-strip]"),
+        cups = pieces("[data-headphones]");
+      const head = part("[data-head]"),
+        body = part("[data-shoulders]");
+      const eyes = pieces("[data-eye]"),
+        lids = pieces("[data-lid]");
+      const smile = part("[data-smile]"),
+        brows = part("[data-brows]");
+      const sound = part("[data-sound]"),
+        bars = pieces("[data-sound] path");
+      const guide = part(".guide"),
+        dot = part(".tip"),
+        drawing = part(".drawing");
+      const clip = part("#listen-revealed rect");
+      const points = this.querySelector("polyline")!.points;
+      const origin = Number(guide.dataset.onset),
+        end = points[points.length - 1].x;
+      const buttons = this.querySelectorAll("button");
+      const labels = this.querySelectorAll<HTMLSpanElement>(
+        ".explanation > span",
+      );
+      const live = this.querySelector("[role=status]")!;
+      let selected = -1,
+        current = 2,
+        start = 0,
+        stop = finish;
+      let shown = pose(finish),
+        previous = shown;
+      const transition = 290;
+      const clock = playback(
+        this,
+        finish,
+        (p) => {
+          const time = stop - (1 - p) * finish;
+          const t = Math.max(start, time);
+          const active =
+            selected < 0 ? (t < wearEnd ? 0 : t < hearEnd ? 1 : 2) : selected;
+          if (current !== active) {
+            current = active;
+            labels.forEach((el, i) => (el.hidden = i !== active));
+            buttons.forEach((b, i) =>
+              b.setAttribute("aria-pressed", String(i === active)),
+            );
+          }
+          const state = pose(t);
+          const mix = ease(1 + (time - start) / transition);
+          // Blend the pose on interruption. Fade out a previous recording
+          // before resetting its cursor so the data never plays backwards.
+          if (mix < 1) {
+            for (const k of Object.keys(state) as (keyof typeof state)[]) {
+              state[k] = previous[k] + mix * (state[k] - previous[k]);
+            }
+            if (previous.plot > 0) {
+              state.plot = mix < 0.5 ? previous.plot : 0;
+              state.ink *= Math.abs(1 - 2 * mix);
+              state.tip *= Math.abs(1 - 2 * mix);
+            }
+          }
+          shown = state;
+          const {
+            strip,
+            headphones,
+            tilt,
+            breath,
+            eyes: closed,
+            send,
+            plot,
+          } = state;
+          for (const el of strips) {
+            el.setAttribute(
+              "transform",
+              `translate(${-10 * (1 - strip)} 0) rotate(${-15 * (1 - strip)}) scale(${1 + 0.09 * (1 - strip)})`,
+            );
+            el.style.opacity = String(ease(strip * 2.7));
+          }
+          for (const el of cups) {
+            el.setAttribute(
+              "transform",
+              `translate(0 ${-162 * (1 - headphones)}) rotate(${4 * (1 - headphones)} 332 120)`,
+            );
+            el.style.opacity = String(ease(headphones * 3));
+          }
+          head.setAttribute("transform", `rotate(${tilt} 357 168)`);
+          body.setAttribute("transform", `translate(0 ${-2.6 * breath})`);
+          for (const eye of eyes) {
+            eye.setAttribute(
+              "transform",
+              `translate(0 ${closed}) scale(1 ${1 - closed})`,
+            );
+            eye.style.opacity = String(1 - ease(4 * closed - 2.4));
+          }
+          for (const lid of lids)
+            lid.style.opacity = String(ease(3 * closed - 1.25));
+          smile.setAttribute(
+            "transform",
+            `translate(412 151) scale(${1 + breath * 0.13} ${1 - breath * 0.1}) translate(-412 -151)`,
+          );
+          brows.setAttribute("transform", `translate(0 ${breath * 1.1})`);
+          lens.style.opacity = String(state.lens);
+          sound.style.opacity = String(state.sound);
+          if (state.sound && (mix === 1 || !previous.sound))
+            bars.forEach((bar, i) => {
+              const h =
+                0.83 +
+                0.34 * Math.sin(t / 86 - i * 0.89) +
+                0.21 * Math.cos(t / 63 + i * 0.52);
+              bar.setAttribute("transform", `scale(1 ${h})`);
+            });
+          const x = origin + plot * (end - origin);
+          const y = 220 + send * (sample(points, x) - 220);
+          dot.setAttribute("transform", `translate(${x} ${y})`);
+          dot.style.opacity = String(state.tip);
+          guide.style.opacity = String(
+            ease((strip - 0.8) * 5) * (0.48 + 0.52 * send),
+          );
+          clip.setAttribute("width", String(x - points[0].x));
+          drawing.style.opacity = String(state.ink);
+        },
+        () => {
+          selected = -1;
+          start = 0;
+          stop = finish;
+          previous = shown = pose(0);
+        },
+      );
+      buttons.forEach((button, i) => {
+        button.onclick = () => {
+          selected = i;
+          start = [0, wearEnd, hearEnd][i];
+          stop = [wearEnd, hearEnd, finish][i];
+          previous = shown;
+          live.textContent = labels[i].textContent;
+          clock.seek(1 - (stop - start + transition) / finish, true);
+        };
+      });
+      this.cleanup = clock.dispose;
+    }
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define("ear-listening", EarListening);
+</script>
+<style>
+  .graph text {
+    font: 500 21px var(--sans);
+  }
+  .graph .response {
+    fill: var(--trace-1);
+    font-weight: 600;
+  }
+  .graph .start {
+    fill: var(--accent);
+    font-weight: 600;
+  }
+  .instrument-controls button {
+    min-width: 4.6em;
+  }
+  .explanation {
+    font: 400 clamp(14px, 4.2cqw, 16px)/1.25 var(--sans);
+    color: var(--ink);
+    margin: 3px auto 0;
+    max-width: 25em;
+    min-height: 2lh;
+    text-align: center;
+    text-wrap: balance;
+  }
+  @container (min-width: 395px) {
+    .explanation span span {
+      display: block;
+    }
+  }
+</style>

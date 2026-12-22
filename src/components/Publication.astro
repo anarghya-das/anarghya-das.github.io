@@ -1,6 +1,6 @@
 ---
 import Authors from "./Authors.astro";
-import type { Paper } from "../lib/data";
+import { featured, type Paper } from "../lib/data";
 import { bibtex, fileUrl, publisher, reference } from "../lib/library.js";
 import { path } from "../lib/urls";
 interface Props {
@@ -41,6 +41,7 @@ const pdf = p.pdf
     p.doi,
     p.first_author && "first author",
     ...(p.tags || []),
+    ...featured.filter((s) => s.links.includes(p)).map((s) => s.title),
   ]
     .filter(Boolean)
     .join(" ")}

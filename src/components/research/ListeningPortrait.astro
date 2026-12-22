@@ -1,0 +1,750 @@
+---
+const contacts = [
+  [56, -35],
+  [34, -68],
+  [-4, -78],
+  [-40, -60],
+  [-54, -32],
+  [-58, -3],
+  [-54, 27],
+  [-36, 61],
+  [1, 76],
+  [42, 56],
+];
+const ribbon =
+  "M56 -35 Q48 -57 34 -68 Q17 -81 -4 -78 Q-26 -76 -40 -60 Q-50 -48 -54 -32 Q-58 -18 -58 -3 Q-58 14 -54 27 Q-49 47 -36 61 Q-21 77 1 76 Q24 75 42 56";
+const crown = "M305 74C309 41 331 16 364 13C411 6 435 46 437 95";
+---
+
+<g class="portrait">
+  <defs>
+    <linearGradient id="listen-skin" x1=".05" y1=".75" x2=".93" y2=".34">
+      <stop stop-color="var(--skin-shadow)" />
+      <stop offset=".48" stop-color="var(--skin)" />
+      <stop offset=".94" stop-color="var(--skin-lit)" />
+      <stop offset="1" stop-color="var(--skin)" />
+    </linearGradient>
+    <radialGradient id="listen-rose">
+      <stop stop-color="var(--rose)" stop-opacity=".66" />
+      <stop offset="1" stop-color="var(--rose)" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="listen-pinna" x1=".05" y1=".2" x2=".75" y2=".8">
+      <stop stop-color="var(--skin-lit)" />
+      <stop offset=".4" stop-color="var(--skin)" />
+      <stop offset=".84" stop-color="var(--ear)" />
+      <stop offset="1" stop-color="var(--skin)" />
+    </linearGradient>
+    <linearGradient id="listen-fold">
+      <stop stop-color="var(--skin)" />
+      <stop offset="1" stop-color="var(--skin)" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="listen-hair" x1=".6" y1="0" x2=".35" y2="1">
+      <stop stop-color="var(--grey)" />
+      <stop offset=".3" stop-color="var(--ash)" />
+      <stop offset=".74" stop-color="var(--lock)" />
+      <stop offset="1" stop-color="var(--hair)" />
+    </linearGradient>
+    <linearGradient id="listen-cloth" x1=".04" y1=".55" x2=".8" y2=".13">
+      <stop stop-color="var(--knit-shadow)" />
+      <stop offset=".55" stop-color="var(--knit)" />
+      <stop offset="1" stop-color="var(--knit-lit)" />
+    </linearGradient>
+    <linearGradient id="listen-rim" x1=".25" y1="0" x2=".75" y2="1">
+      <stop stop-color="var(--brass-lit)" />
+      <stop offset=".28" stop-color="var(--brass)" />
+      <stop offset=".65" stop-color="var(--brass-lit)" />
+      <stop offset=".9" stop-color="var(--brass)" />
+    </linearGradient>
+    <linearGradient id="listen-carbon" x1=".15" y1=".15" x2=".95" y2=".7">
+      <stop stop-color="var(--metal)" />
+      <stop offset=".27" stop-color="var(--slate)" />
+      <stop offset=".74" stop-color="var(--black)" />
+      <stop offset="1" stop-color="var(--slate)" />
+    </linearGradient>
+    <linearGradient id="listen-pad" x1=".1" y1=".1" x2=".65" y2="1">
+      <stop stop-color="var(--metal-glint)" />
+      <stop offset=".7" stop-color="var(--brass-lit)" />
+      <stop offset="1" stop-color="var(--brass)" />
+    </linearGradient>
+    <clipPath id="listen-zoom">
+      <circle r="98" />
+    </clipPath>
+    <pattern
+      id="listen-grille"
+      width="4"
+      height="5"
+      patternUnits="userSpaceOnUse"
+    >
+      <path
+        d="M0 0L4 5M0 5L4 0"
+        stroke="var(--metal)"
+        opacity=".64"
+        stroke-width=".72"
+      />
+    </pattern>
+    <!-- One anatomical drawing, shared by the portrait and the enlarged detail. -->
+    <g id="listen-ear">
+      <path
+        d="M37 -9C38 -43 23 -56 0 -56C-27 -56 -38 -36 -36 -13C-34 9 -17 26 -12 40C-7 58 21 62 28 39L38 7Z"
+        fill="var(--skin-shadow)"
+        opacity=".7"
+        transform="translate(-3 4)"
+      />
+      <path
+        d="M37 0C43 -36 24 -57 -2 -57C-27 -57 -39 -36 -35 -11C-32 9 -17 21 -11 40C-5 62 21 59 27 38Q28 31 35 26"
+        fill="url(#listen-pinna)"
+        stroke="var(--skin-shadow)"
+        stroke-width="1.5"
+      />
+      <path
+        d="M32 -20C29 -50 -1 -57 -18 -42C-32 -28 -29 -9 -16 12Q-12 19 -9 27C-11 4 -26 -9 -18 -29C-10 -46 17 -44 25 -25Z"
+        fill="var(--skin-shadow)"
+        opacity=".8"
+      />
+      <path
+        d="M28 -11C7 -12 -5 -8 -4 8Q-3 18 9 27C14 31 23 24 19 20C13 14 19 9 28 10Q26 -6 28 -11Z"
+        fill="var(--skin-shadow)"
+      />
+      <path
+        d="M28 -13C24 -10 13 -15 4 -6C16 -11 21 -6 22 -3Q7 3 13 18C11 8 15 1 24 2"
+        fill="var(--crease)"
+        opacity=".72"
+      />
+      <path
+        d="M0 -35C-3 -24 -13 -20 -12 -5C-11 10 1 18 -2 32C4 25 3 20 -1 12C-7 1 -6 -10 5 -13L19 -17Q7 -20 0 -17Q4 -30 0 -35Z"
+        fill="var(--skin-lit)"
+        opacity=".78"
+      />
+      <path
+        d="M-16 -34Q-6 -27 -9 -15M23 -38Q15 -28 19 -22M3 38Q13 44 20 36"
+        stroke="var(--skin-shadow)"
+        stroke-width="1.6"
+        opacity=".75"
+      />
+      <path
+        d="M41 -1C28 4 13 0 20 14C24 19 16 24 13 24Q6 23 3 32Q10 31 16 33C27 33 24 23 33 22L44 23"
+        fill="url(#listen-fold)"
+      />
+      <path
+        d="M31 3C20 -2 12 7 20 14M8 29Q11 26 16 27M-26 -35C-15 -58 18 -57 29 -35M-8 40Q0 60 17 48"
+        stroke="var(--skin-lit)"
+        stroke-width="2.5"
+      />
+    </g>
+    <g id="listen-array">
+      <path
+        d={ribbon}
+        stroke="var(--skin-shadow)"
+        stroke-width="21"
+        opacity=".55"
+        transform="translate(-1 3)"
+      />
+      <path d={ribbon} stroke="var(--black)" stroke-width="19" />
+      {[16, 13].map((w) => (
+        <>
+          <path
+            d={ribbon}
+            stroke="var(--brass)"
+            stroke-width={w}
+            opacity=".65"
+          />
+          <path d={ribbon} stroke="var(--slate)" stroke-width={w - 1.1} />
+        </>
+      ))}
+      {contacts.map(([x, y]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <circle r="9.8" fill="var(--black)" />
+          <circle r="7.6" fill="url(#listen-pad)" />
+          <circle
+            r="5.25"
+            stroke="var(--brass)"
+            stroke-width="1.3"
+            fill="var(--metal-glint)"
+          />
+        </g>
+      ))}
+    </g>
+  </defs>
+  <!-- The cone meets the front of the cup. Its far edge sits behind the head. -->
+  <g>
+    <path
+      d="M160 26L347 90V160L161 223Z"
+      fill="var(--story-warm)"
+      opacity=".09"
+    />
+    <path
+      d="M159 26L347 90M161 223L347 160"
+      stroke="var(--brass)"
+      opacity=".72"
+      stroke-width="1.25"
+    />
+  </g>
+  <g data-shoulders>
+    <path
+      d="M332 125L393 168L378 209L405 226L331 228L312 196Q333 184 332 125"
+      fill="url(#listen-skin)"
+    />
+    <path
+      d="M331 134L396 171L383 197Q360 192 337 159L327 179Z"
+      fill="var(--skin-shadow)"
+    />
+    <path
+      d="M305 194C294 204 250 208 246 234C300 252 411 260 468 230C454 206 422 208 392 199Z"
+      fill="url(#listen-cloth)"
+    />
+    <path
+      d="M267 240Q273 216 300 213Q275 211 265 223Q280 189 329 223L378 249Q298 248 267 240"
+      fill="var(--knit)"
+      opacity=".58"
+    />
+    <path
+      d="M397 213Q408 219 424 245Q416 221 403 218Q438 221 453 237Q431 217 405 207"
+      fill="var(--knit-shadow)"
+      opacity=".46"
+    />
+    <path
+      d="M295 203Q333 238 405 222L398 200L304 185Z"
+      fill="var(--knit-shadow)"
+    />
+    <path
+      d="M299 199Q335 229 402 217L395 197C362 205 330 190 314 177Q308 176 299 199"
+      fill="url(#listen-cloth)"
+    />
+    <path
+      d="M307 185C330 207 375 213 397 206"
+      stroke="var(--knit-lit)"
+      stroke-width="15"
+      stroke-dasharray="1 4.3"
+      stroke-linecap="butt"
+      opacity=".66"
+    />
+    <path
+      d="M313 179C331 195 363 205 392 199M260 224Q275 206 301 204M320 221Q342 231 377 230"
+      stroke="var(--knit-lit)"
+      opacity=".82"
+      stroke-width="1.4"
+    />
+    <path
+      d="M306 214Q321 220 320 245M309 216Q317 219 316 245"
+      stroke="var(--knit-shadow)"
+      opacity=".5"
+    />
+    <path
+      d="M290 238L293 239M338 236L341 237M285 227L288 228M339 233L341 234M287 230L290 231M344 235L346 236M300 238L304 239M304 232L307 233M387 239L390 240M375 242L378 243"
+      stroke="var(--knit-lit)"
+      stroke-width="1.5"
+      opacity=".66"
+    />
+    <path
+      d="M342 238Q389 245 425 230M286 235Q288 221 304 217"
+      stroke="var(--knit-shadow)"
+      opacity=".45"
+    />
+  </g>
+  <g data-head>
+    <!-- Far cup and upper arch pass behind the hair. -->
+    <g data-headphones>
+      <path d={crown} stroke="var(--ash)" stroke-width="13" />
+      <path d={crown} stroke="var(--black)" stroke-width="11" />
+      <ellipse
+        cx="418"
+        cy="116"
+        rx="24"
+        ry="43"
+        fill="url(#listen-carbon)"
+        stroke="var(--black)"
+        stroke-width="2"
+      />
+      <path d="M437 92Q450 126 426 153" stroke="var(--metal)" />
+    </g>
+    <!-- Hair tied in a loose twist with silver streaks. -->
+    <path
+      d="M313 160C274 143 259 88 293 46C312 23 355 12 385 23C407 26 436 52 433 85L332 150Q325 163 321 178Q311 173 313 160"
+      fill="url(#listen-hair)"
+    />
+    <path
+      d="M296 84C294 104 300 119 332 144Q316 154 322 173Q292 163 285 116Z"
+      fill="var(--hair)"
+    />
+    <path
+      d="M302 135C304 151 320 155 309 178M319 146Q301 169 322 183M307 142C310 150 328 155 317 174"
+      stroke="var(--lock)"
+      stroke-width="1.6"
+    />
+    <path
+      d="M299 142C308 159 313 162 306 173M321 158Q308 172 328 182"
+      stroke="var(--ash)"
+    />
+    <g transform="rotate(-16 276 57)">
+      <path
+        d="M295 83C267 104 244 89 245 66C233 37 252 22 274 23C296 15 319 50 295 83Z"
+        fill="url(#listen-hair)"
+      />
+      <path
+        d="M293 39C288 25 271 20 257 33Q269 24 276 35C290 50 283 63 269 76Q285 68 293 39M252 43C236 62 259 91 276 85Q248 84 252 43"
+        fill="var(--lock)"
+      />
+      <path
+        d="M247 53C253 21 290 22 289 51Q288 67 278 73M263 35Q250 56 271 68M250 63Q257 85 276 79"
+        stroke="var(--grey)"
+        stroke-width="2"
+      />
+      <path
+        d="M261 49C257 69 283 77 291 65M281 23Q247 14 243 42M252 78C267 98 292 89 296 72M275 30Q296 36 291 52"
+        stroke="var(--ash)"
+        stroke-width="1.3"
+      />
+      <path
+        d="M247 59Q243 26 271 28M273 69Q284 49 268 41"
+        stroke="var(--silver)"
+        opacity=".74"
+      />
+      <path
+        d="M248 68Q235 51 242 36M282 23Q293 22 301 38M255 85Q266 101 283 91"
+        stroke="var(--hair)"
+        opacity=".7"
+      />
+    </g>
+    <!-- Face and jaw in three-quarter view. -->
+    <path
+      d="M318 83C320 45 382 22 417 51Q438 74 434 95C431 107 444 115 434 136C429 145 428 165 416 178C410 186 404 190 393 190C369 188 348 169 334 148L314 135Q301 114 318 83"
+      fill="url(#listen-skin)"
+    />
+    <path
+      d="M317 79Q339 60 407 43C361 81 354 76 363 98Q350 113 350 130C351 151 372 179 399 188Q365 185 337 147L314 130Z"
+      fill="var(--skin-shadow)"
+      opacity=".43"
+    />
+    <path
+      d="M384 172Q402 187 417 168Q409 189 393 185Q386 182 384 172"
+      fill="var(--skin-lit)"
+      opacity=".64"
+    />
+    <path
+      d="M417 62Q430 72 432 95Q433 100 428 106L417 117Q411 95 398 99Z"
+      fill="var(--ear)"
+      opacity=".44"
+    />
+    <ellipse cx="381" cy="130" rx="29" ry="20" fill="url(#listen-rose)" />
+    <ellipse
+      cx="428"
+      cy="126"
+      rx="8"
+      ry="15"
+      fill="url(#listen-rose)"
+      opacity=".64"
+    />
+    <path
+      d="M411 98C411 111 405 121 405 129Q407 136 417 135Q409 129 413 124L416 114Z"
+      fill="var(--ear)"
+    />
+    <path
+      d="M417 104C418 116 432 124 428 130Q425 133 417 132L412 128Z"
+      fill="var(--skin-lit)"
+    />
+    <path
+      d="M418 109C421 117 431 124 428 130L423 133M405 127Q402 132 411 133"
+      stroke="var(--skin-shadow)"
+      stroke-width="1.25"
+    />
+    <path
+      d="M407 131Q411 128 415 133Q411 131 408 133M421 134Q424 131 426 132"
+      fill="var(--crease)"
+    />
+    <path
+      d="M396 137Q390 141 390 149M432 138L428 145M393 156Q396 164 402 166"
+      stroke="var(--skin-shadow)"
+      stroke-width="1.2"
+      opacity=".6"
+    />
+    <g data-smile>
+      <path
+        d="M395 147Q400 150 409 146Q411 145 414 147Q418 146 421 148Q425 149 426 147Q421 157 413 159Q403 158 395 147"
+        fill="var(--lip)"
+      />
+      <path
+        d="M400 151Q412 154 422 151Q416 159 410 157Z"
+        fill="var(--ear)"
+        opacity=".92"
+      />
+      <path
+        d="M394 146Q406 152 413 151Q423 151 426 147"
+        stroke="var(--crease)"
+        stroke-width="1.75"
+      />
+      <path
+        d="M405 162Q413 165 419 160Q415 166 405 162"
+        fill="var(--skin-shadow)"
+      />
+    </g>
+    <g data-brows>
+      <path
+        d="M367 93Q377 82 389 85Q405 87 405 90Q404 93 395 90Q377 85 367 93M418 90Q423 84 432 85L434 89Q428 87 420 92Q418 93 418 90"
+        fill="var(--lock)"
+      />
+      <path
+        d="M372 89Q383 82 395 88M421 90Q426 84 432 87"
+        stroke="var(--ash)"
+        stroke-width="1.2"
+      />
+    </g>
+    {[
+      [388, 104, 1],
+      [426, 103, 0.65],
+    ].map(([x, y, k]) => (
+      <g transform={`translate(${x} ${y}) scale(${k} 1)`}>
+        <path
+          d="M-15 -3Q-5 -15 11 -5Q5 -5 5 3Q-2 11 -10 4"
+          fill="var(--skin-shadow)"
+          opacity=".38"
+        />
+        <path
+          d="M-10 8Q0 12 8 7M-12 -5Q0 -13 9 -5"
+          stroke="var(--skin-shadow)"
+          stroke-width="1.25"
+          opacity=".62"
+        />
+        <g data-eye>
+          <path d="M-11 0Q2 -8 11 2Q2 8 -11 0" fill="var(--dial)" />
+          <circle cx="2.2" r="4.8" fill="var(--lock)" />
+          <circle cx="2.2" r="3" fill="var(--lash)" />
+          <circle cx="3.9" cy="-1" r="1.25" fill="var(--metal-glint)" />
+          <path
+            d="M-15 -4Q-12 -1 -8 -3Q1 -7 11 2Q2 -4 -7 1Q-12 3 -15 -4"
+            fill="var(--lash)"
+          />
+        </g>
+        <path
+          data-lid
+          d="M-14 -3Q-6 6 10 1"
+          stroke="var(--lash)"
+          stroke-width="2.55"
+          opacity="0"
+        />
+      </g>
+    ))}
+    <path
+      d="M374 108L368 110M376 111L371 115M384 121L380 122"
+      stroke="var(--skin-shadow)"
+      stroke-width="1.2"
+      opacity=".78"
+    />
+    <path
+      d="M370 127l.2 0M377 126l.2 0M397 123l.2 0M389 128l.2 0M393 124l.2 0"
+      stroke="var(--skin-shadow)"
+      stroke-width="2.2"
+      opacity=".75"
+    />
+    <!-- The swept-back hair clears the full outline of the near ear. -->
+    <path
+      d="M285 59C305 30 331 15 371 19C401 17 431 37 432 76Q420 66 413 48C399 49 383 72 362 75Q351 79 349 102Q335 75 312 106Q284 91 285 59"
+      fill="url(#listen-hair)"
+    />
+    <path
+      d="M292 61Q348 71 374 40Q332 63 291 58M293 65Q335 88 373 61Q357 79 332 82Q360 80 385 63Q371 80 357 83L347 95L340 85Q309 96 293 65"
+      fill="var(--lock)"
+    />
+    <path
+      d="M286 48C318 54 374 -2 411 37C378 10 337 63 286 48M291 60C324 62 339 62 377 42C349 68 314 64 291 60M313 79Q358 86 405 43C397 59 339 92 313 79"
+      fill="var(--grey)"
+    />
+    <path
+      d="M292 44C325 42 348 8 386 23M306 53C349 53 375 17 409 39M365 66C383 60 400 34 417 43M420 43L429 62"
+      stroke="var(--silver)"
+      stroke-width="1.7"
+    />
+    <path
+      d="M300 57C340 62 379 11 414 40M335 73C357 77 397 30 415 42M295 71Q320 93 350 86"
+      stroke="var(--ash)"
+      stroke-width="2.2"
+    />
+    <path
+      d="M306 37C318 13 373 18 390 24M286 56Q322 66 351 46M317 48C333 43 352 19 384 24M412 46C390 53 388 82 361 84M347 90Q357 93 352 105"
+      stroke="var(--grey)"
+      stroke-width="1.3"
+    />
+    <path
+      d="M306 62Q327 74 352 61M300 74C319 87 329 86 357 80M327 67C362 70 395 30 412 46M307 33Q331 11 360 19M420 42Q434 47 436 70"
+      stroke="var(--lock)"
+      stroke-width="1.4"
+    />
+    <path
+      d="M275 34Q267 24 252 29M319 49C353 48 376 12 412 42M375 75Q390 73 401 55"
+      stroke="var(--silver)"
+      opacity=".68"
+    />
+    <path
+      d="M279 72Q270 83 258 80M400 27C387 17 366 21 351 27M396 64Q382 83 359 83"
+      stroke="var(--grey)"
+      stroke-width="1.65"
+    />
+    <!-- Band and small recorder worn behind the head, separate from the headphones. -->
+    <path
+      d="M280 104C325 99 395 53 425 53L433 69C393 71 320 121 281 124Z"
+      fill="var(--grey)"
+      stroke="var(--lock)"
+      stroke-width="1.5"
+    />
+    <path
+      d="M282 108C320 103 405 53 425 57M284 119C321 116 397 67 430 65"
+      stroke="var(--silver)"
+      opacity=".82"
+      stroke-dasharray="2 2"
+    />
+    <path d="M275 118L332 104" stroke="var(--black)" stroke-width="5" />
+    <path d="M278 117L332 103" stroke="var(--metal)" stroke-width="1.1" />
+    <g transform="translate(-2) rotate(-14 278 120)">
+      <path
+        d="M268 110C251 80 302 99 308 111M272 109C274 79 295 96 312 115"
+        stroke="var(--slate)"
+        stroke-width="2.7"
+      />
+      <path d="M269 110C252 80 302 99 310 111" stroke="var(--brass)" />
+      <path
+        d="M264 103H281L286 110V140L281 146H267L261 135V111Z"
+        fill="url(#listen-carbon)"
+        stroke="var(--black)"
+        stroke-width="2"
+      />
+      <rect x="267" y="99" width="10" height="7" fill="var(--slate)" />
+      <path
+        d="M267 111V136L272 142M280 106V139"
+        stroke="var(--metal)"
+        stroke-width="1.2"
+      />
+      <path d="M272 117V127" stroke="var(--brass-lit)" stroke-width="2.2" />
+    </g>
+    <g transform="translate(333 122) scale(.404)">
+      <use href="#listen-ear" />
+      <use href="#listen-array" data-strip />
+    </g>
+    <g data-headphones>
+      <path
+        d="M324 70C322 42 330 16 356 11C372 7 402 10 416 28Q388 12 368 18C353 23 350 47 352 70Z"
+        fill="url(#listen-carbon)"
+        stroke="var(--black)"
+        stroke-width="2.2"
+      />
+      <path
+        d="M327 61C327 24 342 12 365 11L381 12M348 62Q344 27 364 17"
+        stroke="var(--metal)"
+        stroke-width="2"
+      />
+      <path
+        d="M332 60C331 41 336 21 351 16"
+        stroke="var(--metal-glint)"
+        stroke-width="1.3"
+        opacity=".52"
+      />
+      <path
+        d="M330 66L329 85H346V66"
+        fill="var(--metal)"
+        stroke="var(--black)"
+        stroke-width="1.9"
+      />
+      <path d="M335 69L334 80" stroke="var(--metal-glint)" stroke-width="2" />
+      <rect
+        x="325"
+        y="61"
+        width="27"
+        height="9"
+        rx="2.5"
+        fill="var(--slate)"
+        stroke="var(--black)"
+        stroke-width="2"
+      />
+      <g transform="translate(-4) rotate(-8 333 123)">
+        <ellipse
+          cx="333"
+          cy="125"
+          rx="45"
+          ry="54"
+          fill="var(--black)"
+          opacity=".32"
+        />
+        <ellipse
+          cx="336"
+          cy="122"
+          rx="43"
+          ry="52"
+          fill="url(#listen-carbon)"
+          stroke="var(--black)"
+          stroke-width="2.8"
+        />
+        <ellipse cx="332" cy="123" rx="41" ry="50" fill="var(--black)" />
+        <path
+          d="M337 72Q377 82 367 134"
+          stroke="var(--metal)"
+          stroke-width="1.3"
+          opacity=".73"
+        />
+        <ellipse
+          cx="324"
+          cy="122"
+          rx="39"
+          ry="49"
+          fill="url(#listen-carbon)"
+          stroke="var(--black)"
+          stroke-width="1.75"
+        />
+        <ellipse
+          cx="323"
+          cy="122"
+          rx="33"
+          ry="43"
+          fill="var(--black)"
+          stroke="url(#listen-rim)"
+          stroke-width="2.25"
+        />
+        <ellipse
+          cx="323"
+          cy="122"
+          rx="30"
+          ry="39"
+          fill="url(#listen-grille)"
+          stroke="var(--metal)"
+          opacity=".86"
+        />
+        <ellipse
+          cx="323"
+          cy="122"
+          rx="20"
+          ry="27"
+          stroke="var(--slate)"
+          stroke-width="3"
+        />
+        <path
+          d="M291 115C288 80 317 56 342 78Q354 85 361 112"
+          stroke="var(--black)"
+          stroke-width="5"
+        />
+        <path
+          d="M291 115C288 80 317 56 342 78Q354 85 361 112"
+          stroke="var(--metal)"
+          stroke-width="2"
+        />
+        {[291, 360].map((x) => (
+          <circle
+            cx={x}
+            cy="114"
+            r="4"
+            fill="url(#listen-carbon)"
+            stroke="var(--black)"
+            stroke-width="1.5"
+          />
+        ))}
+        <path
+          d="M311 83Q300 92 299 104M356 131Q353 151 337 162"
+          stroke="var(--metal-glint)"
+          stroke-width="1.5"
+          opacity=".72"
+        />
+        <g data-sound transform="translate(323 122) rotate(8)" opacity="0">
+          {[4, 9, 21, 31, 17, 8, 15, 24, 13, 5, 3].map((h, i) => (
+            <path
+              d={`M${4 * (i - 5)} ${-h / 2}v${h}`}
+              stroke="var(--needle)"
+              stroke-width="2.8"
+            />
+          ))}
+        </g>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(128.5 125)">
+    <circle r="104" stroke="url(#listen-rim)" stroke-width="1.8" />
+    <g clip-path="url(#listen-zoom)">
+      <circle r="98" fill="url(#listen-skin)" />
+      <path
+        d="M-100 16Q-85 -15 -69 -50C-50 -88 22 -82 78 -91L3 -120H-113Z"
+        fill="url(#listen-hair)"
+      />
+      <path
+        d="M-101 18C-69 -50 -91 -79 -4 -100M-81 -69Q-59 -81 -37 -84M-100 2Q-89 -9 -84 -58"
+        stroke="var(--ash)"
+        stroke-width="2.2"
+      />
+      <path
+        d="M-97 20C-74 4 -91 -87 -34 -82M-107 -5C-87 -37 -115 -77 -24 -96"
+        stroke="var(--grey)"
+        stroke-width="1.6"
+      />
+      <path
+        d="M-100 76Q-68 51 -72 14Q-63 69 -100 95"
+        fill="var(--skin-shadow)"
+        opacity=".49"
+      />
+      <ellipse
+        cx="74"
+        cy="54"
+        rx="40"
+        ry="39"
+        fill="url(#listen-rose)"
+        opacity=".62"
+      />
+      <use href="#listen-ear" />
+      <use href="#listen-array" data-strip />
+    </g>
+    <circle
+      data-lens
+      r="104"
+      stroke="var(--accent)"
+      stroke-width="3"
+      opacity="0"
+    />
+    <circle r="98" stroke="var(--brass)" opacity=".8" />
+    <path
+      d="M38 97A104 104 0 0 0 46 93"
+      stroke="var(--accent)"
+      stroke-width="3"
+    />
+  </g>
+</g>
+<style>
+  .portrait {
+    --skin-shadow: #b5674c;
+    --skin: #efad81;
+    --skin-lit: #ffdab1;
+    --ear: #e08e6e;
+    --rose: #d55742;
+    --crease: #7e3e31;
+    --lip: #ab4438;
+    --lash: #422721;
+    --hair: #382c2b;
+    --lock: #524442;
+    --ash: #81716a;
+    --grey: #b8aaa0;
+    --silver: #e3d6c4;
+    --knit-shadow: #862f23;
+    --knit: #cf572c;
+    --knit-lit: #f19452;
+    --black: #15191d;
+    --slate: #34383a;
+    --metal: #747b7c;
+    --brass: #b07247;
+    --brass-lit: #f6cf92;
+  }
+  :global(html[data-theme="dark"]) .portrait {
+    --skin-shadow: #ad5a41;
+    --skin: #e79b71;
+    --skin-lit: #f9c899;
+    --ear: #e08361;
+    --rose: #dc583f;
+    --crease: #73362b;
+    --lip: #a53f37;
+    --lash: #3b211e;
+    --hair: #402d28;
+    --lock: #664c41;
+    --ash: #897062;
+    --grey: #b19782;
+    --silver: #edcda9;
+    --knit-shadow: #933820;
+    --knit: #c44f2a;
+    --knit-lit: #ef8644;
+    --black: #171717;
+    --slate: #413b36;
+    --metal: #927e6a;
+    --brass: #be7c4c;
+    --brass-lit: #f4c587;
+  }
+</style>

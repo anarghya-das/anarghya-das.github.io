@@ -1,0 +1,33 @@
+---
+import { Image } from "astro:assets";
+import FigureCredit from "./FigureCredit.astro";
+import type { Study } from "../lib/data";
+import { figureImage } from "../lib/figures";
+import { path } from "../lib/urls";
+interface Props {
+  study: Study;
+}
+const { id, title, figure } = Astro.props.study;
+---
+
+{figure && (
+  <figure>
+    <a
+      class="plate"
+      href={path("figures/" + id + ".png")}
+      target="_blank"
+      rel="noopener"
+      aria-label={"Enlarge " + title + " figure"}
+    >
+      <Image
+        src={figureImage(id)}
+        alt={figure.alt}
+        loading="lazy"
+        width={1280}
+        format="webp"
+        quality={90}
+      />
+    </a>
+    <FigureCredit credit={figure} />
+  </figure>
+)}

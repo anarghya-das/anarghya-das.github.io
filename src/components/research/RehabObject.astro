@@ -1,0 +1,455 @@
+---
+import "./instruments.css";
+
+const handle =
+  "M111 95H133C151 95 161 106 161 125V145C161 164 150 177 132 177H112";
+const cup = "M50 60V194C50 207 116 207 116 194V60Z";
+const bowl =
+  "M188 132C192 169 207 184 221 192C235 201 295 201 309 192C323 184 338 169 342 132Z";
+---
+
+<rehab-object
+  role="group"
+  aria-label="A 3D printed mRehab mug with a phone inside and a matching bowl. Lift the mug and set it down to count one repetition."
+>
+  <svg viewBox="0 0 380 230" aria-hidden="true">
+    <defs>
+      <linearGradient id="rehab-copper">
+        <stop stop-color="var(--copper-deep)" />
+        <stop offset=".08" stop-color="var(--copper-shade)" />
+        <stop offset=".26" stop-color="var(--copper)" />
+        <stop offset=".39" stop-color="var(--copper-light)" />
+        <stop offset=".53" stop-color="var(--copper)" />
+        <stop offset=".85" stop-color="var(--copper-shade)" />
+        <stop offset=".96" stop-color="var(--copper)" />
+        <stop offset="1" stop-color="var(--copper-deep)" />
+      </linearGradient>
+      <linearGradient id="rehab-lip" x2=".96" y2=".35">
+        <stop stop-color="var(--copper)" />
+        <stop offset=".28" stop-color="var(--copper-light)" />
+        <stop offset=".39" stop-color="var(--metal-glint)" />
+        <stop offset=".5" stop-color="var(--copper-light)" />
+        <stop offset=".83" stop-color="var(--copper-shade)" />
+        <stop offset="1" stop-color="var(--copper-light)" />
+      </linearGradient>
+      <linearGradient id="rehab-handle" x2=".4" y2="1">
+        <stop stop-color="var(--copper-shade)" />
+        <stop offset=".35" stop-color="var(--copper-light)" />
+        <stop offset=".67" stop-color="var(--copper)" />
+        <stop offset="1" stop-color="var(--copper-deep)" />
+      </linearGradient>
+      <linearGradient id="rehab-phone" x2=".84" y2=".42">
+        <stop stop-color="var(--glass-edge)" />
+        <stop offset=".64" stop-color="var(--glass)" />
+        <stop offset="1" stop-color="var(--rim)" />
+      </linearGradient>
+      <linearGradient id="rehab-shade" x2="0" y2="1">
+        <stop stop-color="var(--copper-deep)" stop-opacity=".85" />
+        <stop offset=".5" stop-color="var(--copper-shade)" stop-opacity="0" />
+        <stop offset="1" stop-color="var(--copper-deep)" stop-opacity=".66" />
+      </linearGradient>
+      <radialGradient id="rehab-shadow">
+        <stop stop-color="var(--instrument-shadow)" stop-opacity=".55" />
+        <stop
+          offset=".5"
+          stop-color="var(--instrument-shadow)"
+          stop-opacity=".29"
+        />
+        <stop
+          offset="1"
+          stop-color="var(--instrument-shadow)"
+          stop-opacity="0"
+        />
+      </radialGradient>
+      <clipPath id="rehab-curves">
+        <path d={bowl} />
+      </clipPath>
+      <clipPath id="rehab-well">
+        <ellipse cx="265" cy="131" rx="71" ry="16" />
+      </clipPath>
+    </defs>
+    <!-- Contact shadow and the finer rings of the printed bowl. -->
+    <g transform="translate(-2 -10)">
+      <ellipse cx="270" cy="194" rx="96" ry="18" fill="url(#rehab-shadow)" />
+      <ellipse
+        cx="265"
+        cy="193"
+        rx="48"
+        ry="8"
+        fill="var(--copper-deep)"
+        stroke="var(--copper-shade)"
+      />
+      <path
+        d={bowl}
+        fill="url(#rehab-copper)"
+        stroke="var(--outline)"
+        stroke-width="1.4"
+      />
+      <g clip-path="url(#rehab-curves)">
+        <path d={bowl} fill="url(#rehab-shade)" />
+        {Array.from({ length: 24 }, (_, i) => (
+          <path
+            d={`M185 ${135 + i * 2.45}c0 27 160 27 160 0`}
+            stroke="var(--copper-deep)"
+            opacity=".18"
+            stroke-width=".68"
+          />
+        ))}
+        <path
+          d="M205 145Q212 181 234 193M213 146Q218 178 237 194M233 149Q236 184 245 196M244 150Q245 182 252 197M327 141Q320 178 300 193"
+          stroke="var(--metal-glint)"
+          opacity=".14"
+          stroke-width="3.8"
+        />
+      </g>
+      <ellipse
+        cx="265"
+        cy="133"
+        rx="81"
+        ry="21"
+        fill="url(#rehab-copper)"
+        stroke="var(--outline)"
+        stroke-width="1.2"
+      />
+      <ellipse
+        cx="265"
+        cy="130"
+        rx="81"
+        ry="20"
+        fill="url(#rehab-lip)"
+        stroke="var(--outline)"
+        stroke-width="1.1"
+      />
+      <ellipse
+        cx="265"
+        cy="131"
+        rx="71"
+        ry="16"
+        fill="url(#rehab-copper)"
+        stroke="var(--copper-deep)"
+        stroke-width="1.4"
+      />
+      <g clip-path="url(#rehab-well)">
+        <ellipse cx="265" cy="131" rx="71" ry="16" fill="url(#rehab-shade)" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <path
+            d={`M194 ${131 + i * 2.6}c0 -21 142 -21 142 0`}
+            stroke="var(--copper-deep)"
+            opacity=".3"
+            stroke-width=".7"
+          />
+        ))}
+        <path
+          d="M201 118L208 146L211 143L217 116ZM316 116L321 145L324 146L330 119Z"
+          fill="var(--copper-deep)"
+          stroke="var(--copper-deep)"
+        />
+        <path
+          d="M202 119L208 143L214 117ZM312 116L322 142L325 119Z"
+          fill="url(#rehab-lip)"
+          stroke="var(--copper-shade)"
+          stroke-width=".9"
+        />
+      </g>
+      <path
+        d="M186 131C188 148 271 156 318 144M219 114Q255 107 294 112"
+        stroke="var(--metal-glint)"
+        opacity=".72"
+      />
+    </g>
+    <ellipse
+      class="base"
+      cx="0"
+      cy="0"
+      rx="68"
+      ry="15"
+      fill="url(#rehab-shadow)"
+      transform="translate(90 199)"
+    />
+    <g class="mug">
+      <g transform="translate(-7 -13) scale(1.06)">
+        <g fill="none">
+          <path d={handle} stroke="var(--outline)" stroke-width="14.5" />
+          <path d={handle} stroke="url(#rehab-handle)" stroke-width="12.5" />
+          <path
+            d={handle}
+            stroke="var(--copper-shade)"
+            stroke-width="6"
+            opacity=".56"
+            transform="translate(1 1)"
+          />
+          <path
+            d={handle}
+            stroke="var(--metal-glint)"
+            stroke-width="1.8"
+            transform="translate(-1 -3)"
+            opacity=".62"
+          />
+        </g>
+        <path
+          d={cup}
+          fill="url(#rehab-copper)"
+          stroke="var(--outline)"
+          stroke-width="1.3"
+        />
+        {Array.from({ length: 53 }, (_, i) => (
+          <path
+            d={`M50 ${62 + i * 2.48}c0 12 66 12 66 0`}
+            stroke="var(--copper-deep)"
+            stroke-width=".65"
+            opacity=".2"
+          />
+        ))}
+        <path
+          d="M50 75C50 86 116 86 116 75"
+          stroke="var(--copper-light)"
+          transform="translate(0 1.5)"
+        />
+        <path
+          d="M50 75C50 86 116 86 116 75"
+          stroke="var(--copper-deep)"
+          stroke-width="1.5"
+        />
+        <ellipse
+          cx="83"
+          cy="60"
+          rx="33"
+          ry="8"
+          fill="url(#rehab-lip)"
+          stroke="var(--outline)"
+          stroke-width="1.35"
+        />
+        <ellipse
+          cx="83"
+          cy="59"
+          rx="29"
+          ry="6.3"
+          fill="var(--copper)"
+          stroke="var(--copper-shade)"
+        />
+        <ellipse
+          cx="83"
+          cy="59"
+          rx="24.5"
+          ry="4.6"
+          stroke="var(--copper-light)"
+          opacity=".64"
+        />
+        <path d="M52 61Q63 70 99 66" stroke="var(--metal-glint)" opacity=".8" />
+
+        <!-- The near wall of the cylinder is cut away around the phone. -->
+        <path
+          d="M59 107L113 100V189Q86 208 59 190Z"
+          fill="var(--copper-deep)"
+          stroke="var(--copper-light)"
+          stroke-width="1.4"
+        />
+        <path d="M59 181H112V189Q87 205 59 190Z" fill="url(#rehab-handle)" />
+        <path
+          d="M59 107L110 101V184Q98 191 59 190Z"
+          fill="var(--rim)"
+          stroke="var(--rim)"
+          stroke-width="1.4"
+        />
+        <g transform="translate(61 108) skewY(-6)">
+          <rect
+            width="46"
+            height="79"
+            rx="2"
+            fill="url(#rehab-phone)"
+            stroke="var(--glass-edge)"
+            stroke-width="1.25"
+          />
+          <path d="M1 28V2H43Z" fill="var(--metal-glint)" opacity=".065" />
+          <path d="M17 5h12" stroke="var(--rim)" stroke-width="3" />
+          <circle
+            cx="23"
+            cy="39"
+            r="18"
+            stroke="var(--glass-edge)"
+            stroke-width="2.2"
+          />
+          <circle
+            class="progress"
+            cx="23"
+            cy="39"
+            r="18"
+            transform="rotate(-90 23 39)"
+            stroke="var(--needle)"
+            stroke-width="2.2"
+            pathLength="1"
+            stroke-dasharray="1"
+            stroke-dashoffset="0"
+          />
+          <text font-size="21" x="23" y="46" text-anchor="middle">
+            0
+          </text>
+          <path
+            d="M16 74H30"
+            stroke="var(--dial)"
+            stroke-width="1.8"
+            opacity=".65"
+          />
+        </g>
+      </g>
+    </g>
+  </svg>
+  <div class="instrument-controls">
+    <button type="button">Lift mug</button>
+    <button type="button">Reset</button>
+    <span class="visually-hidden" role="status">
+      0 repetitions
+    </span>
+  </div>
+</rehab-object>
+<script>
+  import { playback } from "./motion";
+  class RehabObject extends HTMLElement {
+    private cleanup?: () => void;
+    connectedCallback() {
+      const mug = this.querySelector<SVGGElement>(".mug")!;
+      const shadow = this.querySelector(".base")!;
+      const counter = this.querySelector("text")!;
+      const ring = this.querySelector(".progress")!;
+      const status = this.querySelector("[role=status]")!;
+      const [lift, reset] = this.querySelectorAll("button");
+      let count = 0;
+      let moving = false;
+      let origin: number | undefined;
+      let raised = 0;
+      let lifted = false;
+      let used = false;
+      function showCount(value: number) {
+        count = value;
+        counter.textContent = String(count);
+        counter.setAttribute("font-size", count > 99 ? "15" : "21");
+        // Announce the reader's own repetitions, not the automatic one.
+        if (used)
+          status.textContent =
+            count + (count === 1 ? " repetition" : " repetitions");
+      }
+      const clock = playback(
+        this,
+        1780,
+        (p, playing) => {
+          if (moving !== playing)
+            lift.setAttribute("aria-disabled", String(playing));
+          moving = playing;
+          // Slower on pickup, a short hold, then decelerate into contact.
+          const t = Math.min(1, p / 0.44, (1 - p) / 0.34);
+          const h = t * t * t * (10 - 15 * t + 6 * t * t);
+          mug.setAttribute(
+            "transform",
+            `translate(${-7 * h} ${-36 * h}) rotate(${-3 * h} 83 123)`,
+          );
+          shadow.setAttribute(
+            "transform",
+            `translate(${90 + 8 * h} 199) scale(${1 + 0.31 * h} ${1 + 0.57 * h})`,
+          );
+          shadow.setAttribute("opacity", String(1 - 0.65 * h));
+          ring.setAttribute("stroke-dashoffset", String(p > 0 ? 1 - p : 0));
+          if (p === 1) showCount(count + 1);
+        },
+        () => {
+          used = false;
+          origin = undefined;
+          showCount(0);
+        },
+      );
+      this.addEventListener("pointerdown", () => (used = true));
+      this.addEventListener("keydown", () => (used = true));
+      mug.onclick = () => {
+        if (!lifted) lift.click();
+      };
+      lift.onclick = () => {
+        if (!moving && origin === undefined) clock.seek(0, true);
+      };
+      // Drag directly with a mouse. On touch a tap runs the same cycle and a
+      // vertical swipe stays with the page.
+      mug.onpointerdown = (event) => {
+        lifted = false;
+        if (
+          moving ||
+          event.button !== 0 ||
+          event.pointerType !== "mouse" ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return;
+        mug.setPointerCapture(event.pointerId);
+        origin = event.clientY;
+        raised = 0;
+      };
+      mug.onpointermove = (event) => {
+        if (origin === undefined) return;
+        raised = Math.min(
+          1,
+          Math.max(
+            0,
+            ((origin - event.clientY) * 380) / (this.clientWidth * 36),
+          ),
+        );
+        if (raised === 1) lifted = true;
+        // Hold the count until release, even if the pointer is already back down.
+        clock.seek(lifted && raised > 0 ? 1 - 0.34 * raised : 0.44 * raised);
+      };
+      mug.onpointerup = () => {
+        if (origin === undefined) return;
+        origin = undefined;
+        if (lifted) clock.seek(1 - 0.34 * raised, raised > 0);
+        else if (raised > 0) clock.seek(0.44 * raised, true);
+      };
+      mug.onlostpointercapture = () => {
+        if (origin !== undefined) {
+          origin = undefined;
+          clock.seek(0);
+        }
+      };
+      reset.onclick = () => {
+        origin = undefined;
+        clock.seek(0);
+        showCount(0);
+      };
+      this.cleanup = clock.dispose;
+    }
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define("rehab-object", RehabObject);
+</script>
+<style>
+  rehab-object {
+    --copper: #c58263;
+    --copper-light: #f0b99b;
+    --copper-shade: #9b553d;
+    --copper-deep: #64382f;
+    --outline: #542c24;
+  }
+  :global(html[data-theme="dark"]) rehab-object {
+    --copper: #bd795b;
+    --copper-light: #ebb595;
+    --copper-shade: #914f3a;
+    --copper-deep: #593127;
+    --outline: #ce9073;
+  }
+  .mug text {
+    font-weight: 500;
+    fill: var(--dial);
+  }
+  [data-ready] .mug {
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-ready] .mug {
+      cursor: grab;
+    }
+    [data-ready] .mug:active {
+      cursor: grabbing;
+    }
+  }
+  .instrument-controls button:first-child {
+    color: var(--accent);
+  }
+</style>

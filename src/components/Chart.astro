@@ -1,0 +1,23 @@
+---
+import type { Chart } from "../lib/data";
+interface Props {
+  chart: Chart;
+}
+const { chart } = Astro.props;
+---
+
+<figure class="plot">
+  <figcaption class="measure">{chart.title}</figcaption>
+  <div class="series">
+    {chart.bars.map(({ label, score }, i) => (
+      <>
+        <span>{label}</span>
+        <i
+          aria-hidden="true"
+          style={`--size:${score}%;--color:var(--${i ? "trace-1" : "accent"})`}
+        />
+        <b>{score}%</b>
+      </>
+    ))}
+  </div>
+</figure>

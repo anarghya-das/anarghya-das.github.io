@@ -1,0 +1,91 @@
+:is(ear-listening, ear-signals, wrist-motion, rehab-object) {
+  display: block;
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  --metal-glint: #fff5d8;
+  --instrument-shadow: #47270f;
+  --glass: #112531;
+  --glass-edge: #385568;
+  --rim: #171918;
+  --dial: #f9ead4;
+  --needle: #ffac79;
+}
+html[data-theme="dark"]
+  :is(ear-listening, ear-signals, wrist-motion, rehab-object) {
+  --metal-glint: #ffeacf;
+  --instrument-shadow: #070503;
+  --glass: #182833;
+  --glass-edge: #465c67;
+  --rim: #12100f;
+  --dial: #f3e4ca;
+  --needle: #ffa16f;
+}
+:is(ear-listening, ear-signals, wrist-motion, rehab-object) > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+:is(ear-listening, ear-signals, wrist-motion, rehab-object) text {
+  font-family: var(--mono);
+  fill: var(--soft);
+}
+:where(ear-listening, ear-signals, wrist-motion, rehab-object)
+  .instrument-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 2cqw, 12px);
+  height: 44px;
+  white-space: nowrap;
+  font: 500 clamp(14px, 4cqw, 16px)/1.2 var(--sans);
+}
+:is(ear-listening, ear-signals, wrist-motion, rehab-object):not([data-ready])
+  .instrument-controls {
+  visibility: hidden;
+}
+:where(ear-listening, ear-signals, wrist-motion, rehab-object)
+  .instrument-controls
+  button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  height: 34px;
+  min-width: 32px;
+  padding: 0 clamp(10px, 3cqw, 17px);
+  border: var(--control);
+  border-radius: 99px;
+  color: var(--soft);
+}
+:where(ear-listening, ear-signals, wrist-motion, rehab-object)
+  .instrument-controls
+  button:is(:hover, [aria-pressed="true"]) {
+  border-color: currentColor;
+  color: var(--accent);
+}
+:where(ear-listening, ear-signals, wrist-motion, rehab-object)
+  .instrument-controls
+  button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+:where(ear-listening, ear-signals, wrist-motion, rehab-object)
+  .instrument-controls
+  svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.7;
+}
+@media print {
+  :where(ear-listening, ear-signals, wrist-motion, rehab-object)
+    .instrument-controls {
+    display: none;
+  }
+}

@@ -343,118 +343,96 @@
   }
 }
 
-/* Research on the homepage. Each area sits beside the work that supports it. */
+/* Research on the homepage. The first area leads. The others sit side by side. */
+.areas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font: 400 var(--body-size, 18px)/1.47 var(--sans);
+}
 .area {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  column-gap: 6.5%;
-  padding: clamp(28px, 4.2cqw, 48px) 0;
-  font: 400 var(--body-size, 18px)/1.45 var(--sans);
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: clamp(13px, 1.75cqw, 19px);
+  margin-top: clamp(26px, 3.4cqw, 40px);
 }
-.area + .area {
-  border-top: var(--rule-item);
+.area:first-child {
+  grid-column: 1/-1;
+  grid-row: auto;
+  grid-template: auto auto 1fr / minmax(0, 55fr) minmax(0, 45fr);
+  column-gap: 5%;
+  margin-top: clamp(8px, 1.2cqw, 14px);
+  padding-bottom: clamp(28px, 3.8cqw, 44px);
+  border-bottom: var(--rule-item);
 }
-.heading + .area {
-  padding-top: clamp(8px, 1.2cqw, 14px);
+.area:first-child figure {
+  grid-area: 1/2/-1;
+  align-self: center;
 }
-.area:last-child {
-  padding-bottom: 0;
+.area:nth-child(even) {
+  padding-right: clamp(20px, 3cqw, 34px);
 }
-.area :is(p, h3, h4, figure) {
+.area:nth-child(n + 3) {
+  padding-left: clamp(20px, 3cqw, 34px);
+  border-left: var(--rule-item);
+}
+.area :is(p, h3, figure, ul) {
   margin: 0;
-  text-wrap: pretty;
 }
-.area-why,
-.area-work {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: clamp(10px, 1.45cqw, 15px);
+.area-title a {
+  color: var(--accent);
+  font-weight: 600;
 }
-.area-why > svg {
-  width: clamp(58px, 7.5cqw, 75px);
+.area-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
-.area-why h3 {
-  font: 400 clamp(24px, 3.45cqw, 36px)/1.12 var(--serif);
+.area h3 {
+  margin-top: 0.22em;
+  font: 400 clamp(23px, 2.95cqw, 32px)/1.14 var(--serif);
   letter-spacing: -0.034em;
   text-wrap: balance;
 }
-.area-question {
-  font-weight: 550;
+.area:first-child h3 {
+  font-size: clamp(27px, 4.1cqw, 45px);
+  line-height: 1.08;
+}
+.area-text {
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.area .area-result {
+  margin-top: 0.6em;
   color: var(--ink);
-}
-.area-description {
-  color: var(--soft);
-}
-.area-more {
-  margin-top: 0.3em;
-  color: var(--accent);
-  font-weight: 550;
-  text-decoration: underline;
-  text-decoration-color: var(--link-line);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.26em;
-}
-.area-why:is(:hover, :focus-visible) h3 {
-  color: var(--accent);
-}
-.area-why:is(:hover, :focus-visible) .area-more {
-  text-decoration-color: currentColor;
-}
-.area-work > * {
-  width: 100%;
-}
-.area figure {
-  margin: 0.35em 0;
-}
-.area .plate {
-  display: block;
-  background: white;
-  border: var(--control);
-}
-.area .plate img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 15rem;
-  object-fit: cover;
-  object-position: 50% 92%;
-}
-.area figcaption {
-  margin-top: 0.65em;
-  color: var(--soft);
-  font-size: clamp(13px, 1.58cqw, 15px);
-  line-height: 1.35;
-}
-.area h4 {
-  font: 500 clamp(15px, 1.83cqw, 18px)/1.29 var(--sans);
-}
-.area .authors {
-  margin-top: 5px;
-  color: var(--soft);
-  font-size: clamp(14px, 1.52cqw, 15px);
-  line-height: 1.37;
-}
-.area-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.7em clamp(16px, 2.1cqw, 23px);
-  margin-top: 0.2em;
-  color: var(--accent);
-  font-size: clamp(15px, 1.8cqw, 17px);
   font-weight: 500;
 }
-.area-links a:first-child {
-  padding: 0.5em 1.15em;
-  border-radius: 5em;
-  background: var(--accent);
-  color: var(--sheet, var(--paper));
-  font-weight: 600;
+/* A chip names one example of selected work. It has a fill and no outline. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
 }
-.area :is(h4, .area-links) a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.chips a {
+  display: block;
+  padding: 0.33em 0.85em;
+  border-radius: 5em;
+  background: var(--chip);
+  color: var(--ink);
+  font-size: clamp(14px, 1.55cqw, 16px);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.chips a:hover {
+  background: var(--chip-hover);
+  color: var(--accent);
+}
+.chips time {
+  margin-left: 0.2em;
+  color: var(--accent);
+  font: 500 0.84em var(--mono);
 }
 .plot {
   font-family: var(--sans);
@@ -493,21 +471,20 @@
   color: var(--ink);
 }
 @container (max-width:610px) {
-  .area {
+  .areas {
     display: block;
   }
-  .area-why {
-    display: grid;
-    grid-template-columns: 46px 1fr;
-    align-items: center;
-    column-gap: 14px;
-    margin-bottom: 26px;
+  .area:nth-child(n) {
+    display: flex;
+    flex-direction: column;
+    padding-inline: 0;
+    border-left: 0;
   }
-  .area-why > svg {
-    width: 46px;
+  .area:first-child figure {
+    align-self: stretch;
   }
-  .area-why > :not(svg, h3) {
-    grid-column: 1/-1;
-    justify-self: start;
+  .area + .area + .area {
+    padding-top: 26px;
+    border-top: var(--rule-item);
   }
 }

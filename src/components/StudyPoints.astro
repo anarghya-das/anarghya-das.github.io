@@ -1,0 +1,28 @@
+---
+import Chart from "./Chart.astro";
+import type { Study } from "../lib/data";
+interface Props {
+  study: Study;
+  // A highlight draws its chart beside the text.
+  chart?: boolean;
+}
+const { study, chart = true } = Astro.props;
+---
+
+<dl class="study-points">
+  <div>
+    <dt>Motivation</dt>
+    <dd>{study.motivation}</dd>
+  </div>
+  <div>
+    <dt>Results</dt>
+    <dd>
+      {study.results}
+      {chart && study.chart && <Chart chart={study.chart} />}
+    </dd>
+  </div>
+  <div>
+    <dt>Impact</dt>
+    <dd>{study.impact}</dd>
+  </div>
+</dl>
