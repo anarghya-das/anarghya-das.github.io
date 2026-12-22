@@ -26,6 +26,11 @@ export default defineConfig({
   build: { format: "directory" },
   // Keep drafts out of Vite's import graph, including their scripts and media.
   vite: {
+    define: {
+      __WEBSITE_DATA_URL__: JSON.stringify(
+        new URL("./data/", import.meta.url).href,
+      ),
+    },
     plugins: [
       {
         name: "portfolio-data-reload",

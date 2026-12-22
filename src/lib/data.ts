@@ -4,8 +4,14 @@ import { z } from "zod";
 
 const text = z.string().trim().min(1);
 const id = text.regex(/^[a-z0-9-]+$/);
+// Astro relocates this module during prerendering. Direct scripts run from src/lib.
+declare const __WEBSITE_DATA_URL__: string;
+const dataDir =
+  typeof __WEBSITE_DATA_URL__ === "undefined"
+    ? new URL("../../data/", import.meta.url)
+    : __WEBSITE_DATA_URL__;
 const data = (name: string) =>
-  parse(readFileSync("data/" + name + ".yaml", "utf8"));
+  parse(readFileSync(new URL(name + ".yaml", dataDir), "utf8"));
 const contact = z.object({
   name: text,
   email_academic: z.email(),

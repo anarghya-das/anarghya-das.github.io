@@ -24,7 +24,7 @@ Use `bun run build:preview` to copy a fresh production build to `out/` for local
 
 - `src/` contains the Astro application, components, layouts, styles, browser scripts, assets and editorial content.
 - `scripts/` contains build, editorial, test and verification tools.
-- `data/`, `figures/`, `papers/` and `downloads/` hold portfolio exports and research source files shared with the parent portfolio repository. Keep these at the root so its sync and build workflows continue to work.
+- `data/`, `figures/`, `papers/` and `downloads/` contain the complete public inputs. A separate export step updates these tracked copies. Website scripts and Astro read the local files even when the site is checked out independently.
 - `designs/` contains optional standalone visual studies used by the local concepts preview.
 - Astro's `publicDir` is generated into the ignored `.assets/` or `.review-assets/` directory. The asset script recreates these directories before development and builds, keeping generated files separate from the source tree.
 
