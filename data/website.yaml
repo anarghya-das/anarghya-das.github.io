@@ -1,5 +1,5 @@
 tagline: Wearable Sensing and AI for Digital Health
-intro: I’m an applied research scientist turning signals from the brain and body into health tools for home and clinic. I work on every step, from wearable sensors, signal processing and AI models to studies with patients and clinicians, so that promising prototypes reach the people who need them.
+intro: I’m an applied research scientist with a Ph.D. in Computer Science, working on brain-computer interfaces and wearable health sensing. I combine signal processing, AI models and studies with patients and clinicians to turn lab prototypes into tools people can use at home and in the clinic.
 chapter_signal:
   paper: scirep-2026
   credit: Das et al., Figure 2a
@@ -33,7 +33,8 @@ interpretation:
 #   selected lists the chips. A study opens on Research. A paper opens on Publications.
 # Every study has a goal, motivation, results and impact. Write possible impact as could.
 # project names a record in engineering or projects. Without one, give an id, a title and any papers.
-# recording adds an interactive figure of the signal to a study on Research.
+# figure uses figures/<study-id>.png and credit cites its paper. screens lists app screens in figures/.
+# recording adds an interactive figure to a study on Research. chart adds scores in percent, ours first.
 # formerly keeps an old link to a merged area or study working.
 research_areas:
   - id: neurotechnology
@@ -75,8 +76,7 @@ research_areas:
           visual: ear-signals
           credit: { paper: scirep-2026, panel: Fig. 2a }
         figure:
-          paper: scirep-2026
-          panel: Fig. 1a–b
+          credit: { paper: scirep-2026, panel: Fig. 1a–b }
           alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
       - project: eeg-compression
         title: Learning from compressed EEG
@@ -136,6 +136,7 @@ research_areas:
             - { label: Baseline 1, score: 94.87 }
             - { label: Baseline 2, score: 90.84 }
             - { label: Baseline CNN, score: 67.06 }
+          credit: { paper: jmir-2025, panel: Fig. 7 }
       - project: stridesense
         title: StrideSense smart shoes
         goal: Can a pair of shoes show how someone walks?
@@ -169,10 +170,13 @@ research_areas:
         motivation: Recovery after a stroke depends on steady practice. Most of it has to happen at home, where no therapist is watching.
         results: A phone inside a 3D-printed mug or bowl tracks each repetition and gives feedback. The work builds on earlier studies at UB. In our study, 19 clinicians and 12 patient advocates tried the system. In a separate design study, 22 community consultants reviewed it, and their feedback led to changes such as tilting the bowl holder from 90° to 45°.
         impact: mRehab could help people keep up their exercises at home. A $750,000 federal grant to Georgia State University and UB supports the next stage, including a comparison with a commercial system.
-        figure:
-          paper: mobicom-2026-demo
-          panel: Fig. 1
-          alt: The mRehab smartphone, mug, bowl, and portable kit.
+        recording:
+          visual: rehab-object
+          credit: { paper: mobicom-2026-demo, panel: Fig. 1 }
+        screens:
+          - { image: mrehab-home, alt: Home screen with a button to begin today’s session }
+          - { image: mrehab-exercises, alt: List of exercises with the mug and the bowl }
+          - { image: mrehab-progress, alt: Repetitions completed over a week }
       - id: clinical-ai-safety
         title: Clinical AI safety
         papers: [humansys-2026-safety]

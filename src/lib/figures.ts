@@ -1,11 +1,15 @@
 import type { ImageMetadata } from "astro";
 import mindvoice from "../../figures/mindvoice.png";
-import mrehab from "../../figures/mrehab.png";
+import mrehabExercises from "../../figures/mrehab-exercises.png";
+import mrehabHome from "../../figures/mrehab-home.png";
+import mrehabProgress from "../../figures/mrehab-progress.png";
 import synapse from "../../figures/synapse.png";
 
 const figures = new Map<string, ImageMetadata>([
   ["mindvoice", mindvoice],
-  ["mrehab", mrehab],
+  ["mrehab-exercises", mrehabExercises],
+  ["mrehab-home", mrehabHome],
+  ["mrehab-progress", mrehabProgress],
   ["synapse", synapse],
 ]);
 export function figureImage(id: string) {

@@ -1,0 +1,35 @@
+---
+import { Image } from "astro:assets";
+import type { Study } from "../lib/data";
+import { figureImage } from "../lib/figures";
+import { path } from "../lib/urls";
+interface Props {
+  study: Study;
+}
+const { title, screens } = Astro.props.study;
+---
+
+{screens && (
+  <figure class="screens">
+    <ul tabindex="0" aria-label={"App screens for " + title}>
+      {screens.map(({ image, alt }) => (
+        <li>
+          <a
+            href={path("figures/" + image + ".png")}
+            target="_blank"
+            rel="noopener"
+          >
+            <Image
+              src={figureImage(image)}
+              alt={alt}
+              loading="lazy"
+              width={480}
+              format="webp"
+              quality={90}
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </figure>
+)}

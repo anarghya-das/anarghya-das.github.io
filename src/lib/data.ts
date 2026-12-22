@@ -102,16 +102,17 @@ const projectInfo = z.object({
   related_publications: z.array(text).optional(),
   benchmark: z.object({ event: text, url: z.url() }).optional(),
 });
+// The paper and panel behind a figure. The footer credits them together.
+const credit = z.object({ paper: id, panel: text });
+export type Credit = z.infer<typeof credit>;
 const chart = z.object({
   title: text,
   bars: z
     .array(z.object({ label: text, score: z.number().min(0).max(100) }))
     .nonempty(),
+  credit: credit.optional(),
 });
 export type Chart = z.infer<typeof chart>;
-// The paper and panel behind a figure. The footer credits them together.
-const credit = z.object({ paper: id, panel: text });
-export type Credit = z.infer<typeof credit>;
 // An interactive figure with the paper behind it.
 const visual = z.object({
   visual: z.enum([
@@ -138,7 +139,17 @@ const study = z
     impact: text,
     chart: chart.optional(),
     recording: visual.optional(),
-    figure: credit.extend({ alt: text }).optional(),
+    figure: z
+      .object({
+        alt: text,
+        credit: credit.optional(),
+      })
+      .optional(),
+    // App screens in figures/, in the order a person sees them.
+    screens: z
+      .array(z.object({ image: id, alt: text }))
+      .nonempty()
+      .optional(),
   })
   .transform((item) => {
     const project = item.project
@@ -155,7 +166,7 @@ const study = z
         (project && p.status !== "submitted" && p.project === id),
     );
     // Lead with the figure source or the first paper chosen for the study.
-    const primary = item.figure?.paper ?? related[0];
+    const primary = item.figure?.credit?.paper ?? related[0];
     if (primary) {
       const index = links.findIndex((paper) => paper.id === primary);
       if (index < 0) throw Error("Missing primary publication for " + id);

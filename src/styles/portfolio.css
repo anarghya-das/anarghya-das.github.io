@@ -710,7 +710,7 @@ nav [aria-current] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1.5em 5%;
-  align-items: center;
+  align-items: start;
   padding: clamp(26px, 3.6cqw, 42px) 0;
   font-size: var(--body-size);
   line-height: 1.5;
@@ -735,6 +735,25 @@ nav [aria-current] {
 }
 .highlight-figure > figure + figure {
   margin-top: 1.6em;
+}
+/* App screens fill a row. On a phone they keep a readable size and swipe. */
+.screens ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.screens a {
+  display: block;
+  cursor: zoom-in;
+}
+.screens img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .study-row {
   border-top: var(--rule-item);
@@ -801,6 +820,17 @@ nav [aria-current] {
 @container (max-width:550px) {
   .highlight {
     display: block;
+  }
+  .screens ul {
+    grid-auto-columns: 42%;
+    gap: 14px;
+    margin-right: calc(-1 * clamp(20px, 5vw, 52px));
+    padding: 0 20px 6px 0;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .screens li {
+    scroll-snap-align: start;
   }
   .highlight-figure {
     margin: 1.8em 0 0.6em;

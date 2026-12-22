@@ -100,10 +100,13 @@ await writeFile(
   Buffer.concat([icoHeader, ...icoFrames.map((f) => f.data)]),
 );
 await copyFile("downloads/anarghya_cv.pdf", join(out, "anarghya_cv.pdf"));
-for (const { id, figure } of featured) {
-  if (!figure) continue;
-  const source = "figures/" + id + ".png";
-  await copyFile(source, join(out, source));
+for (const { id, figure, screens = [] } of featured) {
+  const images = screens.map(({ image }) => image);
+  if (figure) images.push(id);
+  for (const image of images) {
+    const source = "figures/" + image + ".png";
+    await copyFile(source, join(out, source));
+  }
 }
 await mkdir(join(out, "uploads"));
 for (const file of images) {

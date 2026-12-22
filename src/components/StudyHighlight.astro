@@ -3,6 +3,7 @@ import Chart from "./Chart.astro";
 import ResearchFigure from "./ResearchFigure.astro";
 import StudyFigure from "./StudyFigure.astro";
 import StudyLinks from "./StudyLinks.astro";
+import StudyScreens from "./StudyScreens.astro";
 import StudyPoints from "./StudyPoints.astro";
 import type { Study } from "../lib/data";
 interface Props {
@@ -22,7 +23,8 @@ const { id, title, goal, formerly, recording, chart } = study;
   </div>
   <div class="highlight-figure">
     {recording && <ResearchFigure figure={recording} />}
-    {chart && <Chart chart={chart} />}
     <StudyFigure study={study} />
+    <StudyScreens study={study} />
+    {chart && <Chart chart={chart} />}
   </div>
 </section>
