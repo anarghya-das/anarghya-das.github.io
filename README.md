@@ -24,7 +24,7 @@ Use `bun run build:preview` to copy a fresh production build to `out/` for local
 
 - `src/` contains the Astro application, components, layouts, styles, browser scripts, assets and editorial content.
 - `scripts/` contains build, editorial, test and verification tools.
-- `data/`, `figures/`, `papers/` and `downloads/` hold portfolio exports and research source files shared with the parent portfolio repository. Keep these at the root so its sync and build workflows continue to work.
+- `data/`, `figures/`, `papers/` and `downloads/` contain the complete public inputs. A separate export step updates these tracked copies. Website scripts and Astro read the local files even when the site is checked out independently.
 - `designs/` contains optional standalone visual studies used by the local concepts preview.
 - Astro's `publicDir` is generated into the ignored `.assets/` or `.review-assets/` directory. The asset script recreates these directories before development and builds, keeping generated files separate from the source tree.
 
@@ -97,7 +97,7 @@ The portfolio workspace can export the professional records and documents here. 
 
 The Sense2Quit comparison on Home redraws the x-axis gyroscope traces from [Das et al., Figure 10](https://www.jmir.org/2025/1/e67186/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Run `uv run figures/extract-gestures.py` to refresh `figures/gestures.json`. The script calibrates each panel from its tick marks. The plotted points approximate the published lines. The build uses no participant recordings.
 
-Run `bun run preview:concepts` to compare Lead story, Body map and Quick scan at `out/research-views.html`. These optional homepage layouts use `research_views` in `data/website.yaml`. The comparison stays out of both release builds.
+Run `bun run preview:concepts` to compare Lead story, Body map and Quick scan at `out/research-views.html`. These optional homepage layouts use `research_views` in `data/research-preview.yaml`. That file holds the comparison text and gesture captions specific to this design. The comparison stays out of both release builds.
 
 The original comparison in `designs/index.html` is a separate design study. To compare the Weave and Field animations, use the optional concepts build. It creates an optional `out/studies.html` with the same homepage content. The main site shows Signals in Flight beside the introduction and shows scroll progress under the navigation. Edit the explanations in `data/website.yaml` and rebuild both pages to refresh the comparison.
 

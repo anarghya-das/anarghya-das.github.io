@@ -4,8 +4,14 @@ import { z } from "zod";
 
 const text = z.string().trim().min(1);
 const id = text.regex(/^[a-z0-9-]+$/);
+// Astro relocates this module during prerendering. Direct scripts run from src/lib.
+declare const __WEBSITE_DATA_URL__: string;
+const dataDir =
+  typeof __WEBSITE_DATA_URL__ === "undefined"
+    ? new URL("../../data/", import.meta.url)
+    : __WEBSITE_DATA_URL__;
 const data = (name: string) =>
-  parse(readFileSync("data/" + name + ".yaml", "utf8"));
+  parse(readFileSync(new URL(name + ".yaml", dataDir), "utf8"));
 const contact = z.object({
   name: text,
   email_academic: z.email(),
@@ -23,7 +29,8 @@ export const role = z
     ),
   );
 export const affiliation = role.institution.split(" (")[0];
-export const site = data("website");
+const { gesture_comparison, research_views } = data("research-preview");
+export const site = { ...data("website"), gesture_comparison, research_views };
 export const listener = site.flight_studies.find(
   (work: { id: string }) => work.id === "listener",
 );
@@ -173,7 +180,7 @@ export const researchAreas = z
         id,
         title: text,
         illustration: z.enum(["ear", "brain", "watch", "person"]),
-        question: text,
+        hook: text,
         description: text,
         selected_publications: z.array(id).nonempty(),
         studies: z.array(study).nonempty(),
@@ -187,7 +194,14 @@ export const researchAreas = z
             );
           return paper;
         });
-        return { ...area, selected };
+        return {
+          ...area,
+          question: area.hook,
+          illustration: area.studies.some((study) => study.id === "synapse")
+            ? ("ear" as const)
+            : area.illustration,
+          selected,
+        };
       }),
   )
   .nonempty()

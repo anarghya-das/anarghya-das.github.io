@@ -1,0 +1,37 @@
+# Homepage design settings kept separate from the shared records.
+gesture_comparison:
+  paper: jmir-2025
+  source: https://www.jmir.org/2025/1/e67186/
+  copyright: © Anarghya Das, Juntao Feng, Maeve Brin, Patricia Cioe, Rebecca Schnall, Ming-Chun Huang and Wenyao Xu.
+  published: May 20, 2025
+  drinking: The two traces start far apart. Just after four seconds, they almost overlap.
+  eating: The eating trace has four sharp peaks. The smoking trace rises and falls more gradually.
+  yawning: After an initial drop, the yawning trace stays nearly flat while the smoking trace keeps changing.
+
+# Optional homepage comparison in designs/research-views.html.
+research_views:
+  hearing:
+    area: wearable-mobile-health
+    summary: "For people with hyperacusis, everyday sounds can be painful. We recorded brain activity around the ears of 34 adults. The groups with and without hyperacusis differed even before speech began."
+    finding: "In 34 adults, ear-EEG differed between listeners with and without hyperacusis before speech began."
+    detail: "Our electrodes fit under headphones. We saw a difference in signal power as speech began. A similar pattern appeared during the silent half-second before it, leaving the cause open."
+    value: "0.5 s"
+    unit: "before speech"
+    followup: "Can we attribute the difference to sound alone?"
+  decoding:
+    area: neurotechnology
+    question: "Can a brain interface skip the practice run?"
+    summary: "We used four seconds of EEG to distinguish imagined movement, mental subtraction and word association without labeled calibration data."
+    finding: "We decoded three mental tasks from four seconds of EEG without labeled calibration data."
+    detail: "We fine-tuned the REVE foundation model and combined it with two other EEG models. We tested the decoder on new people and later sessions from familiar participants. Our entry tied for the 14th-highest score among 309 entries on the provisional leaderboard."
+    value: "83.7%"
+    unit: "balanced accuracy"
+    rank: "14th"
+  wearables:
+    area: human-centered-ai
+    summary: "A watch senses how your wrist moves. It can’t see what’s in your hand. We trained Sense2Quit to tell smoking apart from 15 other activities."
+    finding: "We tested Sense2Quit on 30 people, one new wearer at a time, to distinguish smoking from 15 other activities."
+    detail: "Everyday gestures triggered false alerts in our pilot. We trained on 29 people and tested on the person we left out. We repeated this for all 30 participants."
+    value: "86%"
+    unit: "average accuracy"
+    result: "Accuracy averaged 86% across 30 people, each tested as a new wearer."

@@ -1,17 +1,43 @@
 tagline: Wearable Sensing and AI for Digital Health
 intro: I’m an applied research scientist specializing in non-invasive brain-computer interfaces, wearable sensing, and machine learning for digital health. I develop smart health technologies from custom sensing hardware to clinical validation, working with clinicians and researchers to translate laboratory prototypes into practical healthcare solutions.
+selected_publications:
+  - paper: scirep-2026
+    project: synapse
+    question: Can sensors around the ear record brain activity during listening tasks?
+    finding: We recorded brain activity in 34 adults. Signal quality was similar for the 21 participants with hyperacusis and the 13 without it.
+    chart: setup
+  - paper: jbhi-2025
+    project: mindvoice
+    question: How well does speech recognition hold up in noise?
+    finding: NeuroSpeech combined EEG and audio. With added noise, it reached an F1 score of 0.92 on Spanish commands and vowels and 0.70 on English phonemes and words.
+    chart: speech
+    scores:
+      - { label: Spanish, clean: 0.986, noisy: 0.920 }
+      - { label: English, clean: 0.837, noisy: 0.700 }
+  - paper: jmir-2025
+    project: sense2quit
+    question: Can a smartwatch tell smoking from eating or drinking?
+    finding: In a study with 30 participants, Sense2Quit distinguished smoking from 15 similar hand movements with an F1 score of 97.52%.
+    chart: smoking
+    scores:
+      - { label: Sense2Quit, score: 97.52 }
+      - { label: Baseline 1, score: 94.87 }
+      - { label: Baseline 2, score: 90.84 }
+      - { label: Baseline CNN, score: 67.06 }
+  - paper: bsn-2023
+    question: Can a model learn directly from compressed EEG?
+    finding: We trained a model without reconstructing the original signals. On a typing task with one participant, two compression settings gave the same 17.86% error rate.
+    chart: compression
+    settings:
+      - { factor: 0.01, error: 34.52 }
+      - { factor: 0.09, error: 29.76 }
+      - { factor: 0.24, error: 25 }
+      - { factor: 0.38, error: 17.86 }
+      - { factor: 0.75, error: 17.86 }
 chapter_signal:
   paper: scirep-2026
   credit: Das et al., Figure 2a
   description: Four electrodes around the left ear recorded this trial during our Aversive Sound Test. The shaded interval marks the five seconds when the sound played.
-gesture_comparison:
-  paper: jmir-2025
-  source: https://www.jmir.org/2025/1/e67186/
-  copyright: © Anarghya Das, Juntao Feng, Maeve Brin, Patricia Cioe, Rebecca Schnall, Ming-Chun Huang and Wenyao Xu.
-  published: May 20, 2025
-  drinking: The two traces start far apart. Just after four seconds, they almost overlap.
-  eating: The eating trace has four sharp peaks. The smoking trace rises and falls more gradually.
-  yawning: After an initial drop, the yawning trace stays nearly flat while the smoking trace keeps changing.
 research_intro: We use ear-EEG to study why everyday sounds can become uncomfortable. We also study how brain and motion signals can help people communicate and recover movement after a stroke.
 contact: I’d love to hear from teams studying hearing, neural decoding and wearable sensing.
 interpretation:
@@ -33,8 +59,8 @@ interpretation:
 research_areas:
   - id: wearable-mobile-health
     title: Hearing and hyperacusis
-    illustration: ear
-    question: What did we pick up in half a second of silence?
+    illustration: person
+    hook: What did we pick up in half a second of silence?
     description: Everyday sounds can be painful for people with hyperacusis. We recorded brain activity around the ears of 34 adults, 21 with hyperacusis and 13 without. The groups showed different patterns as speech began. But we saw a similar difference in the silence just before it. What could explain that?
     selected_publications: [scirep-2026]
     studies:
@@ -51,7 +77,7 @@ research_areas:
   - id: neurotechnology
     title: Neural decoding
     illustration: brain
-    question: Can a brain interface work without a practice run?
+    hook: Can a brain interface work without a practice run?
     description: We train EEG foundation models to work across people and recording sessions. In a blind test, our decoder distinguished imagined movement, mental subtraction and word association from four seconds of EEG at a time, without labeled calibration data.
     selected_publications: [jbhi-2025, bsn-2023]
     studies:
@@ -73,7 +99,7 @@ research_areas:
   - id: human-centered-ai
     title: Wearable and digital health
     illustration: watch
-    question: Can a watch tell a puff from a sip?
+    hook: Can a watch tell a puff from a sip?
     description: Both gestures bring a hand to the mouth. We trained Sense2Quit to tell smoking apart from 15 other activities using wrist motion alone. When we tested the model on one new wearer at a time, it averaged 86% accuracy.
     selected_publications: [jmir-2025]
     studies:
@@ -114,33 +140,6 @@ open_research:
   - paper: information-2026
     title: Comparing speech models across languages
     description: We evaluated a benchmark of eight speech encoders on 2,064 recordings in three languages. The five strongest models were statistically indistinguishable on macro-F1.
-# Optional homepage comparison in designs/research-views.html.
-research_views:
-  hearing:
-    area: wearable-mobile-health
-    summary: "For people with hyperacusis, everyday sounds can be painful. We recorded brain activity around the ears of 34 adults. The groups with and without hyperacusis differed even before speech began."
-    finding: "In 34 adults, ear-EEG differed between listeners with and without hyperacusis before speech began."
-    detail: "Our electrodes fit under headphones. We saw a difference in signal power as speech began. A similar pattern appeared during the silent half-second before it, leaving the cause open."
-    value: "0.5 s"
-    unit: "before speech"
-    followup: "Can we attribute the difference to sound alone?"
-  decoding:
-    area: neurotechnology
-    question: "Can a brain interface skip the practice run?"
-    summary: "We used four seconds of EEG to distinguish imagined movement, mental subtraction and word association without labeled calibration data."
-    finding: "We decoded three mental tasks from four seconds of EEG without labeled calibration data."
-    detail: "We fine-tuned the REVE foundation model and combined it with two other EEG models. We tested the decoder on new people and later sessions from familiar participants. Our entry tied for the 14th-highest score among 309 entries on the provisional leaderboard."
-    value: "83.7%"
-    unit: "balanced accuracy"
-    rank: "14th"
-  wearables:
-    area: human-centered-ai
-    summary: "A watch senses how your wrist moves. It can’t see what’s in your hand. We trained Sense2Quit to tell smoking apart from 15 other activities."
-    finding: "We tested Sense2Quit on 30 people, one new wearer at a time, to distinguish smoking from 15 other activities."
-    detail: "Everyday gestures triggered false alerts in our pilot. We trained on 29 people and tested on the person we left out. We repeated this for all 30 participants."
-    value: "86%"
-    unit: "average accuracy"
-    result: "Accuracy averaged 86% across 30 people, each tested as a new wearer."
 # Optional visual concepts for designs/studies.js.
 art_studies:
   - name: Weave
