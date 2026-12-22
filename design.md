@@ -7,7 +7,7 @@ The site should feel like a quiet research journal. A visitor should be able to 
 - On the homepage, show the name once in the introduction and accent the final period. Keep the portrait circular, in full color and separate from the artwork.
 - Keep the [AD mark](src/components/HomeMark.astro) at the top left of every page, including articles. It stays visible while scrolling. On Home it links to the top. On other pages it links to Home. Keep the full name in the accessible link label only within the header. On narrow screens the mark and theme toggle share the first row, with navigation below.
 - A copper pulse crosses the brain outline and travels along five decorative EEG traces. Twelve samples form the initials AD. Play once on arrival or reload, hold the initials across internal navigation, and replay on hover or keyboard focus. With reduced motion, show the finished mark.
-- Use one continuous page surface. Separate entries with a thin rule and whitespace. Reserve outlined pills for actions and rounded panels for things that need a boundary, such as code and the artwork note.
+- Use one continuous page surface. Separate entries with whitespace and the two lines in [Lines, links and controls](#lines-links-and-controls). Reserve rounded panels for things that need a boundary, such as code and the artwork note.
 - Keep links descriptive. Use “See how it was created” for the animation and “Explore research” for the project list. Omit trailing arrows.
 
 ## Light and Charcoal
@@ -51,6 +51,25 @@ Use the available CSS width and respect the reader’s zoom. On screen, center t
 
 The homepage gives 56% of the introduction to text and 44% to the artwork. At 820 px of container width, the five contact links switch to a compact grid. At 550 px, the introduction stacks with the artwork below the text.
 
+## Lines, links and controls
+
+Each mark has one meaning on every page. The values live at the top of [portfolio.css](src/styles/portfolio.css). Use the variables and never write a new border by hand. `bun test scripts/*.test.mjs` fails when a stylesheet does.
+
+| Mark | Meaning | Where |
+| --- | --- | --- |
+| `--rule-section`, 2 px ink | A new section starts here | Above the title of every `.part` and above Get in touch. The title follows close below. |
+| `--rule-item`, 1 px gray | These are separate items of the same kind | Between two entries in a list. Vertical between columns that sit side by side. |
+| `--control`, outlined pill | Press this to change what you see or to act | Search field, filters, explanation levels and contact buttons. The selected pill turns copper with a light fill. |
+| `--link-line`, copper text or underline | This takes you somewhere | Links in text, records and the On this page row. |
+
+- Draw item lines only between entries. Leave the space under a title, above the first entry, below the last entry and inside an entry free of lines.
+- Give every section the same line and the same title size. Weight comes from order, never from a special color.
+- Use whitespace for any other grouping. If a new line fits neither meaning, add space.
+- Put search and filters directly under the title of the list they change. On Publications they sit above both lists because they change both.
+- Start the row of section links with the label On this page, using [Jump](src/components/Jump.astro). Use it on pages whose sections hold different things, currently Research and Recognition.
+- Keep underlines copper. A gray underline reads as a divider.
+- The header keeps one gray line that fills with copper as the page scrolls. A footer that holds only a Home link uses the same gray line.
+
 ## CV and résumés
 
 Keep one CV link in every contact row. Clicking it opens `anarghya_cv.pdf` in a new tab (`target="_blank"`, no `download` attribute) so visitors can read or download it using their browser's PDF viewer.
@@ -68,10 +87,11 @@ Generate `favicon.png` (64 by 64 circular crop), `favicon.ico` (16 and 32 pixel 
 - **Home** leads with identity, research interests and Scholar, Email, CV, GitHub and LinkedIn. Follow with three research areas, selected publications and the latest post. Preserve the order in `selected_publications` and label the archive link “View all” without a count. End with the Get in touch text and Back to top. Keep the five contact links only in the introduction on Home. On Research, Publications and Recognition, show them under the contact text. Align the paragraph’s right edge with the LinkedIn button at every screen size.
 - **Research areas** uses three equal columns with copper icons, balanced serif titles, a question, a short description and an aligned “Explore projects” link. The entire column opens the matching section of Research. Stack the columns at 630 px of content width. Keep figures on the Research page.
 - **Research** groups projects under the same area headings and icons as Home. Preserve project anchors when changing display names. Show related publications by default. Give each project a question, an objective, a figure when useful and links to related work. Distinguish what the study found from what remains uncertain.
-- **Grants** closes Research with a copper rule and a dedicated jump link. Pair research grants in two columns, stacked below 630 px. Link each grant and its project in both directions. List conference travel separately below, newest first within each group.
+- **Grants** closes Research. Pair research grants in two columns, stacked below 630 px. Link each grant and its project in both directions. List conference travel separately below, newest first within each group.
 - **Selected publications** on Home pair each question and finding with a credited figure or a chart drawn from the paper. Stack the figure below the text at 610 px of content width. Keep the title, authors, PDF, project or code link and archive citation together below the finding. Store the summaries and chart values in `selected_publications`.
-- **Publications** uses one unboxed row per paper, separated by fine rules. Set the full venue in copper Source Sans 3 on the left and the year in copper IBM Plex Mono on the right. Follow with the linked serif title, a muted author line with Anarghya Das in bold copper, and understated PDF and Publisher links where available. Show manuscripts under review first in the archive, newest first. Use an initially expanded “Manuscripts Under Review” disclosure with a copper chevron above a fixed “Published Works” section. Count matching records in each heading and hide empty groups. Keep submissions in their usual category filters and omit citation controls. Leave other rows icon-free. Keep awards, filters, Copy reference and Copy BibTeX in the archive. Show selectable text if clipboard access fails. Publications, Recognition and Research include Get in touch.
-- **Recognition** uses the same rows and search controls as Publications. Show the category on the left and the year on the right above each serif title. Keep descriptions muted and links below the description. List entries newest first. Let readers filter by Awards or Honors and search within the results. Link to Grants from the heading and forward previous grant bookmarks to Research.
+- **Publications** uses one unboxed row per paper. Set the full venue in copper Source Sans 3 on the left and the year in copper IBM Plex Mono on the right. Follow with the linked serif title, a muted author line with Anarghya Das in bold copper, and understated PDF and Publisher links where available. Show manuscripts under review first in the archive, newest first. Use an initially expanded “Manuscripts Under Review” disclosure with a copper chevron above a fixed “Published Works” section. Count matching records in each heading and hide empty groups. Keep submissions in their usual category filters and omit citation controls. Leave other rows icon-free. Keep awards, filters, Copy reference and Copy BibTeX in the archive. Show selectable text if clipboard access fails. Publications, Recognition and Research include Get in touch.
+- **Recognition** uses the same rows and search controls as Publications. Show the category on the left and the year on the right above each serif title. Keep descriptions muted and links below the description. List entries newest first. Let readers filter by Awards or Honors and search within the results. Link to Awards and honors and In the news from the On this page row. Keep the search and filters inside Awards and honors. Leave Grants to Research, and keep forwarding previous grant bookmarks there.
+- **In the news** closes Recognition and reads like a newspaper front page. The newest story leads just below section-title size, with a serif pull quote beside it when the record has one. Earlier stories follow in three columns, stacked below 630 px. Set the outlet in copper Source Sans 3 and the date in IBM Plex Mono. Follow with the linked serif headline, one muted sentence and a link to the project on Research when it appears there. Keep the original headline wording. Use type only, because the outlets own their photographs. Search and filters apply to awards and honors.
 - **Blog** uses an [illustrated feature](src/components/Teaser.astro). Home shows only the latest post and a “View all” link. The Blog page lists all published posts. Pair each headline and summary with a static illustration on the right, stacked above the text on small screens. Use a single copper category label from the post’s `topic` field, a serif headline, a short summary and a quiet date beside the reading links. The headline, text and artwork open the article. Retain direct links to every available level on multilevel posts. The [illustrations](src/components/StoryArt.astro) are decorative drawings. They contain no recordings. An uploaded cover takes precedence. New posts without custom artwork use a wave illustration. Each article has its own URL. Use Everyday, Engineering and Research levels when each adds a distinct explanation. [Sharing controls](src/components/Share.astro) preserve the selected level. The blog and article footers contain only Home.
 
 The [book-cover study](designs/blog-covers.css) is reserved for a future homepage featuring multiple posts. Run `bun run preview:concepts` to generate `out/blog-covers.html#book-covers` from up to three recent posts. It stays out of both production builds.
@@ -104,6 +124,7 @@ When introducing another data-driven visual, explain what was measured, what was
 - Navigate by keyboard. Keep the 2 px focus outline, label icon buttons and pair color changes with a visible or programmatic state.
 - Switch themes during playback and while paused. Check the trace colors, information panel, code blocks and saved preference after reload.
 - Test reduced motion and confirm the article still reads in order with JavaScript disabled.
+- Open the Audit panel in the Astro dev toolbar on every page and resolve its suggestions.
 - Run `bun run check`, `bun test scripts/*.test.mjs`, and `bun run build:sites`. See the [project README](README.md) for preview instructions.
 
 After publishing, fetch the pages, downloads and preview images from GitHub Pages and Buffalo separately. Check the response bodies against the release. An HTTP 200 response with an empty body fails verification.

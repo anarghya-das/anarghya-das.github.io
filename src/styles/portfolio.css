@@ -32,6 +32,13 @@
   --trace-3: #80b1b0;
   --trace-4: #df764e;
 }
+/* Every line, outline and underline uses one of these. See design.md. */
+:root {
+  --rule-section: 2px solid var(--ink);
+  --rule-item: 1px solid var(--line);
+  --control: 1px solid var(--line);
+  --link-line: color-mix(in srgb, var(--accent) 44%, transparent);
+}
 * {
   box-sizing: border-box;
 }
@@ -112,6 +119,14 @@ h1 span,
 [hidden] {
   display: none !important;
 }
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 header,
 nav,
 .identity,
@@ -125,13 +140,12 @@ footer,
 }
 header,
 .heading,
-footer,
-.search {
+footer {
   justify-content: space-between;
 }
 header {
   padding: clamp(1rem, 2.4cqw, 2rem) 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--rule-item);
   position: sticky;
   top: 0;
   z-index: 1;
@@ -254,7 +268,7 @@ h1 {
   gap: 0.5em;
   min-height: 44px;
   padding: 0 0.75em;
-  border: 1px solid var(--line);
+  border: var(--control);
   border-radius: 2em;
 }
 .shortcuts svg {
@@ -276,8 +290,7 @@ article,
 .research-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: clamp(24px, 3.4cqw, 36px) 0;
-  border-top: 1px solid var(--line);
+  padding: clamp(8px, 1cqw, 12px) 0 0;
 }
 .area-link {
   display: grid;
@@ -297,7 +310,7 @@ article,
   padding-right: 0;
 }
 .area-link + .area-link {
-  border-left: 1px solid var(--line);
+  border-left: var(--rule-item);
 }
 .area-link > svg {
   width: clamp(58px, 7.5cqw, 75px);
@@ -320,7 +333,7 @@ article,
   font-weight: 550;
   margin-top: 0.55em;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 44%, transparent);
+  text-decoration-color: var(--link-line);
   text-underline-offset: 0.26em;
   text-decoration-thickness: 1px;
 }
@@ -344,7 +357,7 @@ article,
     border-left: 0;
   }
   .area-link + .area-link {
-    border-top: 1px solid var(--line);
+    border-top: var(--rule-item);
   }
   .area-link > svg {
     width: 46px;
@@ -362,8 +375,20 @@ article,
     margin-top: 0.2em;
   }
 }
-.overview + .overview {
-  margin-top: 5.2cqw;
+/* A part is a titled section of a page. Its line sits close to its title. */
+.part,
+footer {
+  border-top: var(--rule-section);
+}
+footer:not(:has(h2)) {
+  border-top: var(--rule-item);
+}
+.part {
+  padding: clamp(18px, 2.4cqw, 28px) 0 clamp(40px, 5.6cqw, 64px);
+}
+.part > h2 {
+  margin-bottom: 0.6em;
+  text-wrap: balance;
 }
 .heading {
   padding-bottom: 1.6cqw;
@@ -373,15 +398,8 @@ article,
 h2 {
   font-size: var(--section-size);
 }
-details,
-article,
-footer,
-.search,
-.study {
-  border-top: 1px solid var(--line);
-}
-.overview {
-  border-bottom: 1px solid var(--line);
+.study + .study {
+  border-top: var(--rule-item);
 }
 summary::-webkit-details-marker {
   display: none;
@@ -427,24 +445,81 @@ footer p,
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: var(--line);
+  text-decoration-color: var(--link-line);
 }
 
 .search {
-  padding: 2cqw 0;
-  gap: 1em;
+  flex-wrap: wrap;
+  gap: 0.7em 1.2em;
+  margin-bottom: clamp(8px, 1.4cqw, 16px);
   color: var(--soft);
 }
-.search input::placeholder {
-  color: var(--soft);
-  opacity: 1;
+.page-title + .search,
+#library > .search {
+  margin-bottom: clamp(28px, 4cqw, 44px);
 }
-.search input {
+.search output {
+  margin-left: auto;
+}
+.field {
+  display: flex;
+  align-items: center;
+  flex: 1 1 15em;
+  min-width: 0;
+  max-width: 24em;
+  border: var(--control);
+  border-radius: 99px;
+  cursor: text;
+}
+.field:focus-within {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+.field svg {
+  flex: none;
+  width: 1.05em;
+  margin-left: 0.95em;
+}
+.field input {
   font-size: max(1rem, 1em);
   flex: 1;
   min-width: 0;
-  padding: 0.4em 0;
+  padding: 0.4em 1em 0.4em 0.6em;
   color: var(--ink);
+  outline: 0;
+}
+.field input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.field input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+/* Pills change what the page shows. */
+.filters,
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+.levels[hidden] {
+  display: none;
+}
+:is(.filters, .levels) button {
+  padding: 0.4em 0.95em;
+  border: var(--control);
+  border-radius: 99px;
+  font-size: max(0.9375rem, 0.92em);
+  color: var(--soft);
+}
+:is(.filters, .levels) button:hover {
+  border-color: currentColor;
+  color: var(--accent);
+}
+:is(.filters, .levels) [aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
 .actions {
   flex-wrap: wrap;
@@ -476,22 +551,10 @@ article h1 {
   text-wrap: balance;
   letter-spacing: -0.054em;
 }
-.levels {
-  margin: 2.6cqw 0 3.6cqw;
-  gap: 3.5cqw;
-  color: var(--soft);
-}
 /* A level link selects a version of the whole article. Keep its title in view.
    Without tabs, use normal fragment scrolling to reach the requested text. */
 .levels:not([hidden]) ~ .explanation:target {
   scroll-margin-top: 100vh;
-}
-.levels button {
-  padding: 0.6em 0;
-  border-bottom: 1.5px solid transparent;
-}
-.levels [aria-pressed="true"] {
-  border-color: currentColor;
 }
 .explanation h2 {
   font-size: clamp(23px, 3.2cqw, 34px);
@@ -503,7 +566,7 @@ article h1 {
   text-wrap: pretty;
 }
 footer {
-  padding: 4.6cqw 0;
+  padding: clamp(18px, 2.4cqw, 28px) 0 4.6cqw;
   align-items: end;
   gap: 3cqw;
   font-size: clamp(15px, 2cqw, 19px);
@@ -626,9 +689,6 @@ footer > a {
   .heading {
     padding-bottom: 3cqw;
   }
-  .overview + .overview {
-    margin-top: 10cqw;
-  }
   .plus {
     grid-column: 3;
     grid-row: 1/3;
@@ -641,7 +701,6 @@ footer > a {
   .citation {
     margin-top: 3cqw;
   }
-  .levels,
   .actions {
     gap: 1em;
   }
@@ -659,7 +718,7 @@ footer > a {
   }
   footer {
     display: block;
-    padding: 7cqw 0;
+    padding-bottom: 7cqw;
   }
   footer > div + a {
     margin-top: 4cqw;
@@ -668,13 +727,6 @@ footer > a {
 @container (max-width:330px) {
   .heading {
     flex-wrap: wrap;
-  }
-  .heading h2 {
-    font-size: 23px;
-  }
-  .levels {
-    gap: 3cqw;
-    font-size: 0.875rem;
   }
 }
 nav [aria-current] {
@@ -699,8 +751,7 @@ nav [aria-current] {
   display: flex;
   align-items: center;
   gap: 0.5em;
-  padding: 4cqw 0 2cqw;
-  text-wrap: balance;
+  margin-bottom: 0;
 }
 .research-area > h2 > svg {
   width: 1.55em;
@@ -709,12 +760,6 @@ nav [aria-current] {
 .study-name h3 {
   font-size: clamp(24px, 3.3cqw, 34px);
   text-wrap: balance;
-}
-.research-area + .research-area {
-  border-top: 1px solid var(--line);
-}
-.overview + footer {
-  border: 0;
 }
 .study {
   display: grid;
@@ -743,7 +788,7 @@ nav [aria-current] {
 }
 .study .citation {
   font-size: 0.94em;
-  text-decoration-color: var(--line);
+  text-decoration-color: var(--link-line);
 }
 .study .citation:hover {
   text-decoration-color: currentColor;
@@ -764,36 +809,40 @@ nav [aria-current] {
   .heading a {
     font-size: 0.875rem;
   }
-  .search {
-    padding: 4cqw 0;
+  .part {
+    --section-size: clamp(1.4375rem, 7cqw, 1.875rem);
   }
-  .heading:not(.page-title) h2 {
-    font-size: clamp(21px, 7cqw, 30px);
+  .field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .search .filters {
+    flex: 1 1 0;
+  }
+  .search output {
+    align-self: end;
+    padding-bottom: 0.4em;
   }
 }
 
 /* Archive controls */
-.filters,
 .jump,
 .article-nav {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 1em 2em;
+  gap: 0.6em 1.6em;
   font-size: clamp(0.9375rem, 1.9cqw, 1.125rem);
 }
-.filters,
 .jump {
-  color: var(--soft);
-  padding-bottom: 2.5cqw;
+  padding-bottom: clamp(28px, 4cqw, 44px);
 }
-.filters button {
-  padding: 5px 0;
-  border-bottom: 1.5px solid transparent;
-}
-.filters [aria-pressed="true"] {
+.jump a {
   color: var(--accent);
-  border-color: currentColor;
+}
+.jump a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 figcaption,
 .article-nav {
@@ -851,15 +900,13 @@ figcaption a,
   color: var(--accent);
 }
 .related-work {
-  border: 0;
-  margin-top: 1em;
+  margin-top: 0.6em;
 }
 .related-work summary {
   display: flex;
-  justify-content: space-between;
-  gap: 1em;
-  padding: 1.15em 0;
-  border-top: 1px solid var(--line);
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.9em 0;
   font-size: clamp(15px, 2cqw, 19px);
 }
 .related-work .citation {
@@ -867,7 +914,6 @@ figcaption a,
 }
 /* Blog */
 article {
-  border: 0;
   padding: 4cqw 0;
   max-width: 84cqw;
   margin: auto;
@@ -877,13 +923,10 @@ article {
   margin-bottom: 4cqw;
 }
 .levels {
-  flex-wrap: wrap;
-  gap: 0.25em 2.2em;
   margin: 3cqw 0 4cqw;
-  border-bottom: 1px solid var(--line);
 }
 .basis {
-  border-top: 1px solid var(--line);
+  border-top: var(--rule-item);
   padding-top: 3cqw;
   margin-top: 4cqw;
   font-size: clamp(16px, 2.2cqw, 21px);
@@ -898,19 +941,9 @@ article {
   color: var(--accent);
 }
 @container (max-width:550px) {
-  .filters,
   .jump,
   .article-nav {
-    gap: 0.6em 1.1em;
-  }
-  .filters,
-  .jump {
-    padding-bottom: 5cqw;
-  }
-  .filters {
-    justify-content: flex-start;
-    font-size: 0.9375rem;
-    gap: 0.5em 1em;
+    gap: 0.5em 1.1em;
   }
   .actions {
     font-size: 14px;
@@ -949,34 +982,28 @@ article {
   .heading {
     flex-wrap: wrap;
   }
-  .levels {
-    gap: 1.1em;
-  }
   .intro h1 {
     font-size: 14.5cqw;
   }
 }
 /* Research funding */
-.jump .grant-jump {
-  color: var(--accent);
-  font-weight: 600;
-}
-#grants {
-  border-top: 2px solid var(--accent);
-  padding: 4cqw 0;
-}
-#grant-heading {
-  font-size: clamp(36px, 6cqw, 60px);
-  margin-bottom: 0.5em;
-}
 .project-grants {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5cqw;
 }
 .grant {
-  border-top: 1px solid var(--line);
   padding: clamp(16px, 2.5cqw, 26px) 0;
+}
+.travel + .travel {
+  border-top: var(--rule-item);
+}
+.project-grants .grant {
+  padding-block: 0;
+  padding-right: 3cqw;
+}
+.project-grants .grant + .grant {
+  padding: 0 0 0 3cqw;
+  border-left: var(--rule-item);
 }
 .project-grants .grant {
   display: flex;
@@ -997,7 +1024,7 @@ article {
   padding-top: 1em;
   font-size: clamp(15px, 1.85cqw, 18px);
   text-decoration: underline;
-  text-decoration-color: var(--line);
+  text-decoration-color: var(--link-line);
   text-underline-offset: 4px;
 }
 .grant:target :is(h3, h4),
@@ -1006,7 +1033,7 @@ article {
 }
 .travel-heading {
   font-size: clamp(24px, 3.3cqw, 34px);
-  margin: 1em 0 0.55em;
+  margin: 1.5em 0 0.1em;
 }
 .travel h4 {
   color: var(--ink);
@@ -1018,8 +1045,15 @@ article {
 }
 @container (max-width:630px) {
   .project-grants {
-    grid-template-columns: 1fr;
-    gap: 0;
+    display: block;
+  }
+  .project-grants .grant,
+  .project-grants .grant + .grant {
+    padding: 18px 0;
+    border-left: 0;
+  }
+  .project-grants .grant + .grant {
+    border-top: var(--rule-item);
   }
 }
 /* Long-form articles and multi-level explainers */

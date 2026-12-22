@@ -1,0 +1,43 @@
+---
+import { media, site } from "../lib/data";
+import { path } from "../lib/urls";
+---
+
+<section class="part" id="news" aria-labelledby="news-heading">
+  <h2 id="news-heading">In the news</h2>
+  <p class="news-intro">{site.news_intro}</p>
+  <div class="news-list">
+    {media.map((item, index) => (
+      <div class:list={["news-item", { "news-lead": index === 0 }]}>
+        <div class="record-meta">
+          <span>{item.outlet}</span>
+          <time datetime={item.datetime}>{item.date}</time>
+        </div>
+        <h3>
+          <a href={item.url} target="_blank" rel="noopener noreferrer">
+            {
+              /* Keep hyphenated words such as COVID-19 on one line. */
+              item.title
+                .split(/(\S+-\S+)/)
+                .map((part, i) =>
+                  i % 2 ? <span class="whole">{part}</span> : part,
+                )
+            }
+          </a>
+        </h3>
+        <p>{item.summary}</p>
+        {item.study && (
+          <a class="news-project" href={path("research/#" + item.study.id)}>
+            {item.study.title}
+          </a>
+        )}
+        {index === 0 && item.quote && (
+          <figure>
+            <blockquote>“{item.quote.text}”</blockquote>
+            <figcaption>{item.quote.speaker}</figcaption>
+          </figure>
+        )}
+      </div>
+    ))}
+  </div>
+</section>

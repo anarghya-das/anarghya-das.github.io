@@ -63,7 +63,7 @@ const artwork = researchArt({
     </div>
     <Fragment set:html={"<!-- artwork -->" + artwork + "<!-- /artwork -->"} />
   </div>
-  <section class="overview" data-chapter="research">
+  <section class="part overview" data-chapter="research">
     <div class="heading">
       <h2>Research areas</h2>
       <a href={path("research/")}>Explore research</a>
@@ -84,7 +84,7 @@ const artwork = researchArt({
       ))}
     </div>
   </section>
-  <section class="overview" id="selected" data-chapter="publications">
+  <section class="part overview" id="selected" data-chapter="publications">
     <div class="heading">
       <h2>Selected publications</h2>
       <a href={path("publications/")}>View all</a>
@@ -94,7 +94,7 @@ const artwork = researchArt({
     ))}
   </section>
   {stories.length > 0 && (
-    <section class="overview" id="blog" data-chapter="blog">
+    <section class="part overview" id="blog" data-chapter="blog">
       <div class="heading">
         <h2>Blog</h2>
         <a href={path("blog/")}>View all</a>

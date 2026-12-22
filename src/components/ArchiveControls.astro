@@ -8,24 +8,33 @@ const { label, placeholder, filters } = Astro.props;
 ---
 
 <div class="search">
-  <input
-    aria-label={"Search " + label}
-    type="search"
-    placeholder={placeholder}
-  />
+  <label class="field">
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="8.5" cy="8.5" r="5.8"></circle>
+      <path d="m13 13 4.8 4.8"></path>
+    </svg>
+    <span class="visually-hidden">Search {label}</span>
+    <input type="search" placeholder={placeholder} />
+  </label>
+  <div class="filters" role="group" aria-label={"Filter " + label}>
+    {filters.map(([id, label]) => (
+      <button data-filter={id} aria-pressed={id === "all"}>
+        {label}
+      </button>
+    ))}
+  </div>
   <output aria-live="polite"></output>
-</div>
-<div class="filters" role="group" aria-label={"Filter " + label}>
-  {filters.map(([id, label]) => (
-    <button data-filter={id} aria-pressed={id === "all"}>
-      {label}
-    </button>
-  ))}
 </div>
 <style>
   @media (scripting: none) {
-    .search,
-    .filters {
+    .search {
       display: none;
     }
   }

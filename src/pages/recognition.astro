@@ -1,5 +1,7 @@
 ---
 import ArchiveControls from "../components/ArchiveControls.astro";
+import Jump from "../components/Jump.astro";
+import News from "../components/News.astro";
 import Site from "../layouts/Site.astro";
 import {
   person,
@@ -17,7 +19,7 @@ const grantIds = [...projectGrants, ...travelGrants].map((item) => item.id);
   description={
     "Awards and honors received by " +
     person.name +
-    " for research, teaching and scholarship."
+    " for research, teaching and scholarship, with news coverage of the work."
   }
 >
   <script define:vars={{ grantIds, research: path("research/") }}>
@@ -32,42 +34,53 @@ const grantIds = [...projectGrants, ...travelGrants].map((item) => item.id);
     <h1>
       Recognition<span>.</span>
     </h1>
-    <a href={path("research/#grants")}>Research grants</a>
   </div>
-  <ArchiveControls
-    label="recognition"
-    placeholder="Search by title or year"
-    filters={[
-      ["all", "All"],
-      ["Award", "Awards"],
-      ["Honor", "Honors"],
+  <Jump
+    links={[
+      ["awards", "Awards and honors"],
+      ["news", "In the news"],
     ]}
   />
-  {awards.map((award) => {
-    const paper = highlights.find((item) => item.award.id === award.id)?.paper;
-    return (
-      <section
-        class="record distinction"
-        id={award.id}
-        data-group={award.category}
-      >
-        <div class="record-meta">
-          <span>{award.category}</span>
-          <time datetime={String(award.year)}>{award.year}</time>
-        </div>
-        <h2 class="record-title">{award.title}</h2>
-        <p class="award-description">{award.description}</p>
-        {(paper || award.video) && (
-          <div class="actions">
-            {paper && <a href={paperPath(paper.id)}>Related publication</a>}
-            {award.video && (
-              <a href={award.video} target="_blank" rel="noopener noreferrer">
-                Watch the talk
-              </a>
-            )}
+  <section class="part" id="awards" aria-labelledby="awards-heading">
+    <h2 id="awards-heading">Awards and honors</h2>
+    <ArchiveControls
+      label="recognition"
+      placeholder="Search by title or year"
+      filters={[
+        ["all", "All"],
+        ["Award", "Awards"],
+        ["Honor", "Honors"],
+      ]}
+    />
+    {awards.map((award) => {
+      const paper = highlights.find(
+        (item) => item.award.id === award.id,
+      )?.paper;
+      return (
+        <section
+          class="record distinction"
+          id={award.id}
+          data-group={award.category}
+        >
+          <div class="record-meta">
+            <span>{award.category}</span>
+            <time datetime={String(award.year)}>{award.year}</time>
           </div>
-        )}
-      </section>
-    );
-  })}
+          <h3 class="record-title">{award.title}</h3>
+          <p class="award-description">{award.description}</p>
+          {(paper || award.video) && (
+            <div class="actions">
+              {paper && <a href={paperPath(paper.id)}>Related publication</a>}
+              {award.video && (
+                <a href={award.video} target="_blank" rel="noopener noreferrer">
+                  Watch the talk
+                </a>
+              )}
+            </div>
+          )}
+        </section>
+      );
+    })}
+  </section>
+  <News />
 </Site>

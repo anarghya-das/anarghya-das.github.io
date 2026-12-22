@@ -33,9 +33,6 @@ export const site = data("website");
 export const listener = site.flight_studies.find(
   (work: { id: string }) => work.id === "listener",
 );
-export const media = z
-  .array(z.object({ project: text.optional(), url: z.url() }))
-  .parse(data("media"));
 const distinctions = z
   .array(
     z.object({
@@ -83,7 +80,7 @@ const months =
   "January February March April May June July August September October November December".split(
     " ",
   );
-const order = (p: Paper) =>
+const order = (p: Pick<Paper, "year" | "date">) =>
   12 * p.year + months.indexOf(p.date?.split(" ")[0] || "");
 export const submissions = z
   .array(publication.extend({ status: z.literal("submitted") }))
@@ -157,6 +154,33 @@ export const researchAreas = z
   .nonempty()
   .parse(site.research_areas);
 export const featured = researchAreas.flatMap((area) => area.studies);
+export const media = z
+  .array(
+    z.object({
+      title: text,
+      outlet: text,
+      date: text.regex(
+        new RegExp(`^(${months.join("|")}) \\d{4}$`),
+        "Use a full month and year, such as July 2026",
+      ),
+      url: z.url(),
+      project: text.optional(),
+      summary: text,
+      quote: z.object({ text, speaker: text }).optional(),
+    }),
+  )
+  .parse(data("media"))
+  .map((item) => {
+    const [month, year] = item.date.split(" ");
+    return {
+      ...item,
+      year: Number(year),
+      datetime: year + "-" + String(months.indexOf(month) + 1).padStart(2, "0"),
+      // Some coverage predates the projects shown on Research.
+      study: featured.find((study) => study.id === item.project?.toLowerCase()),
+    };
+  })
+  .sort((a, b) => order(b) - order(a));
 const summary = { paper: id, question: text, finding: text };
 const fraction = z.number().min(0).max(1);
 const selection = z.discriminatedUnion("chart", [

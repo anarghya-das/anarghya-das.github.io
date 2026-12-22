@@ -1,6 +1,27 @@
-- project: SYNAPSE
+- title: "Xu's PhD student earns top honors in AAA poster competition"
+  outlet: UB School of Engineering and Applied Sciences
+  date: July 2026
   url: https://engineering.buffalo.edu/home/news/seas.host.html/content/shared/engineering/computer-science-engineering/news-and-events/phd-student-earns-top-honors-in-aaa-poster-competition.detail.html
-- project: mRehab
+  project: SYNAPSE
+  summary: Our around-the-ear EEG study of tinnitus and hyperacusis was one of 10 winners from 320 submissions to the 2026 American Academy of Audiology convention.
+  quote:
+    text: "This work sits at the intersection of brain-computer interface technology and hearing science, where technical innovation meets clinical innovation. It’s rare to see both in a single student’s research."
+    speaker: "Wenyao Xu, PhD advisor"
+- title: "UB, partners awarded $750,000 to advance at-home stroke recovery system"
+  outlet: University at Buffalo News Center
+  date: October 2025
   url: https://www.buffalo.edu/news/releases/2025/10/mRehab-stroke-recovery-system.html
-- project: Sense2Quit
+  project: mRehab
+  summary: A federal grant to Georgia State University and UB will help refine mRehab and compare it with a commercial system.
+- title: Mobile Health App Useful in Helping Patients With HIV Quit Smoking
+  outlet: Physicians Weekly
+  date: April 2025
   url: https://www.physiciansweekly.com/post/mobile-health-app-useful-in-helping-patients-with-hiv-quit-smoking
+  project: Sense2Quit
+  summary: "A report on our Sense2Quit feasibility study with 60 patients in New York City, published in the journal AIDS and Behavior."
+- title: New UB app could help with COVID-19 contact tracing
+  outlet: UBNow
+  date: April 2020
+  url: https://www.buffalo.edu/ubnow/stories/2020/04/pocket-care-plus.html
+  project: PocketCare+
+  summary: PocketCare+ uses Bluetooth and GPS to trace close contacts and shared surfaces while protecting privacy.

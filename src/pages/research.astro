@@ -1,8 +1,10 @@
 ---
 import { Image } from "astro:assets";
+import Jump from "../components/Jump.astro";
 import Site from "../layouts/Site.astro";
 import Resources from "../components/Resources.astro";
 import {
+  featured,
   projectGrants,
   site,
   researchAreas,
@@ -34,16 +36,14 @@ const figureImages = new Map([
     <a href={path("publications/")}>All publications</a>
   </div>
   <p class="research-intro">{site.research_intro}</p>
-  <div class="jump">
-    {researchAreas.map(({ id, title }) => (
-      <a href={"#" + id}>{title}</a>
-    ))}
-    <a class="grant-jump" href="#grants">
-      Grants
-    </a>
-  </div>
+  <Jump
+    links={[
+      ...researchAreas.map(({ id, title }) => [id, title]),
+      ["grants", "Grants"],
+    ]}
+  />
   {researchAreas.map((area) => (
-    <section class="research-area" id={area.id}>
+    <section class="part research-area" id={area.id}>
       <h2>
         <ResearchIcon type={area.illustration} />
         {area.title}
@@ -56,7 +56,7 @@ const figureImages = new Map([
           const story = stories.find(
             (s: Story) => s.paper && links.includes(s.paper),
           );
-          const news = media.find((m) => m.project?.toLowerCase() === id);
+          const news = media.find((m) => m.study?.id === id);
           return (
             <section class="study" id={id}>
               <div class="study-name">
@@ -80,7 +80,7 @@ const figureImages = new Map([
                       <Image
                         src={image}
                         alt={figure.alt}
-                        loading="lazy"
+                        loading={id === featured[0].id ? "eager" : "lazy"}
                         width={1280}
                         format="webp"
                         quality={90}
@@ -139,7 +139,7 @@ const figureImages = new Map([
       )}
     </section>
   ))}
-  <section id="grants" aria-labelledby="grant-heading">
+  <section class="part" id="grants" aria-labelledby="grant-heading">
     <h2 id="grant-heading">Grants</h2>
     <div class="project-grants">
       {projectGrants.map((grant) => (
