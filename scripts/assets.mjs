@@ -1,4 +1,11 @@
-import { copyFile, mkdir, rm, writeFile, lstat } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  readFile,
+  rm,
+  writeFile,
+  lstat,
+} from "node:fs/promises";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
 import { writeCards } from "./cards.mjs";
@@ -11,7 +18,16 @@ const out = process.env.REVIEW_DRAFTS === "1" ? ".review-assets" : ".assets";
 await rm(out, { force: true, recursive: true });
 await mkdir(join(out, "figures"), { recursive: true });
 await writeLibrary(papers, ".", out);
-if (stories.some((story) => story.id === "phase-cancellation")) {
+// The phase mixer ships part of Three.js, so include its license with any post that uses it.
+const essays = await Promise.all(
+  stories
+    .flatMap((story) => story.levels)
+    .filter((level) => level.component)
+    .map((level) =>
+      readFile(join("src/content/essays", level.component), "utf8"),
+    ),
+);
+if (essays.some((source) => source.includes("PhaseMixer"))) {
   await copyFile("node_modules/three/LICENSE", join(out, "three-LICENSE.txt"));
 }
 const fontDir = join(out, "fonts");

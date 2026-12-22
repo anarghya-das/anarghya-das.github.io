@@ -81,55 +81,8 @@ function flock() {
           ))}
         </g>
       </>
-    ) : story.id === "ear-eeg" ? (
-      <g stroke="currentColor">
-        {Array.from({ length: 18 }, (_, j) => (
-          <path
-            opacity={1 - j * 0.038}
-            d={`M${132 - j * 8} ${65 - j * 5}q${-45 - j * 4} ${56 + j * 5} 0 ${112 + j * 10}`}
-          />
-        ))}
-        <path
-          transform="translate(140 7) scale(3.73)"
-          stroke-width=".72"
-          stroke-linecap="round"
-          d="M9 27C4 3 38 -1 43 18C47 34 31 38 30 47C28 59 12 57 13 45 M13 27C9 8 36 5 39 19C42 30 27 36 26 46C25 53 17 52 17 46 M17 25C14 13 33 9 35 21C36 29 22 35 22 45 M18 29C25 30 32 20 24 19 M10 34C13 37 17 37 20 35"
-        />
-        <path
-          stroke="var(--story-warm)"
-          stroke-width="2"
-          d="M258 13 Q360 40 298 141T249 216"
-        />
-        {[
-          [268, 17],
-          [303, 41],
-          [319, 84],
-          [302, 133],
-          [270, 180],
-          [253, 214],
-        ].map(([cx, cy]) => (
-          <circle
-            cx={cx}
-            cy={cy}
-            r="6.2"
-            fill="var(--story-warm)"
-            stroke-width="1.4"
-          />
-        ))}
-      </g>
     ) : (
       <>
-        {story.id === "noisy-speech" && (
-          <path
-            stroke="currentColor"
-            opacity=".28"
-            d={series(
-              1400,
-              () =>
-                `M${Math.floor(random() * 420)} ${Math.floor(random() * 240)}h1.25`,
-            )}
-          />
-        )}
         <path
           stroke="currentColor"
           stroke-width="1.25"

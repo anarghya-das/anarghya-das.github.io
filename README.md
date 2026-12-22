@@ -33,7 +33,7 @@ Use `bun run build:preview` to copy a fresh production build to `out/` for local
 Run `bun run post -- "How does ear EEG work?"`. This creates a draft under `src/content/blog/posts`. The filename determines the URL. Keep it stable when editing the title. Keep private drafts in the editorial workspace. Draft flags hide posts from builds but cannot hide files committed to a public repository.
 
 - Set the title, summary, topic and date. Use `topic` for one broad category, such as Scientific Visualization. It appears on the site, the sharing card and in RSS.
-- Use the Markdown body for a regular article. For explainers it becomes Everyday. Add Engineering and Research in the optional rich text fields. The existing posts demonstrate the format.
+- Use the Markdown body for a regular article. For explainers it becomes Everyday. Add Engineering and Research in the optional rich text fields.
 - Omit authors to use the site owner. For collaborations list all authors in order with optional affiliations and profile URLs. Set `paper` to a published record ID from `data/publications.yaml` to add citations and reciprocal links.
 - Store images in `src/content/blog/uploads` with simple filenames such as `behind-ear.webp`. Use `![Description](/uploads/behind-ear.webp)` in Markdown. A cover also needs an alt description. Only referenced images are copied and converted to WebP for page delivery. Use `/research/` for site links. The build adds the Buffalo prefix.
 - Run `bun run review` and `bun run review:serve` for a loopback preview with drafts. Rebuild after changes. Keep `dist-review` private. Only files with an explicit `draft: false` enter normal builds. Dates order posts and do not schedule publication.
@@ -63,10 +63,10 @@ Move the slider until the sum disappears.
 <PhaseMixer phase={90} />
 ```
 
-For a three-level explainer, add `engineering.mdx` and `research.mdx` beside the index. Each level can also be a custom `.astro` component. Use one file per level. See [the phase cancellation draft](src/content/essays/phase-cancellation/) for a mixed example. The index becomes Everyday. Omit the extra files for a single article.
+For a three-level explainer, add `engineering.mdx` and `research.mdx` beside the index. Each level can also be a custom `.astro` component. Use one file per level. The index becomes Everyday. Omit the extra files for a single article.
 
 - Use relative image imports for essay illustrations. For internal links, import `path` from `../../../lib/urls` and use `<a href={path('research/')}>Research</a>` so Buffalo's URL prefix works. Give custom elements and headings unique IDs across levels.
-- Run `bun run drafts` and open the local URL printed in the terminal. Visit `/blog/phase-cancellation/` for the example. Stop with Ctrl+C and rerun after edits. For live editing, use `REVIEW_DRAFTS=1 bun run dev -- --host 127.0.0.1` and restart after metadata changes.
+- Run `bun run drafts` and open the local URL printed in the terminal. Visit `/blog/` and choose the draft. Stop with Ctrl+C and rerun after edits. For live editing, use `REVIEW_DRAFTS=1 bun run dev -- --host 127.0.0.1` and restart after metadata changes.
 - For publication, set `draft: false`, check both builds and push the reviewed website changes to `main`. A public Git commit exposes the source of any drafts included in it.
 - MDX and Astro can execute code. Review changes before running them. The separate editorial export, `BLOG_DIR` previews and acceptance commands only handle Markdown and its media. Add interactive elements in the website repository after editorial review.
 

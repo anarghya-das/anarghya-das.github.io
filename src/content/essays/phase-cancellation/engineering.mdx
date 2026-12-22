@@ -1,9 +1,0 @@
-import PhaseMixer from '../../../components/PhaseMixer.astro'
-
-## Change the timing, keep the amplitude
-
-Both inputs are unit sine waves at the same frequency. The slider changes the phase of the second wave. Try a quarter turn, then a half turn.
-
-<PhaseMixer phase={90} />
-
-Adding the inputs gives **sin(x) + sin(x + φ) = 2 cos(φ/2) sin(x + φ/2)**. The peak amplitude is the absolute value of the multiplier. At 90° it’s about 1.41. At 180° it’s zero.
