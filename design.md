@@ -63,6 +63,10 @@ Keep a single reading order. Pair each contact icon with a selectable text link.
 
 Generate `favicon.png` (64 by 64 circular crop), `favicon.ico` (16 and 32 pixel circular crops) and `apple-touch-icon.png` (180 by 180 square crop) from `src/assets/portrait.jpeg` at build time using the same face framing as the homepage avatar. Link them on every page across both GitHub Pages and Buffalo.
 
+## Optional homepage comparison
+
+The local research comparison keeps Lead story, Body map and Quick scan together. Lead story gives hearing the most room. Body map links the ear, scalp and wrist to the three research areas. Quick scan shows results with expandable explanations. Keep the two Sense2Quit poses side by side on phones. The drawings illustrate gestures and sensor locations. Refer to the paper for the exact electrode placement.
+
 ## Page patterns
 
 - **Home** opens with the original personal bio beside the artwork. Save questions for the research areas. Describe team research in the collective voice on Home and Research. Keep the five contact links in the introduction. Follow the research areas with the latest post and the contact footer.

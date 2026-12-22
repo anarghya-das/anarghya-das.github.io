@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Research homepage concepts</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="fonts/type.css" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        --font-sans: "Source Sans 3", Arial, sans-serif;
+        --foreground: #26231d;
+        --background: #f9f6ee;
+        --border: #d5cdbf;
+        --radius: 6px;
+        --ink: #26231d;
+        --sea: #193f4b;
+        --rust: #a5361b;
+        --mist: #c8d9d3;
+        --peach: #ea915f;
+        --paper: #f9f6ee;
+        --line: #d5cdbf;
+        --quiet: #635e55;
+        --book: "Iowan Old Style", "Source Serif 4", Georgia, serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--paper);
+        max-width: 790px;
+        margin: 1.5rem auto;
+        padding-inline: 8px;
+      }
+      nav {
+        padding-left: 16px;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+        background: none;
+        font: inherit;
+        border: none;
+        padding: 0;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      nav button {
+        font: 550 13px/1.3 var(--font-sans);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 9px 13px;
+        color: var(--foreground);
+      }
+      nav button[aria-pressed="true"] {
+        background: var(--foreground);
+        color: var(--background);
+      }
+      main {
+        font:
+          15px/1.44 "Source Sans 3",
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        color: var(--ink);
+      }
+      article {
+        padding: 16px;
+        background: var(--paper);
+        border-radius: var(--radius);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      a {
+        color: var(--rust);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        text-decoration-color: color-mix(in srgb, var(--rust) 45%, transparent);
+      }
+      a:hover {
+        text-decoration-color: currentColor;
+      }
+      header,
+      footer,
+      .end {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--rust);
+        font:
+          550 14px/1.4 "Helvetica Neue",
+          Arial,
+          sans-serif;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 1px 0 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h2,
+      h3 {
+        font-family: var(--book);
+        font-weight: 400;
+        color: var(--ink);
+        text-wrap: balance;
+        letter-spacing: -0.038em;
+      }
+      h2 {
+        font-size: 36px;
+        line-height: 1.1;
+      }
+      h3 {
+        font-size: 26px;
+        line-height: 1.1;
+        margin: 9px 0 12px;
+      }
+      p {
+        text-wrap: pretty;
+      }
+      p + p {
+        margin-top: 9px;
+      }
+      svg {
+        width: 100%;
+        display: block;
+      }
+      .area {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .area a {
+        text-decoration: none;
+      }
+      .area a:hover {
+        text-decoration: underline;
+      }
+      .lead {
+        display: grid;
+        grid-template-columns: 1.16fr 1fr;
+        align-items: center;
+        gap: 14px;
+        padding: 22px 0 24px;
+      }
+      .lead svg {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .lead h3,
+      .copy h3 {
+        font-size: 33px;
+        line-height: 1.05;
+        letter-spacing: -0.043em;
+      }
+      .papers {
+        display: flex;
+        align-items: baseline;
+        gap: 6px 14px;
+        margin-top: 13px;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      .pub {
+        font-weight: 550;
+      }
+      .papers small {
+        font-size: 13px;
+        color: var(--quiet);
+        flex-basis: 100%;
+      }
+      .pub em {
+        font: italic 15px var(--book);
+        color: var(--quiet);
+        margin-left: 4px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 22px 0;
+        gap: 0;
+        border-top: 1px solid var(--line);
+      }
+      .pair section {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        min-width: 0;
+      }
+      .pair section:first-child {
+        padding-right: 21px;
+      }
+      .pair section + section {
+        border-left: 1px solid var(--line);
+        padding-left: 21px;
+      }
+      .pair .plate {
+        width: 100%;
+        height: 154px;
+        display: grid;
+        place-items: center;
+        margin: -2px 0 14px;
+      }
+      .plate svg {
+        max-width: 255px;
+      }
+      .pair .papers {
+        margin-top: auto;
+        padding-top: 14px;
+      }
+      .score {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        flex-wrap: wrap;
+        width: 100%;
+        flex-direction: column;
+        color: var(--sea);
+      }
+      .score strong,
+      .rank b,
+      .stat strong {
+        font: 400 60px/0.98 var(--book);
+        letter-spacing: -0.06em;
+      }
+      .score span {
+        line-height: 1.55;
+      }
+      .score a,
+      .bench {
+        font-size: 14px;
+      }
+      .end,
+      footer {
+        padding: 16px 0 2px;
+        border-top: 1px solid var(--line);
+      }
+      .end {
+        justify-content: flex-end;
+      }
+      .pick {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .pick i {
+        font: italic 16px var(--book);
+        color: var(--rust);
+        margin-right: 6px;
+      }
+      .pick button {
+        padding-block: 12px;
+        border-bottom: 2px solid transparent;
+      }
+      .pick button[aria-pressed="true"] {
+        border-color: var(--rust);
+        color: var(--rust);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 22px;
+        align-items: center;
+        padding: 20px 0 30px;
+        min-height: 385px;
+      }
+      .map {
+        position: relative;
+        width: 100%;
+        max-width: 325px;
+        margin: auto;
+      }
+      .map button {
+        position: absolute;
+        background: var(--paper);
+        border: 1px solid var(--rust);
+        border-radius: 50%;
+        color: var(--rust);
+        font: italic 18px var(--book);
+        width: 38px;
+        height: 38px;
+        transform: translate(-50%, -50%);
+      }
+      .map button[aria-pressed="true"] {
+        background: var(--rust);
+        color: var(--paper);
+        box-shadow: 0 0 0 5px #af41191c;
+      }
+      .map [data-topic="0"] {
+        left: 8%;
+        top: 45%;
+      }
+      .map [data-topic="1"] {
+        left: 76%;
+        top: 6.5%;
+      }
+      .map [data-topic="2"] {
+        left: 92%;
+        top: 74%;
+      }
+      .mini {
+        width: 190px;
+        margin: 12px auto;
+      }
+      .copy .score {
+        margin-top: 18px;
+        flex-direction: row;
+        align-items: center;
+      }
+      .copy .score strong {
+        font-size: 39px;
+      }
+      .copy .score span {
+        font-size: 13px;
+      }
+      .record {
+        display: grid;
+        grid-template-columns: 155px 1fr 33px;
+        gap: 15px;
+        padding: 22px 0;
+        align-items: start;
+      }
+      .record + .record {
+        border-top: 1px solid var(--line);
+      }
+      .stat,
+      .rank {
+        display: grid;
+        gap: 7px;
+        color: var(--sea);
+      }
+      .stat strong,
+      .rank b {
+        font-size: 45px;
+      }
+      .stat span,
+      .rank span {
+        font-size: 13px;
+        color: var(--quiet);
+      }
+      .record h3 {
+        font-size: 23px;
+        margin-block: 6px 8px;
+      }
+      .record button {
+        width: 33px;
+        height: 33px;
+        border: 1px solid var(--line);
+        color: var(--rust);
+        border-radius: 50%;
+        font-size: 22px;
+      }
+      .record button:before {
+        content: "+";
+      }
+      .record button[aria-expanded="true"]:before {
+        content: "−";
+      }
+      .expand {
+        grid-column: 1/-1;
+        display: grid;
+        grid-template-columns: 1fr 1.7fr;
+        gap: 22px;
+        align-items: center;
+        padding: 16px;
+        background: #eeebe1;
+        font-size: 14px;
+      }
+      .expand a {
+        display: inline-block;
+        margin-top: 10px;
+      }
+      .bench {
+        margin-top: 10px;
+      }
+      @media (max-width: 580px) {
+        nav {
+          gap: 4px;
+        }
+        nav button {
+          padding: 8px;
+          font-size: 12px;
+        }
+        article {
+          padding: 16px;
+        }
+        h2 {
+          font-size: 30px;
+        }
+        .lead,
+        .pair,
+        .layout,
+        .expand {
+          grid-template-columns: 1fr;
+        }
+        .lead > div {
+          display: contents;
+        }
+        .lead svg {
+          grid-column: 1;
+          grid-row: 3;
+          max-width: 257px;
+          margin: 0 auto 6px;
+        }
+        .lead {
+          gap: 0;
+        }
+        .lead h3,
+        .copy h3 {
+          font-size: 28px;
+        }
+        .pair section:first-child {
+          padding: 0 0 22px;
+        }
+        .pair section + section {
+          border: 0;
+          border-top: 1px solid var(--line);
+          padding: 22px 0 0;
+        }
+        .pair section .plate {
+          height: auto;
+          margin: 5px 0 15px;
+        }
+        .pair .score {
+          flex-direction: row;
+          align-items: center;
+          gap: 12px;
+        }
+        .score strong {
+          font-size: 39px;
+        }
+        .score span,
+        .score a {
+          font-size: 13px;
+        }
+        .layout {
+          gap: 9px;
+          padding-top: 9px;
+        }
+        .map {
+          max-width: 246px;
+        }
+        .map button {
+          width: 34px;
+          height: 34px;
+          font-size: 16px;
+        }
+        .pick {
+          gap: 6px;
+          justify-content: space-between;
+          font-size: 13px;
+        }
+        .pick i {
+          display: none;
+        }
+        .record {
+          grid-template-columns: 1fr 34px;
+          gap: 12px;
+        }
+        .stat {
+          display: flex;
+          align-items: baseline;
+          flex-wrap: wrap;
+        }
+        .stat strong {
+          font-size: 37px;
+        }
+        .record button {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .row {
+          grid-column: 1/-1;
+        }
+        .expand svg {
+          max-width: 245px;
+          margin: auto;
+        }
+        .expand {
+          gap: 10px;
+        }
+        .record h3 {
+          font-size: 24px;
+        }
+        .pair h3 {
+          font-size: 25px;
+        }
+        header,
+        footer {
+          font-size: 13px;
+        }
+      }
+      .record .area {
+        font: 400 24px/1.12 var(--book);
+        letter-spacing: -0.035em;
+        margin-bottom: 7px;
+      }
+      .record .area a {
+        color: var(--ink);
+      }
+      .record .papers {
+        gap: 6px 11px;
+        margin-top: 7px;
+      }
+      .record .papers small {
+        flex-basis: auto;
+      }
+      .record .bench {
+        margin-top: 6px;
+      }
+      .lead .pub em,
+      .copy .pub em {
+        text-decoration: none;
+        color: var(--rust);
+      }
+      .lead .pub {
+        line-height: 1.7;
+      }
+      .record .expand h3 {
+        margin: 0 0 8px;
+        font-size: 21px;
+      }
+      .record button:hover,
+      .map button:hover {
+        border-color: var(--rust);
+        background: var(--rust);
+        color: var(--paper);
+      }
+      @media (max-width: 580px) {
+        .record {
+          padding: 16px 0;
+          gap: 8px;
+        }
+        .stat strong {
+          font-size: 32px;
+        }
+        .record .area {
+          font-size: 22px;
+        }
+        .record .papers small {
+          flex-basis: 100%;
+        }
+        .pick i {
+          display: inline;
+          font-size: 13px;
+          margin-right: 3px;
+        }
+        .pick {
+          column-gap: 4px;
+          font-size: 12px;
+        }
+        .record .row p {
+          font-size: 14px;
+        }
+        .lead .pub em {
+          white-space: nowrap;
+        }
+        .plate .score {
+          gap: 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Compare homepage layouts">
+      <button data-view="0" aria-pressed="true">Lead story</button
+      ><button data-view="1" aria-pressed="false">Body map</button
+      ><button data-view="2" aria-pressed="false">Quick scan</button>
+    </nav>
+    <main>
+      <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+        <defs>
+          <pattern
+            id="hat"
+            width="3"
+            height="3"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(32)"
+          >
+            <path
+              d="M1 0V3"
+              stroke="var(--sea)"
+              opacity=".4"
+              stroke-width="1.1"
+            />
+          </pattern>
+          <g
+            id="head"
+            stroke="var(--sea)"
+            stroke-width="1.45"
+            fill="var(--paper)"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path
+              d="M18 135Q44 127 45 95L34 62 43 29 85 17Q110 19 111 53L109 62 118 77Q120 80 110 81L109 88Q112 90 108 92L109 95 106 98Q107 110 100 111L75 107Q69 131 91 143L58 167Z"
+            />
+            <path
+              d="M76 106L59 97Q61 109 74 117"
+              fill="url(#hat)"
+              stroke="none"
+            />
+            <path
+              d="M109 46Q91 50 86 41Q79 61 72 59L67 76Q60 57 53 69Q44 78 60 88Q54 99 42 104Q37 95 33 85C12 77 5 43 26 28Q27 16 44 17Q56 0 79 9C106-2 132 27 109 46Z"
+              fill="var(--sea)"
+            />
+            <path
+              d="M20 61Q15 41 34 32M24 65Q18 51 27 43M72 19Q92 10 107 23"
+              stroke="var(--mist)"
+              stroke-width=".8"
+            />
+            <path
+              d="M61 77q-7-12-8-2t7 9M96 58q6-4 11-1M95 65l10 1-5 2M110 91l-8-1M110 80l-4-1"
+            />
+            <path
+              d="M14 184L5 155Q3 137 33 126L40 119Q52 129 77 134L81 140Q99 145 102 184"
+              fill="var(--mist)"
+            />
+            <path
+              d="M9 184L6 155Q10 137 24 138T43 151L64 184"
+              fill="url(#hat)"
+              stroke="none"
+            />
+            <path
+              d="M34 126Q53 140 80 140M18 141Q29 135 43 151L60 179"
+              fill="none"
+            />
+          </g>
+          <g
+            id="wrist"
+            stroke="var(--sea)"
+            stroke-width="1.4"
+            stroke-linejoin="round"
+          >
+            <path d="M88 184L119 124 145 137 131 184" fill="var(--paper)" />
+            <path d="M128 178l12-37-6-3Z" fill="url(#hat)" stroke="none" />
+            <path
+              d="M60 184L74 171 90 151Q114 153 140 171L139 184"
+              fill="var(--mist)"
+            />
+            <path
+              d="M86 157Q112 159 133 176M90 169l-11 11"
+              stroke-width="1"
+              fill="none"
+            />
+            <g transform="translate(126 143) rotate(23)" stroke="var(--rust)">
+              <rect
+                x="-19"
+                y="-5"
+                width="38"
+                height="10"
+                rx="2"
+                fill="var(--peach)"
+              />
+              <rect
+                x="-9"
+                y="-9"
+                width="18"
+                height="18"
+                rx="5"
+                fill="var(--rust)"
+              />
+              <path
+                d="M-5 0H-2l2-4 1 7 2-3h2"
+                stroke="var(--paper)"
+                fill="none"
+                stroke-width="1.2"
+              />
+            </g>
+          </g>
+          <g
+            id="sip"
+            stroke="var(--sea)"
+            fill="var(--paper)"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <use href="#head" />
+            <path d="M110 91L137 80 151 116" fill="none" stroke-width="4" />
+            <path
+              d="M110 91L137 80 151 116"
+              fill="none"
+              stroke="var(--paper)"
+              stroke-width="1.5"
+            />
+            <path d="M124 98H172L166 155H130Z" fill="var(--mist)" />
+            <path
+              d="M128 107H169L164 152H132Z"
+              fill="url(#hat)"
+              stroke="none"
+            />
+            <path d="M122 98l3-6h46l3 6Z" />
+            <path
+              d="M118 130L114 112Q114 103 124 101L145 100c7 0 6 7 1 7l-16 2 20-1c6 0 5 7 0 7l-18 2 15-1c6 0 6 6 0 7l-15 2 12-1c5 0 6 6 0 7l-5 7"
+            />
+            <use href="#wrist" />
+          </g>
+          <g
+            id="sensors"
+            stroke="var(--paper)"
+            fill="var(--peach)"
+            stroke-width="1"
+          >
+            <path
+              d="M69 57C50 46 28 69 43 88L56 97"
+              fill="none"
+              stroke="var(--rust)"
+              stroke-width="4"
+            />
+            <circle cx="66" cy="56" r="3.2" />
+            <circle cx="50" cy="57" r="3.2" />
+            <circle cx="40" cy="70" r="3.2" />
+            <circle cx="42" cy="85" r="3.2" />
+            <circle cx="55" cy="96" r="3.2" />
+          </g>
+          <g id="ear-plate">
+            <g transform="translate(151 15) scale(1.08)">
+              <use href="#head" />
+              <use href="#sensors" />
+            </g>
+            <g stroke="var(--rust)" fill="none" stroke-width="1.1">
+              <path d="M192 82L106 62M202 119L108 157" stroke-dasharray="3 4" />
+              <circle cx="209" cy="96" r="29" stroke-dasharray="2 3" />
+              <circle cx="73" cy="109" r="61" fill="var(--paper)" />
+              <circle cx="73" cy="109" r="57" fill="#ede8db" stroke="none" />
+              <path
+                d="M100 90C100 66 66 61 54 81C43 97 57 110 62 121C67 133 67 147 81 146C94 145 94 130 91 126"
+                stroke="var(--sea)"
+                stroke-width="2.1"
+                fill="var(--paper)"
+              />
+              <path
+                d="M93 94C97 68 56 69 60 96Q60 102 68 111M63 87Q75 87 78 99T71 117Q72 132 81 125M85 87Q85 94 78 98M94 100Q80 106 91 114"
+                stroke="var(--sea)"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M105 74C85 47 31 62 40 108Q46 136 63 148"
+                stroke-width="5"
+                stroke="#c66640"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="104"
+                cy="73"
+                r="5"
+                fill="var(--peach)"
+                stroke="var(--paper)"
+                stroke-width="1.6"
+              />
+              <circle
+                cx="67"
+                cy="62"
+                r="5"
+                fill="var(--peach)"
+                stroke="var(--paper)"
+                stroke-width="1.6"
+              />
+              <circle
+                cx="42"
+                cy="87"
+                r="5"
+                fill="var(--peach)"
+                stroke="var(--paper)"
+                stroke-width="1.6"
+              />
+              <circle
+                cx="44"
+                cy="119"
+                r="5"
+                fill="var(--peach)"
+                stroke="var(--paper)"
+                stroke-width="1.6"
+              />
+              <circle
+                cx="62"
+                cy="147"
+                r="5"
+                fill="var(--peach)"
+                stroke="var(--paper)"
+                stroke-width="1.6"
+              />
+              <path
+                d="M314 60q-17 15 0 30 M302 53q-23 22 0 44 M291 46q-30 29 0 58"
+                stroke-linecap="round"
+                stroke-width="1.6"
+              />
+            </g>
+            <path d="M147 214H280" stroke="var(--line)" />
+            <text
+              x="73"
+              y="195"
+              fill="var(--sea)"
+              font-family="Georgia"
+              font-style="italic"
+              text-anchor="middle"
+              font-size="16"
+            >
+              Ear electrodes
+            </text>
+          </g>
+          <g id="puff-or-sip">
+            <g
+              stroke="var(--sea)"
+              fill="var(--paper)"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <use href="#head" />
+              <path d="M110 89l58 3v4l-58-3Z" />
+              <path d="M165 94h3" stroke="var(--rust)" stroke-width="4" />
+              <path
+                d="M168 87q5-9-1-18t0-18M173 80q4-7 0-13"
+                stroke-width="1"
+                fill="none"
+              />
+              <path
+                d="M118 126l-2-11-2-14q0-4 4-4l10 8-9-9c-4-3-1-8 4-6l17 9-19-14c-4-3-1-8 4-6l21 12q8 5 6 19l-8 28"
+              />
+              <path
+                d="M127 103l7 6-1 10M119 101l8 11-1 7M139 99l6 5"
+                fill="none"
+              />
+              <use href="#wrist" />
+              <use x="193" href="#sip" />
+              <path d="M5 184H375" stroke-width="1" stroke="var(--line)" />
+            </g>
+            <g
+              font-family="Georgia,serif"
+              font-style="italic"
+              font-size="20"
+              text-anchor="middle"
+              fill="var(--ink)"
+            >
+              <text x="93" y="214">A puff</text>
+              <text x="285" y="214">A sip</text>
+            </g>
+          </g>
+        </defs>
+      </svg>
+      <article>
+        <header>
+          <h2>Research</h2>
+          <a target="_blank" rel="noopener" href="publications/"
+            >All publications</a
+          >
+        </header>
+        <div class="lead">
+          <svg
+            viewBox="0 0 320 227"
+            role="img"
+            aria-label="Illustration of small electrodes around the ear of a listener."
+          >
+            <use href="#ear-plate" />
+          </svg>
+          <div>
+            <div class="area">
+              <a
+                target="_blank"
+                rel="noopener"
+                href="research/#wearable-mobile-health"
+                >{{hearing.title}}</a
+              >
+            </div>
+            <h3>{{hearing.question}}</h3>
+            <p>{{hearing.summary}}</p>
+            <div class="papers">
+              <a
+                target="_blank"
+                rel="noopener"
+                class="pub"
+                href="publications/#pub-scirep-2026"
+                >Ear-EEG in hyperacusis <em>Scientific Reports 2026</em></a
+              >
+            </div>
+          </div>
+        </div>
+        <div class="pair">
+          <section>
+            <div class="area">
+              <a target="_blank" rel="noopener" href="research/#neurotechnology"
+                >{{decoding.title}}</a
+              >
+            </div>
+            <h3>{{decoding.question}}</h3>
+            <div class="plate">
+              <div class="score">
+                <strong>{{decoding.value}}</strong
+                ><span
+                  >{{decoding.unit}}<br /><a
+                    target="_blank"
+                    rel="noopener"
+                    href="research/#bci-decoding-2026"
+                    >2026 EEG/EMG Challenge</a
+                  ></span
+                >
+              </div>
+            </div>
+            <p>{{decoding.summary}}</p>
+            <div class="papers">
+              <small>Related papers</small
+              ><a
+                target="_blank"
+                rel="noopener"
+                class="pub"
+                href="publications/#pub-jbhi-2025"
+                >IEEE JBHI 2025</a
+              ><a
+                target="_blank"
+                rel="noopener"
+                class="pub"
+                href="publications/#pub-bsn-2023"
+                >IEEE BSN 2023</a
+              >
+            </div>
+          </section>
+          <section>
+            <div class="area">
+              <a
+                target="_blank"
+                rel="noopener"
+                href="research/#human-centered-ai"
+                >{{wearables.title}}</a
+              >
+            </div>
+            <h3>{{wearables.question}}</h3>
+            <div class="plate">
+              <svg
+                viewBox="0 0 380 225"
+                role="img"
+                aria-label="Two drawings of the same person bringing a watch up to their face to take a puff or a sip."
+              >
+                <use href="#puff-or-sip" />
+              </svg>
+            </div>
+            <p>{{wearables.summary}} {{wearables.result}}</p>
+            <div class="papers">
+              <a
+                target="_blank"
+                rel="noopener"
+                class="pub"
+                href="publications/#pub-jmir-2025"
+                >JMIR 2025</a
+              >
+            </div>
+          </section>
+        </div>
+        <div class="end">
+          <a target="_blank" rel="noopener" href="research/"
+            >Explore all research</a
+          >
+        </div>
+      </article>
+      <article hidden>
+        <header><h2>Research</h2></header>
+        <div class="pick">
+          <button data-topic="0" aria-pressed="true"><i>01</i>Hearing</button
+          ><button data-topic="1" aria-pressed="false"><i>02</i>Decoding</button
+          ><button data-topic="2" aria-pressed="false">
+            <i>03</i>Wearables
+          </button>
+        </div>
+        <div class="layout">
+          <div class="map">
+            <svg viewBox="0 0 288 248" aria-hidden="true">
+              <circle cx="128" cy="120" r="107" fill="#ece9dd" />
+              <g transform="translate(48 32) scale(1.05)">
+                <use href="#sip" />
+                <use href="#sensors" />
+                <g
+                  stroke="var(--sea)"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  fill="var(--mist)"
+                  stroke-width="1.1"
+                >
+                  <path d="M17 80Q-4 36 31 12T100 12Q119 24 117 42L41 51Z" />
+                  <path
+                    d="M14 68Q20 40 46 23T103 19M30 14Q46 22 56 49M84 5L69 22L70 47M99 16L94 44M14 34L32 36L41 51M46 23L64 4"
+                    fill="none"
+                  />
+                  <circle cx="32" cy="36" r="3.3" fill="var(--paper)" />
+                  <circle cx="46" cy="23" r="3.3" fill="var(--paper)" />
+                  <circle cx="69" cy="22" r="3.3" fill="var(--paper)" />
+                  <circle cx="99" cy="16" r="3.3" fill="var(--paper)" />
+                  <circle cx="64" cy="5" r="3.3" fill="var(--paper)" />
+                  <circle cx="56" cy="48" r="3.3" fill="var(--paper)" />
+                  <circle cx="17" cy="60" r="3.3" fill="var(--paper)" />
+                  <circle cx="94" cy="44" r="3.3" fill="var(--paper)" />
+                </g>
+              </g>
+              <path d="M37 226H248" stroke="var(--line)" />
+              <g
+                stroke="var(--rust)"
+                stroke-dasharray="3 3"
+                stroke-width="1.3"
+                fill="none"
+              >
+                <path d="M90 112H20" />
+                <path d="M120 54L158 16H219" />
+                <path d="M185 183H266" />
+              </g></svg
+            ><button
+              data-topic="0"
+              aria-label="{{hearing.title}}"
+              aria-pressed="true"
+            >
+              01</button
+            ><button
+              data-topic="1"
+              aria-label="{{decoding.title}}"
+              aria-pressed="false"
+            >
+              02</button
+            ><button
+              data-topic="2"
+              aria-label="{{wearables.title}}"
+              aria-pressed="false"
+            >
+              03
+            </button>
+          </div>
+          <div class="copy" aria-live="polite">
+            <section>
+              <div class="area">
+                <a
+                  target="_blank"
+                  rel="noopener"
+                  href="research/#wearable-mobile-health"
+                  >{{hearing.title}}</a
+                >
+              </div>
+              <h3>{{hearing.question}}</h3>
+              <p>{{hearing.summary}}</p>
+              <p>{{hearing.followup}}</p>
+              <div class="papers">
+                <a
+                  target="_blank"
+                  rel="noopener"
+                  class="pub"
+                  href="publications/#pub-scirep-2026"
+                  >Ear-EEG in hyperacusis <em>Scientific Reports 2026</em></a
+                >
+              </div>
+            </section>
+            <section hidden>
+              <div class="area">
+                <a
+                  target="_blank"
+                  rel="noopener"
+                  href="research/#neurotechnology"
+                  >{{decoding.title}}</a
+                >
+              </div>
+              <h3>{{decoding.question}}</h3>
+              <p>{{decoding.summary}}</p>
+              <div class="score">
+                <strong>{{decoding.value}}</strong
+                ><span
+                  >{{decoding.unit}}<br /><a
+                    target="_blank"
+                    rel="noopener"
+                    href="research/#bci-decoding-2026"
+                    >2026 EEG/EMG Challenge</a
+                  ></span
+                >
+              </div>
+              <div class="papers">
+                <small>Related papers</small
+                ><a
+                  target="_blank"
+                  rel="noopener"
+                  class="pub"
+                  href="publications/#pub-jbhi-2025"
+                  >EEG and speech <em>IEEE JBHI 2025</em></a
+                ><a
+                  target="_blank"
+                  rel="noopener"
+                  class="pub"
+                  href="publications/#pub-bsn-2023"
+                  >EEG compression <em>IEEE BSN 2023</em></a
+                >
+              </div>
+            </section>
+            <section hidden>
+              <div class="area">
+                <a
+                  target="_blank"
+                  rel="noopener"
+                  href="research/#human-centered-ai"
+                  >{{wearables.title}}</a
+                >
+              </div>
+              <h3>{{wearables.question}}</h3>
+              <p>{{wearables.summary}}</p>
+              <div class="mini">
+                <svg
+                  viewBox="0 0 380 225"
+                  role="img"
+                  aria-label="Two drawings of the same person bringing a watch up to their face to take a puff or a sip."
+                >
+                  <use href="#puff-or-sip" />
+                </svg>
+              </div>
+              <p>
+                Accuracy averaged {{wearables.value}} across 30 people, each
+                tested as a new wearer.
+              </p>
+              <div class="papers">
+                <a
+                  target="_blank"
+                  rel="noopener"
+                  class="pub"
+                  href="publications/#pub-jmir-2025"
+                  >Sense2Quit <em>JMIR 2025</em></a
+                >
+              </div>
+            </section>
+          </div>
+        </div>
+        <footer>
+          <a target="_blank" rel="noopener" href="research/"
+            >Explore all research</a
+          ><a target="_blank" rel="noopener" href="publications/"
+            >All publications</a
+          >
+        </footer>
+      </article>
+      <article hidden>
+        <header>
+          <h2>Research</h2>
+          <a target="_blank" rel="noopener" href="publications/"
+            >All publications</a
+          >
+        </header>
+        <div class="record">
+          <div class="stat">
+            <strong>{{hearing.value}}</strong><span>{{hearing.unit}}</span>
+          </div>
+          <div class="row">
+            <div class="area">
+              <a
+                target="_blank"
+                rel="noopener"
+                href="research/#wearable-mobile-health"
+                >{{hearing.title}}</a
+              >
+            </div>
+            <p>{{hearing.finding}}</p>
+            <div class="papers">
+              <a
+                target="_blank"
+                rel="noopener"
+                class="pub"
+                href="publications/#pub-scirep-2026"
+                >Scientific Reports 2026</a
+              >
+            </div>
+          </div>
+          <button
+            aria-label="More about {{hearing.title}}"
+            aria-expanded="false"
+            aria-controls="more0"
+            data-open="0"
+          ></button>
+          <div class="expand" id="more0" hidden>
+            <svg
+              viewBox="0 0 320 227"
+              role="img"
+              aria-label="Illustration of small electrodes around the ear of a listener."
+            >
+              <use href="#ear-plate" />
+            </svg>
+            <div>
+              <h3>{{hearing.question}}</h3>
+              <p>{{hearing.detail}}</p>
+              <a target="_blank" rel="noopener" href="research/#synapse"
+                >Read about the study</a
+              >
+            </div>
+          </div>
+        </div>
+        <div class="record">
+          <div class="stat">
+            <strong>{{decoding.value}}</strong><span>{{decoding.unit}}</span>
+          </div>
+          <div class="row">
+            <div class="area">
+              <a target="_blank" rel="noopener" href="research/#neurotechnology"
+                >{{decoding.title}}</a
+              >
+            </div>
+            <p>{{decoding.finding}}</p>
+            <div class="bench">
+              <a
+                target="_blank"
+                rel="noopener"
+                href="research/#bci-decoding-2026"
+                >2026 EEG/EMG Challenge, Track 2</a
+              >
+            </div>
+            <div class="papers">
+              <small>Related papers</small
+              ><a
+                target="_blank"
+                rel="noopener"
+                class="pub"
+                href="publications/#pub-jbhi-2025"
+                >IEEE JBHI 2025</a
+              ><a
+                target="_blank"
+                rel="noopener"
+                class="pub"
+                href="publications/#pub-bsn-2023"
+                >IEEE BSN 2023</a
+              >
+            </div>
+          </div>
+          <button
+            aria-label="More about {{decoding.title}}"
+            aria-expanded="false"
+            aria-controls="more1"
+            data-open="1"
+          ></button>
+          <div class="expand" id="more1" hidden>
+            <div class="rank">
+              <b>{{decoding.rank}}</b
+              ><span>Tied score on the provisional leaderboard</span>
+            </div>
+            <div>
+              <h3>{{decoding.question}}</h3>
+              <p>{{decoding.detail}}</p>
+              <a
+                target="_blank"
+                rel="noopener"
+                href="research/#bci-decoding-2026"
+                >Explore the challenge</a
+              >
+            </div>
+          </div>
+        </div>
+        <div class="record">
+          <div class="stat">
+            <strong>{{wearables.value}}</strong><span>{{wearables.unit}}</span>
+          </div>
+          <div class="row">
+            <div class="area">
+              <a
+                target="_blank"
+                rel="noopener"
+                href="research/#human-centered-ai"
+                >{{wearables.title}}</a
+              >
+            </div>
+            <p>{{wearables.finding}}</p>
+            <div class="papers">
+              <a
+                target="_blank"
+                rel="noopener"
+                class="pub"
+                href="publications/#pub-jmir-2025"
+                >JMIR 2025</a
+              >
+            </div>
+          </div>
+          <button
+            aria-label="More about {{wearables.title}}"
+            aria-expanded="false"
+            aria-controls="more2"
+            data-open="2"
+          ></button>
+          <div class="expand" id="more2" hidden>
+            <svg
+              viewBox="0 0 380 225"
+              role="img"
+              aria-label="Two drawings of the same person bringing a watch up to their face to take a puff or a sip."
+            >
+              <use href="#puff-or-sip" />
+            </svg>
+            <div>
+              <h3>{{wearables.question}}</h3>
+              <p>{{wearables.detail}}</p>
+              <a target="_blank" rel="noopener" href="research/#sense2quit"
+                >Read about the study</a
+              >
+            </div>
+          </div>
+        </div>
+        <div class="end">
+          <a target="_blank" rel="noopener" href="research/"
+            >Explore all research</a
+          >
+        </div>
+      </article>
+    </main>
+    <script>
+      const all = (q) => [...document.querySelectorAll(q)];
+      all("[data-view]").forEach(
+        (t, i) =>
+          (t.onclick = () => {
+            all("[data-view]").forEach((x, j) =>
+              x.setAttribute("aria-pressed", i === j),
+            );
+            all("article").forEach((x, j) => (x.hidden = i !== j));
+          }),
+      );
+      all("[data-topic]").forEach(
+        (t) =>
+          (t.onclick = () => {
+            const id = t.dataset.topic;
+            all("[data-topic]").forEach((x) =>
+              x.setAttribute("aria-pressed", id === x.dataset.topic),
+            );
+            all(".copy section").forEach(
+              (x, j) => (x.hidden = Number(id) !== j),
+            );
+          }),
+      );
+      all("[data-open]").forEach(
+        (t) =>
+          (t.onclick = () => {
+            let e = document.getElementById(t.getAttribute("aria-controls"));
+            e.hidden = !e.hidden;
+            t.setAttribute("aria-expanded", !e.hidden);
+          }),
+      );
+    </script>
+  </body>
+</html>

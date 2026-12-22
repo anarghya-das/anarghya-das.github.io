@@ -97,6 +97,8 @@ The portfolio workspace can export the professional records and documents here. 
 
 The Sense2Quit comparison on Home redraws the x-axis gyroscope traces from [Das et al., Figure 10](https://www.jmir.org/2025/1/e67186/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Run `uv run figures/extract-gestures.py` to refresh `figures/gestures.json`. The script calibrates each panel from its tick marks. The plotted points approximate the published lines. The build uses no participant recordings.
 
+Run `bun run preview:concepts` to compare Lead story, Body map and Quick scan at `out/research-views.html`. These optional homepage layouts use `research_views` in `data/website.yaml`. The comparison stays out of both release builds.
+
 The original comparison in `designs/index.html` is a separate design study. To compare the Weave and Field animations, use the optional concepts build. It creates an optional `out/studies.html` with the same homepage content. The main site shows Signals in Flight beside the introduction and shows scroll progress under the navigation. Edit the explanations in `data/website.yaml` and rebuild both pages to refresh the comparison.
 
 ## Full homepage concepts

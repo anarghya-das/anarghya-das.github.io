@@ -98,6 +98,22 @@ await buildConcepts({
 });
 await import("./studies.js");
 
+// The comparison uses the same areas and links as Home, with shorter preview copy.
+const comparison = await Bun.file(
+  join(import.meta.dir, "research-views.html"),
+).text();
+await Bun.write(
+  join(out, "research-views.html"),
+  comparison.replace(/\{\{(\w+)\.(\w+)\}\}/g, (token, key, field) => {
+    const view = site.research_views[key];
+    const area = researchAreas.find((item) => item.id === view?.area);
+    const value = view?.[field] ?? area?.[field];
+    if (!area || typeof value !== "string")
+      throw Error("Missing comparison text " + token);
+    return escape(value);
+  }),
+);
+
 function signalDialog(data, samples) {
   const signal = site.chapter_signal;
   const signalPaper = record(signal.paper);
