@@ -64,7 +64,7 @@ research_areas:
           title: Balanced accuracy
           bars:
             - { label: My decoder, score: 83.7 }
-            - { label: Chance, score: 33.3 }
+            - { label: Challenge baseline, score: 58.8 }
       - project: synapse
         title: Ear-EEG for sound sensitivity
         formerly: wearable-mobile-health
