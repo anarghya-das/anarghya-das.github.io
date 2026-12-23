@@ -1,7 +1,7 @@
 export const electrodes = /** @type {const} */ (["L4", "L5", "L7", "L8"]);
 
 // One keyframe per 250 ms, for the 7.5 s Fig. 2a excerpt. The input is
-// the published drawing (milliseconds and tenths of a microvolt).
+// the published trial (milliseconds and tenths of a microvolt).
 export function trialMotion(signals) {
   return electrodes.map((key) => {
     const points = signals[key];

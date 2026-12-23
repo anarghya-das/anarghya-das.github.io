@@ -8,12 +8,12 @@ const steps = [
   ["Hear", "The person listens to spoken numbers", "in background noise."],
   [
     "Measure",
-    "The sensors pick up a response just after the sound.",
+    "The sensors record brain activity as the sound plays.",
     "This is the average of 34 people.",
   ],
 ];
 // Figure 2d. All three series use the same linear transform, including the
-// half second before onset. Preserve the uneven spacing of the vertices.
+// half second before onset.
 const left = 14,
   right = 486,
   zero = 331;
@@ -82,7 +82,7 @@ const extent = [...series(2), ...series(3).reverse()].join(" ");
         opacity="0"
       />
       <text x={left} y="279" class="response">
-        Response
+        Brain activity
       </text>
       <text x={onset} y="388" class="start" text-anchor="middle">
         Sound starts

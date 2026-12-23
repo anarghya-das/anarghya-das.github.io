@@ -70,7 +70,7 @@ research_areas:
         formerly: wearable-mobile-health
         goal: Can we measure a listener’s brain activity without getting in the way of the headphones?
         motivation: Everyday sounds can be painful for people with hyperacusis, and there is no objective test for it. Clinicians rely on questionnaires and on asking which sounds feel too loud.
-        results: We recorded brain activity around the ears of 34 adults, 21 of them with hyperacusis, as they listened through headphones. Everyone finished the tasks, and recording quality was similar in both groups. The signals lined up with the sound just after it began, though part of that response may not come from the brain. We also saw a difference between the groups, but none of our 29 planned tests held up after correction across the full group.
+        results: We recorded brain activity around the ears of 34 adults, 21 of them with hyperacusis, as they listened through headphones. Everyone finished the tasks, and recording quality was similar in both groups. The signals lined up with the sound just after it began. That response could be a combination of brain and muscle activity, because the electrodes sit close to the muscles around the ear. We also saw a difference between the groups, but none of our 29 planned tests held up after correction across the full group.
         impact: To our knowledge, nobody had tested ear-EEG in hyperacusis before. The study shows it is practical, and it estimates that 47 to 104 people per group could confirm the main difference. In time, it could give clinicians a measure to use alongside questionnaires.
         recording:
           visual: ear-signals

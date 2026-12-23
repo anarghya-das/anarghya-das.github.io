@@ -11,13 +11,12 @@ const names = {
 };
 const y = (value: number) => 56 + (-0.1 - value) * 180;
 const traces = (Object.keys(names) as (keyof typeof names)[]).map((key) => {
-  const { width, points } = gestures[key];
   return {
     name: names[key],
-    points: points
+    points: gestures.traces[key]
       .map(
-        ([x, v]) =>
-          `${+(190 + (x / width) * 180).toFixed(2)},${+y(v).toFixed(2)}`,
+        ([t, v]) =>
+          `${+(190 + (t / gestures.seconds) * 180).toFixed(2)},${+y(v).toFixed(2)}`,
       )
       .join(" "),
   };
@@ -26,7 +25,7 @@ const traces = (Object.keys(names) as (keyof typeof names)[]).map((key) => {
 
 <wrist-motion
   role="group"
-  aria-label="An adult wearing a smartwatch demonstrates a puff, sip, bite or yawn beside five seconds of published x-axis gyroscope readings. The movements are illustrative. The dashed line shows a puff."
+  aria-label="An adult wearing a smartwatch demonstrates a puff, sip, bite or yawn beside five seconds of published x-axis wrist rotation. The movements are illustrative. The dashed line shows a puff."
 >
   <svg viewBox="0 0 380 230" aria-hidden="true">
     <defs>
