@@ -5,8 +5,7 @@
     - PyTorch
     - EEG foundation models
     - Test-time adaptation
-    - AI agents
-  description: "A solo entry built with AI agents. It combines three fine-tuned EEG foundation models (REVE, MANAS-2 and LaBraM) with four compact networks. The decoder adapts to each session as four-second EEG windows arrive, without labeled calibration data. Each entry was tested on held-out people before submission."
+  description: "A solo entry that combines three fine-tuned EEG foundation models (REVE, MANAS-2 and LaBraM) with four compact networks. The decoder adapts to each session as four-second EEG windows arrive, without labeled calibration data. Each entry was tested on held-out people before submission."
   benchmark:
     event: "EEG/EMG Foundation Challenge 2026, Track 2"
     metric: 83.7% balanced accuracy

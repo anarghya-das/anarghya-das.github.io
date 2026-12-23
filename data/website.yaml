@@ -58,7 +58,7 @@ research_areas:
         formerly: eeg-foundation-2025
         goal: Can one model read the brain signals of someone it has never met?
         motivation: Brain signals differ from person to person and from day to day, so most brain-computer interfaces need a setup session with every new user. That makes them hard to use in daily life.
-        results: This solo entry to the 2026 EEG/EMG Foundation Challenge, built with AI agents as the lab team, finished 14th. The decoder combines three large pretrained EEG models with four small networks and adapts to each person as it listens. Without labeled calibration data, it told imagined movement, mental subtraction and word association apart with 83.7% balanced accuracy, in a test that included new people. In earlier work, we trained our own large model on EEG from over 3,000 people.
+        results: This solo entry to the 2026 EEG/EMG Foundation Challenge finished 14th. The decoder combines three large pretrained EEG models with four small networks and adapts to each person as it listens. Without labeled calibration data, it told imagined movement, mental subtraction and word association apart with 83.7% balanced accuracy, in a test that included new people. In earlier work, we trained our own large model on EEG from over 3,000 people.
         impact: A decoder that skips the setup could bring brain-computer interfaces closer to everyday use, including for people with paralysis.
         chart:
           title: Balanced accuracy
