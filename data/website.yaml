@@ -32,7 +32,7 @@ interpretation:
 #   result is one or two measured outcomes. Say when they are provisional.
 #   selected lists the chips. A study opens on Research. A paper opens on Publications.
 # Every study has a goal, motivation, results and impact. Write possible impact as could.
-# project names a record in engineering or projects. Without one, give an id, a title and any papers.
+# project names a record in projects. Without one, give an id, a title and any papers.
 # figure uses figures/<study-id>.png and credit cites its paper. screens lists app screens in figures/.
 # recording adds an interactive figure to a study on Research. chart adds scores in percent, ours first.
 # formerly keeps an old link to a merged area or study working.
@@ -46,7 +46,7 @@ research_areas:
     home:
       visual: ear-listening
       credit: { paper: scirep-2026, panel: Fig. 2d }
-      result: All 34 adults in our study completed the listening tasks while wearing the sensors. In separate work with scalp sensors, our decoder recognized three mental commands 83.7% of the time on average, in a test that included new people.
+      result: All 34 adults in our study completed the listening tasks while wearing the sensors. In separate work with scalp sensors, my decoder recognized three mental commands 83.7% of the time on average, in a test that included new people.
       selected:
         - { study: bci-decoding-2026, label: Decoding with large EEG models, year: 2026 }
         - { study: synapse, label: Ear-EEG for sound sensitivity, year: 2026 }
@@ -63,9 +63,9 @@ research_areas:
         chart:
           title: Balanced accuracy
           bars:
-            - { label: Our decoder, score: 83.7 }
+            - { label: My decoder, score: 83.7 }
             - { label: Chance, score: 33.3 }
-      - project: synapse-engineering
+      - project: synapse
         title: Ear-EEG for sound sensitivity
         formerly: wearable-mobile-health
         goal: Can we measure a listener’s brain activity without getting in the way of the headphones?
@@ -84,7 +84,7 @@ research_areas:
         motivation: Wearable EEG devices are small, and raw brain signals take a lot of storage, power and wireless bandwidth.
         results: We compressed the signals with wavelets and trained a model directly on the compressed version, without rebuilding the signal first. On a typing task with one participant, compression factors of 0.38 and 0.75 both gave a 17.86% error rate.
         impact: Learning from compressed signals could let a small device save energy and respond in real time.
-      - project: mindvoice-engineering
+      - project: mindvoice
         title: Matching EEG and speech
         goal: Can we match brain activity to speech with fewer EEG sensors?
         motivation: Speech recognition struggles when speech is slurred or full of pauses. Brain signals could add a second source of information, but many sensors are hard to wear.
@@ -164,7 +164,7 @@ research_areas:
         - { study: mrehab, label: mRehab stroke rehab, year: 2026 }
         - { study: clinical-ai-safety, label: Clinical AI safety, year: 2026 }
     studies:
-      - project: mrehab-engineering
+      - project: mrehab
         title: mRehab stroke rehabilitation
         goal: How can a phone measure everyday movements after a stroke?
         motivation: Recovery after a stroke depends on steady practice. Most of it has to happen at home, where no therapist is watching.
@@ -196,7 +196,7 @@ research_areas:
         papers: [frontmed-2026]
         goal: Are the monitors used around heart surgery ready for AI?
         motivation: AI could support care teams around heart surgery, but it depends on the data that monitoring devices provide.
-        results: We reviewed the devices that monitor patients around heart surgery and how ready each one is for AI. The manuscript is under review.
+        results: We reviewed the devices that monitor patients around heart surgery and how ready each one is for AI. The paper is accepted at Frontiers in Medicine.
         impact: It could help hospitals and device makers choose equipment that AI can work with.
   - id: speech-language
     title: Speech and language

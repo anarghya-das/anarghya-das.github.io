@@ -18,16 +18,6 @@
   status: submitted
   first_author: false
   type: journal
-- id: frontmed-2026
-  authors: "M. Ahmed, Anarghya Das, L. Pan, W. Xu"
-  title: "Artificial Intelligence Readiness of Perioperative Monitoring Devices in Cardiac Surgery: A Device-Centric Scoping Review"
-  venue: Frontiers in Medicine (Intensive Care Medicine and Anesthesiology)
-  venue_short: Front. Med.
-  year: 2026
-  date: August 2026
-  status: submitted
-  first_author: false
-  type: journal
 - id: jrat-2026
   authors: "M. Lei, Anarghya Das, T. A. Master, K. Dandapat, L. A. Cavuoto, S. Bhattacharjya, H. J. Jo, H. Subryan, W. Bo, W. Xu"
   title: Toward AI Agents for Intelligent Voice-Driven Interaction in a Home-Based Stroke Rehabilitation System

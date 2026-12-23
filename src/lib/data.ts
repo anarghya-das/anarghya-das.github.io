@@ -96,7 +96,7 @@ export function record(key: string) {
   if (!paper) throw Error("Unknown published work: " + key);
   return paper;
 }
-const projects = [...data("engineering"), ...data("projects")];
+const projects: { id: string }[] = data("projects");
 const projectInfo = z.object({
   short_title: text,
   related_publications: z.array(text).optional(),
@@ -126,7 +126,7 @@ const visual = z.object({
 export type Visual = z.infer<typeof visual>;
 const study = z
   .object({
-    // A record in projects or engineering. Without one, name the study here.
+    // A record in projects. Without one, name the study here.
     project: id.optional(),
     id: id.optional(),
     papers: z.array(id).default([]),
@@ -155,7 +155,7 @@ const study = z
     const project = item.project
       ? projectInfo.parse(projects.find((p) => p.id === item.project))
       : undefined;
-    const id = item.id ?? item.project?.replace(/-engineering$/, "");
+    const id = item.id ?? item.project;
     const title = item.title ?? project?.short_title;
     if (!id || !title)
       throw Error("Add a project, or an ID and a title, to " + item.goal);

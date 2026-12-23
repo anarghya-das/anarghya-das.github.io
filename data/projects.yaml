@@ -1,3 +1,58 @@
+- id: bci-decoding-2026
+  short_title: BCI command decoding
+  technologies:
+    - Python
+    - PyTorch
+    - EEG foundation models
+    - Test-time adaptation
+    - AI agents
+  description: "A solo entry built with AI agents. It combines three fine-tuned EEG foundation models (REVE, MANAS-2 and LaBraM) with four compact networks. The decoder adapts to each session as four-second EEG windows arrive, without labeled calibration data. Each entry was tested on held-out people before submission."
+  benchmark:
+    event: "EEG/EMG Foundation Challenge 2026, Track 2"
+    metric: 83.7% balanced accuracy
+    detail: Finished 14th of 309 ranked entries. The test included later sessions from known participants and recordings from new participants.
+    url: "https://neural-interfaces26.github.io/leaderboard.html#track-2"
+  related_publications: []
+- id: synapse
+  short_title: Ear-EEG for sound sensitivity
+  technologies:
+    - CEEGrid
+    - OpenBCI
+    - IR Pupillometry
+    - PsychoPy
+    - Soundproof Chamber
+    - Psychoacoustics
+  description: "Multimodal data collection system integrating ear-EEG, IR pupillometry, and psychophysics in a soundproof chamber for objective sound sensitivity assessment.\n"
+  related_publications:
+    - scirep-2026
+    - aaa-2026-poster
+- id: sense2quit
+  short_title: Sense2Quit
+  technologies:
+    - Flutter
+    - Smartwatch IMU
+    - Convolutional networks
+    - Real-time inference
+    - iOS
+    - Android
+  description: "A watch and phone app that detects smoking from wrist motion. It was tested in a randomized feasibility trial with 60 people.\n"
+  related_publications:
+    - jmir-2025
+    - aibe-2025
+- id: mrehab
+  short_title: mRehab
+  technologies:
+    - Mobile App
+    - 3D Printing
+    - Motion Sensing
+    - AI Feedback
+    - Stakeholder Evaluation
+  description: "Smartphone app with 3D-printed instrumented household objects and AI-powered real-time feedback for in-home stroke rehabilitation.\n"
+  related_publications:
+    - acrm-2025-poster
+    - humansys-2026-mrehab
+    - humansys-2026-safety
+    - mobicom-2026-demo
 - id: eeg-compression
   short_title: EEG Compression
   technologies:
@@ -9,33 +64,20 @@
   description: "An analysis-aware wavelet compression technique for EEG data that enables AI models to train directly on compressed data without decompression.\n"
   related_publications:
     - bsn-2023
-- id: sense2quit
-  short_title: Sense2Quit
+- id: mindvoice
+  short_title: MindVoice
   technologies:
-    - Flutter
-    - Smartwatch IMU
-    - Convolutional networks
-    - Real-time inference
-    - iOS
-    - Android
-  description: "A robust cross-platform mobile health system for smoking gesture recognition using IMU sensors, validated for clinical deployment in smoking cessation studies.\n"
-  related_publications:
-    - jmir-2025
-    - aibe-2025
-- id: bci-decoding-2026
-  short_title: BCI command decoding
-  technologies:
-    - Python
+    - EEG
     - PyTorch
-    - REVE
-    - Test-time adaptation
-  description: "A solo entry built with AI agents. It combines three fine-tuned EEG foundation models (REVE, MANAS-2 and LaBraM) with four compact networks. The decoder adapts to each session as four-second EEG windows arrive, without labeled calibration data. Each entry was tested on held-out people before submission."
-  benchmark:
-    event: "EEG/EMG Foundation Challenge 2026, Track 2"
-    metric: 83.7% balanced accuracy
-    detail: Our entry tied for the 14th-highest score among 309 entries on the final leaderboard. The test included later sessions from known participants and recordings from new participants.
-    url: "https://neural-interfaces26.github.io/leaderboard.html#track-2"
-  related_publications: []
+    - Contrastive Learning
+    - Embedded AI
+    - PCB Design
+    - Weights & Biases
+  description: "A multimodal brain-computer interface system combining EEG and audio for enhanced speech recognition, targeting older adults with speech difficulties.\n"
+  related_publications:
+    - jbhi-2025
+    - bci-meeting-2025
+    - smarthealth-2024
 - id: speech-benchmark
   short_title: Speech model evaluation
   technologies:
