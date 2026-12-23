@@ -29,7 +29,7 @@
     - PyTorch
     - REVE
     - Test-time adaptation
-  description: "We fine-tuned the REVE EEG foundation model and combined its predictions with those of ShallowConvNet and FBCNet. The decoder adapted to each session as four-second EEG windows arrived, without labeled calibration data. We tested it on held-out people and sessions before submission."
+  description: "A solo entry built with AI agents. It combines three fine-tuned EEG foundation models (REVE, MANAS-2 and LaBraM) with four compact networks. The decoder adapts to each session as four-second EEG windows arrive, without labeled calibration data. Each entry was tested on held-out people before submission."
   benchmark:
     event: "EEG/EMG Foundation Challenge 2026, Track 2"
     metric: 83.7% balanced accuracy

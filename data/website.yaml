@@ -1,10 +1,10 @@
 tagline: Wearable Sensing and AI for Digital Health
-intro: I’m an applied research scientist with a Ph.D. in Computer Science, working on brain-computer interfaces and wearable health sensing. I combine signal processing, AI models and studies with patients and clinicians to turn lab prototypes into tools people can use at home and in the clinic.
+intro: I’m an applied research scientist with a Ph.D. in Computer Science, working on brain-computer interfaces and wearable health sensing. My research combines signal processing, AI models and studies with patients and clinicians to turn lab prototypes into tools people can use at home and in the clinic.
 chapter_signal:
   paper: scirep-2026
   credit: Das et al., Figure 2a
   description: Four electrodes around the left ear recorded this trial during our Aversive Sound Test. The shaded interval marks the five seconds when the sound played.
-research_intro: I study how signals from the brain and body can improve care, and what it takes for that research to reach patients. Each study starts with a question, then covers the motivation, the results and the impact it has or could have.
+research_intro: My research looks at how signals from the brain and body can improve care, and what it takes for that work to reach patients. Each study starts with a question, then covers the motivation, the results and the impact it has or could have.
 news_intro: Stories about my research and the teams I have worked with.
 contact: I’d love to hear from teams working on brain-computer interfaces and wearable health sensing.
 interpretation:
@@ -24,7 +24,7 @@ interpretation:
     finding: We evaluated a speech benchmark for dementia research in three languages. A model that knew only which dataset each recording came from scored nearly as well as our best speech model (0.576 vs. 0.600 macro-F1).
     limit: The difference was statistically inconclusive. Before linking a prediction to a clinical condition, we need to test it on recordings collected under a common protocol.
 # Research on Home and the groups on the Research page. Both use the same titles and order.
-# question and description open each area. description says who could benefit and what stands in the way.
+# question and description open each area. description says how it is usually done, then what this research does, then one example.
 # Keep results and project names out of it.
 # highlight names the study that leads the area on Research with a picture. The rest are rows that open.
 # home holds what appears only on Home. Leave it out to show an area on Research alone.
@@ -41,7 +41,7 @@ research_areas:
     title: Brain-computer interfaces
     illustration: brain
     question: How much can we read from the brain without surgery?
-    description: Reading the brain usually takes surgery or a cap full of wires. I study sensors that sit around the ear, under ordinary headphones. They could one day help clinicians measure conditions they can only ask about today, such as hyperacusis, where everyday sounds hurt. These signals are faint and differ in every person, so I also build AI models that learn from many people and can work for someone new.
+    description: Traditionally, reading brain activity without surgery takes a bulky system and a cap full of wires. My research focuses on portable, wearable devices, each built for a specific task and placed where it matters for that task. One example is recording activity from around the ear to look for possible biomarkers of sound sensitivity disorders, such as hyperacusis, where everyday sounds hurt. Brain signals are also faint and differ from person to person, so another part of the work is AI models that learn from many people and can work for someone new.
     highlight: synapse
     home:
       visual: ear-listening
@@ -58,7 +58,7 @@ research_areas:
         formerly: eeg-foundation-2025
         goal: Can one model read the brain signals of someone it has never met?
         motivation: Brain signals differ from person to person and from day to day, so most brain-computer interfaces need a setup session with every new user. That makes them hard to use in daily life.
-        results: We fine-tuned a large EEG model and combined it with two smaller networks. Without labeled calibration data, it told imagined movement, mental subtraction and word association apart with 83.7% balanced accuracy, in a test that included new people. It tied for the 14th-highest score among 309 entries in the 2026 EEG/EMG Foundation Challenge. In earlier work, we trained our own large model on EEG from over 3,000 people.
+        results: This solo entry to the 2026 EEG/EMG Foundation Challenge, built with AI agents as the lab team, finished 14th. The decoder combines three large pretrained EEG models with four small networks and adapts to each person as it listens. Without labeled calibration data, it told imagined movement, mental subtraction and word association apart with 83.7% balanced accuracy, in a test that included new people. In earlier work, we trained our own large model on EEG from over 3,000 people.
         impact: A decoder that skips the setup could bring brain-computer interfaces closer to everyday use, including for people with paralysis.
         chart:
           title: Balanced accuracy
@@ -108,7 +108,7 @@ research_areas:
     title: Wearable health sensing
     illustration: watch
     question: Can a watch tell a puff from a sip?
-    description: Much of our health plays out between doctor visits. A watch that notices a cigarette as it happens could offer help in that moment. Shoes that measure walking could show how a recovery is going. I train models to pick out the signals that matter from everyday movement.
+    description: Health is usually measured during a visit to the doctor or a lab, but much of it plays out in between. Everyday wearables, such as watches and shoes, can pick out the signals that matter in daily life. One example is a watch that notices a cigarette as it happens, so it could offer help in that moment. Another is shoes that measure walking, which could show how a recovery is going.
     highlight: sense2quit
     home:
       visual: wrist-motion
@@ -154,7 +154,7 @@ research_areas:
     title: Translational research
     illustration: bridge
     question: What gets a prototype to a patient?
-    description: Too much health technology stops at a working prototype, so patients never benefit. I build with clinicians, patient advocates and community partners, and let their feedback change the design. For stroke, the goal is rehabilitation that people can keep up at home.
+    description: Too often, health technology stops at a working prototype, so patients never benefit. This work is done with clinicians, patient advocates and community partners, whose feedback changes the design. One example is stroke rehabilitation, where the goal is exercise that people can keep up at home.
     highlight: mrehab
     home:
       visual: rehab-object
@@ -202,7 +202,7 @@ research_areas:
     title: Speech and language
     illustration: speech
     question: What can the way we speak reveal about our health?
-    description: Speech can change with language disorders in childhood and with dementia later in life. Assessing it takes experts slow, careful work. I contribute to tools that could help them do it faster and more consistently.
+    description: Speech can change with language disorders in childhood and with dementia later in life, but assessing it usually takes experts slow, careful work. Our research contributes to tools that could make assessment faster and more consistent. One example is software that transcribes and analyzes samples of children’s speech.
     studies:
       - project: speech-benchmark
         title: Speech model evaluation
