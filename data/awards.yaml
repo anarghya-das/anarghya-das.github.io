@@ -20,14 +20,14 @@
   category: Award
   title: UB Three Minute Thesis (3MT) Finalist
   year: 2025
-  description: "Secured a Top 10 finalist position in the 3MT competition with the presentation \"MindVoice: A Future Driven by Thought\".\n"
+  description: "Top 10 finalist in the 3MT competition, with the talk \"MindVoice: A Future Driven by Thought\".\n"
   video: https://www.youtube.com/watch?v=2Ecigldi_gM
   project: mindvoice
 - id: teaching-award
   category: Award
   title: Excellence in Teaching Award for Graduate Teaching Assistants
   year: 2023
-  description: "Recognizes outstanding performance and dedication in graduate-level teaching. Demonstrated ability to simplify complex concepts for diverse student groups.\n"
+  description: "For outstanding graduate teaching, including explaining complex concepts clearly to students from different backgrounds.\n"
 - id: ieee-epics-award
   category: Grant
   title: IEEE EPICS Grant Award
