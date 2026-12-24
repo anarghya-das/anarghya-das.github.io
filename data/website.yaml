@@ -33,7 +33,8 @@ interpretation:
 #   selected lists the chips. A study opens on Research. A paper opens on Publications.
 # Every study has a goal, a finding and why_it_matters. finding answers the goal in its first sentence, in 60 words at most.
 # why_it_matters gives the problem and what could change, in 40 words at most. Write possible impact as could.
-# Rows follow the order here. Put the strongest findings first, and ongoing work or manuscripts under review last.
+# Rows follow the order here. Put the strongest findings first, and ongoing work last.
+# A study stays hidden while all its papers are under review. Write its finding when one is accepted.
 # project names a record in projects. Without one, give an id, a title and any papers.
 # figure uses figures/<study-id>.png and credit cites its paper. screens lists app screens in figures/.
 # recording adds an interactive figure to a study on Research. chart adds scores in percent, ours first.

@@ -185,6 +185,9 @@ const selection = z.union([
   z.strictObject({ study: id, label: text, year: z.number().int() }),
   z.strictObject({ paper: id, label: text }),
 ]);
+// A study waits off the site while every paper behind it is under review.
+const waiting = ({ links }: z.infer<typeof study>) =>
+  links.length > 0 && links.every((paper) => paper.status === "submitted");
 export const researchAreas = z
   .array(
     z.object({
@@ -199,14 +202,21 @@ export const researchAreas = z
       home: visual
         .extend({ result: text, selected: z.array(selection).nonempty() })
         .optional(),
-      studies: z.array(study).nonempty(),
+      studies: z
+        .array(study)
+        .transform((items) => items.filter((item) => !waiting(item))),
     }),
   )
   .nonempty()
   .parse(site.research_areas);
-for (const { id, highlight, studies } of researchAreas)
+for (const { id, highlight, studies } of researchAreas) {
   if (highlight && !studies.some((study) => study.id === highlight))
     throw Error("Add " + highlight + " to the studies in " + id);
+  // An accepted paper brings its study back. The text then needs a finding.
+  for (const study of studies)
+    if (/under review/i.test(study.finding))
+      throw Error("Write the finding for " + study.id);
+}
 const anchors = new Set(
   researchAreas.flatMap((area) => area.studies.map((study) => study.id)),
 );

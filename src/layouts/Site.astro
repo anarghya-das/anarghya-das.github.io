@@ -92,6 +92,8 @@ if (analytics && !/^G-[A-Z0-9]+$/.test(analytics))
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Keep phones from turning disclosure numbers into call links. -->
+    <meta name="format-detection" content="telephone=no" />
     <meta name="color-scheme" content="light" />
     <script is:inline set:html={theme} />
     <title>{title}</title>
