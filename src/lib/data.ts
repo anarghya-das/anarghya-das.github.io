@@ -105,6 +105,11 @@ const projectInfo = z.object({
 // The paper and panel behind a figure. The footer credits them together.
 const credit = z.object({ paper: id, panel: text });
 export type Credit = z.infer<typeof credit>;
+// Short enough to read at a glance on Research.
+const words = (most: number) =>
+  text.refine((value) => value.trim().split(/\s+/).length <= most, {
+    message: `Use ${most} words at most`,
+  });
 const chart = z.object({
   title: text,
   bars: z
@@ -134,9 +139,8 @@ const study = z
     // An older ID that still has links pointing to it.
     formerly: id.optional(),
     goal: text,
-    motivation: text,
-    results: text,
-    impact: text,
+    finding: words(60),
+    why_it_matters: words(40),
     chart: chart.optional(),
     recording: visual.optional(),
     figure: z

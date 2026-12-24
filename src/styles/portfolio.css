@@ -783,7 +783,7 @@ nav [aria-current] {
 .study {
   padding: 0.4em 0 clamp(26px, 3.6cqw, 44px);
 }
-/* Why it matters, what we found and what it could change. */
+/* What we found, then why it matters. */
 .study-points {
   display: grid;
   gap: 1.05em;
@@ -804,8 +804,8 @@ nav [aria-current] {
   margin: 1.3em 0 0;
 }
 .study > .study-points {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr) minmax(0, 5fr);
-  gap: 1.2em 3cqw;
+  grid-template-columns: minmax(0, 10fr) minmax(0, 7fr);
+  gap: 1.2em 4cqw;
   font-size: clamp(16px, 1.75cqw, 18px);
 }
 .highlight:target h3,

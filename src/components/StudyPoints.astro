@@ -11,18 +11,14 @@ const { study, chart = true } = Astro.props;
 
 <dl class="study-points">
   <div>
-    <dt>Motivation</dt>
-    <dd>{study.motivation}</dd>
-  </div>
-  <div>
-    <dt>Results</dt>
+    <dt>Finding</dt>
     <dd>
-      {study.results}
+      {study.finding}
       {chart && study.chart && <Chart chart={study.chart} />}
     </dd>
   </div>
   <div>
-    <dt>Impact</dt>
-    <dd>{study.impact}</dd>
+    <dt>Why it matters</dt>
+    <dd>{study.why_it_matters}</dd>
   </div>
 </dl>
