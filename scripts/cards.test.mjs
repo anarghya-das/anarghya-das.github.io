@@ -45,3 +45,19 @@ test("a CMS cover fills the right panel only on its own article", async (t) => {
   );
   assert(plain.channels.every((c) => c.min < c.max));
 });
+
+test("cards draw Greek and accented letters and name any letter they lack", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "portfolio-cards-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const post = {
+    id: "letters",
+    topic: "Research",
+    date: "2026-12-13",
+    authors: [{ name: "Łukasz Żółć" }],
+  };
+  await writeCards(dir, [{ ...post, title: "Do β waves change at 90°?" }]);
+  await assert.rejects(
+    writeCards(dir, [{ ...post, title: "Brain waves 脳" }]),
+    /cannot draw "脳"/,
+  );
+});

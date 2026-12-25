@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import * as fontkit from "fontkit";
 import sharp from "sharp";
 import { person, role, affiliation, site } from "../src/lib/data.ts";
 
@@ -13,48 +14,103 @@ const block = (width, height, background, left, top) => ({
   top,
 });
 
-// Sharp measures the actual glyphs on the build host. Escape CMS text before Pango sees it.
-const escape = (text) =>
-  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-async function label(value, left, center, width, height, size, options = {}) {
+// The fonts the site serves, read from the same packages. Drawing their outlines
+// gives the same card on every machine, whatever fonts it has installed.
+const face = (family, subsets, variant, scope = "@fontsource-variable") =>
+  subsets.map((subset) => {
+    const file = `${family}-${subset}-${variant}.woff2`;
+    const font = fontkit.openSync(
+      join("node_modules", scope, family, "files", file),
+    );
+    // A variable font opens at its default weight, which can be the lightest.
+    return font.variationAxes.wght ? font.getVariation({ wght: 400 }) : font;
+  });
+const letters = ["latin", "latin-ext", "greek"];
+const serif = face("source-serif-4", letters, "wght-normal");
+const serifItalic = face("source-serif-4", letters, "wght-italic");
+const sans = face("source-sans-3", letters, "wght-normal");
+const mono = face(
+  "ibm-plex-mono",
+  ["latin", "latin-ext"],
+  "500-normal",
+  "@fontsource",
+);
+
+// Split a line where the font file has to change, such as at a Greek letter.
+function runs(line, fonts) {
+  const parts = [];
+  for (const char of line) {
+    const font = fonts.find((f) => f.hasGlyphForCodePoint(char.codePointAt(0)));
+    if (!font)
+      throw Error(`The sharing card fonts cannot draw "${char}" in: ${line}`);
+    const last = parts.at(-1);
+    if (last?.font === font) last.text += char;
+    else parts.push({ font, text: char });
+  }
+  return parts;
+}
+
+// Fit a label inside its box and center its ink on the given line.
+function label(value, left, center, width, height, size, options = {}) {
   const {
-    font = "serif",
+    font = serif,
     color = ink,
-    tracking = -0.04,
+    tracking = -0.03,
     period = false,
-    spacing = -0.045,
+    leading = 1.08,
     right = false,
   } = options;
-  const content =
-    escape(value) +
-    (period ? '<span foreground="' + copper + '">.</span>' : "");
-  const type = sharp({
-    text: {
-      text:
-        '<span foreground="' +
-        color +
-        '" letter_spacing="' +
-        Math.round(tracking * size * 1024) +
-        '">' +
-        content +
-        "</span>",
-      font: font + " " + size,
-      rgba: true,
-      spacing: Math.round(spacing * size),
-    },
+  const shapes = [];
+  const box = {
+    minX: Infinity,
+    minY: Infinity,
+    maxX: -Infinity,
+    maxY: -Infinity,
+  };
+  const lines = value.split("\n");
+  lines.forEach((line, row) => {
+    let x = 0;
+    const draw = (text, fill) => {
+      for (const { font: file, text: part } of runs(text, font)) {
+        const { glyphs, positions } = file.layout(part);
+        const scale = size / file.unitsPerEm;
+        glyphs.forEach((glyph, i) => {
+          const { xAdvance, xOffset, yOffset } = positions[i];
+          const path = glyph.path
+            .scale(scale, -scale)
+            .translate(
+              x + xOffset * scale,
+              row * leading * size - yOffset * scale,
+            );
+          if (path.commands.length) {
+            const { minX, minY, maxX, maxY } = path.bbox;
+            box.minX = Math.min(box.minX, minX);
+            box.minY = Math.min(box.minY, minY);
+            box.maxX = Math.max(box.maxX, maxX);
+            box.maxY = Math.max(box.maxY, maxY);
+            shapes.push(`<path fill="${fill}" d="${path.toSVG()}"/>`);
+          }
+          x += xAdvance * scale + tracking * size;
+        });
+      }
+    };
+    draw(line, color);
+    if (period && row === lines.length - 1) draw(".", copper);
   });
-  const { data, info } = await type
-    .resize({ width, height, fit: "inside", withoutEnlargement: true })
-    .png()
-    .toBuffer({ resolveWithObject: true });
+  const w = box.maxX - box.minX;
+  const h = box.maxY - box.minY;
+  const fit = Math.min(1, width / w, height / h);
+  const [outerWidth, outerHeight] = [Math.ceil(w * fit), Math.ceil(h * fit)];
   return {
-    input: data,
-    left: right ? left + width - info.width : left,
-    top: Math.round(center - info.height / 2),
+    input: Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${outerWidth}" height="${outerHeight}"><g transform="scale(${fit}) translate(${-box.minX} ${-box.minY})">${shapes.join("")}</g></svg>`,
+    ),
+    left: right ? left + width - outerWidth : left,
+    top: Math.round(center - outerHeight / 2),
   };
 }
-const meta = { font: "monospace", color: copper, tracking: 0.065 };
-const italic = { font: "serif italic", tracking: -0.025 };
+const meta = { font: mono, color: copper, tracking: 0.065 };
+const italic = { font: serifItalic, tracking: -0.02 };
 
 async function profile() {
   const photo = await sharp("src/assets/portrait.jpeg")
@@ -64,27 +120,19 @@ async function profile() {
     .toBuffer();
   return [
     { input: photo, left: 710, top: 0 },
-    await label(role.title.toUpperCase(), 62, 72, 590, 35, 24, meta),
-    await label(affiliation, 62, 116, 590, 50, 39, italic),
-    await label(
-      person.name.replace(/ (\S+)$/, "\n$1"),
-      60,
-      296,
-      590,
-      239,
-      148,
-      { period: true, tracking: -0.055, spacing: -0.14 },
-    ),
+    label(role.title.toUpperCase(), 62, 72, 590, 35, 24, meta),
+    label(affiliation, 62, 116, 590, 50, 39, italic),
+    label(person.name.replace(/ (\S+)$/, "\n$1"), 60, 296, 590, 239, 148, {
+      period: true,
+      tracking: -0.045,
+      leading: 0.98,
+    }),
     block(590, 2, line, 62, 447),
-    await label(
-      site.tagline.replace(" and ", " and\n"),
-      62,
-      529,
-      590,
-      108,
-      42,
-      { font: "sans-serif", tracking: -0.03, spacing: 0.05 },
-    ),
+    label(site.tagline.replace(" and ", " and\n"), 62, 529, 590, 108, 42, {
+      font: sans,
+      tracking: -0.015,
+      leading: 1.2,
+    }),
   ];
 }
 
@@ -150,7 +198,7 @@ async function article(out, { id, authors, title, topic, date, cover }) {
   const width = cover ? 590 : 1076;
   const by = authors.map((a) => a.name).join(", ");
   const layers = [
-    await label(
+    label(
       clip(topic, 60).toUpperCase(),
       62,
       76,
@@ -159,16 +207,16 @@ async function article(out, { id, authors, title, topic, date, cover }) {
       25,
       meta,
     ),
-    await label(
+    label(
       headline(clip(title, 160), cover ? 18 : 28),
       60,
       285,
       width,
-      325,
+      300,
       cover ? 82 : 119,
     ),
     block(width, 2, line, 62, 482),
-    await label(clip(by, 100), 62, 542, cover ? width : 640, 76, 43, italic),
+    label(clip(by, 100), 62, 542, cover ? width : 640, 76, 43, italic),
   ];
   if (cover) {
     const image = await sharp(join(out, "uploads", cover.split("/").pop()))
@@ -183,7 +231,7 @@ async function article(out, { id, authors, title, topic, date, cover }) {
       timeZone: "UTC",
     });
     layers.push(
-      await label(published.toUpperCase(), 888, 76, 250, 42, 24, {
+      label(published.toUpperCase(), 888, 76, 250, 42, 24, {
         ...meta,
         color: "#655f55",
         right: true,

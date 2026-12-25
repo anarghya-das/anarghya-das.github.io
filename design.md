@@ -101,7 +101,7 @@ The [book-cover study](designs/blog-covers.css) is reserved for a future homepag
 
 ## Link previews
 
-The [card generator](scripts/cards.mjs) renders text separately from the browser. Apply typography and palette changes there too. Use the same font roles as the site and verify the actual fonts available on the build host. Use the documented fallback when a preferred face is unavailable.
+The [card generator](scripts/cards.mjs) draws text separately from the browser. Apply typography and palette changes there too. It draws letter outlines from the open fonts the site serves, so a card looks the same wherever it is built. Use Source Serif 4 for the name and headlines, because Iowan Old Style can’t be shipped, Source Sans 3 for the tagline and IBM Plex Mono for labels. The build stops when a title or name has a letter these fonts lack.
 
 [Social cards](scripts/cards.mjs) are 1200 by 630 pixels and use the light palette. Home, Research, Publications, Recognition and the Blog index share the full-height portrait. Keep the name on two lines and use the tagline from the website data.
 
