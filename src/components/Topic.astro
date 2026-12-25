@@ -1,0 +1,36 @@
+---
+import Chart from "./Chart.astro";
+import ResearchFigure from "./ResearchFigure.astro";
+import StudyFigure from "./StudyFigure.astro";
+import StudyLinks from "./StudyLinks.astro";
+import StudyScreens from "./StudyScreens.astro";
+import type { Topic } from "../lib/data";
+interface Props {
+  topic: Topic;
+}
+const { topic } = Astro.props;
+const { id, title, formerly, motivation, story } = topic;
+const { recording, figure, screens, chart } = topic;
+// A chart alone is small enough to sit under the title.
+const pictured = recording || figure || screens;
+---
+
+<section class:list={["topic", { pictured }]} id={id}>
+  {formerly.map((old) => (
+    <span id={old} />
+  ))}
+  <h3>{title}</h3>
+  <div class="topic-text">
+    <p class="topic-motivation">{motivation}</p>
+    <p>{story}</p>
+    <StudyLinks topic={topic} />
+  </div>
+  {(pictured || chart) && (
+    <div class="topic-figure">
+      {recording && <ResearchFigure figure={recording} />}
+      {figure && <StudyFigure title={title} figure={figure} />}
+      {screens && <StudyScreens title={title} screens={screens} />}
+      {chart && <Chart chart={chart} />}
+    </div>
+  )}
+</section>

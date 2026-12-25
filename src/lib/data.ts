@@ -129,26 +129,23 @@ const visual = z.object({
   credit,
 });
 export type Visual = z.infer<typeof visual>;
-const study = z
-  .object({
-    // A record in projects. Without one, name the study here.
-    project: id.optional(),
-    id: id.optional(),
+const topic = z
+  .strictObject({
+    id,
+    title: text,
+    // A shorter name for the chip on Home.
+    label: text.optional(),
+    // Records in projects bring their papers. Name any other paper here.
+    projects: z.array(id).default([]),
     papers: z.array(id).default([]),
-    title: text.optional(),
-    // An older ID that still has links pointing to it.
-    formerly: id.optional(),
-    goal: text,
-    finding: words(60),
-    why_it_matters: words(40),
+    // Older IDs that still have links pointing to them.
+    formerly: z.array(id).default([]),
+    // The problem the studies share, then what they found together.
+    motivation: words(45),
+    story: words(110),
     chart: chart.optional(),
     recording: visual.optional(),
-    figure: z
-      .object({
-        alt: text,
-        credit: credit.optional(),
-      })
-      .optional(),
+    figure: z.object({ image: id, alt: text, credit }).optional(),
     // App screens in figures/, in the order a person sees them.
     screens: z
       .array(z.object({ image: id, alt: text }))
@@ -156,94 +153,49 @@ const study = z
       .optional(),
   })
   .transform((item) => {
-    const project = item.project
-      ? projectInfo.parse(projects.find((p) => p.id === item.project))
-      : undefined;
-    const id = item.id ?? item.project;
-    const title = item.title ?? project?.short_title;
-    if (!id || !title)
-      throw Error("Add a project, or an ID and a title, to " + item.goal);
-    const related = [...item.papers, ...(project?.related_publications ?? [])];
-    const links = [...papers, ...submissions].filter(
-      (p) =>
-        related.includes(p.id) ||
-        (project && p.status !== "submitted" && p.project === id),
+    const records = item.projects.map((key) =>
+      projectInfo.parse(projects.find((p) => p.id === key)),
     );
-    // Lead with the figure source or the first paper chosen for the study.
-    const primary = item.figure?.credit?.paper ?? related[0];
-    if (primary) {
-      const index = links.findIndex((paper) => paper.id === primary);
-      if (index < 0) throw Error("Missing primary publication for " + id);
-      links.unshift(...links.splice(index, 1));
-    }
-    return { ...item, id, title, project, links };
+    // record() stops the build when a paper is missing or still under review.
+    const named = new Set(
+      [
+        ...item.papers,
+        ...records.flatMap((p) => p.related_publications ?? []),
+      ].map(record),
+    );
+    const links = papers.filter(
+      (p) => named.has(p) || (p.project && item.projects.includes(p.project)),
+    );
+    const benchmarks = records.flatMap((p) => p.benchmark ?? []);
+    return { ...item, links, benchmarks };
   });
 const illustration = z.enum(["brain", "watch", "bridge", "speech"]);
 export type Illustration = z.infer<typeof illustration>;
-// A chip on Home opens a study on Research or a paper on Publications.
-const selection = z.union([
-  z.strictObject({ study: id, label: text, year: z.number().int() }),
-  z.strictObject({ paper: id, label: text }),
-]);
-// A study waits off the site while every paper behind it is under review.
-const waiting = ({ links }: z.infer<typeof study>) =>
-  links.length > 0 && links.every((paper) => paper.status === "submitted");
 export const researchAreas = z
   .array(
-    z.object({
+    z.strictObject({
       id,
       title: text,
       illustration,
-      question: text,
-      description: text,
-      // Leads the area on Research with a picture. The other studies are rows.
-      highlight: id.optional(),
       // Areas without this appear on Research alone.
-      home: visual
-        .extend({ result: text, selected: z.array(selection).nonempty() })
-        .optional(),
-      studies: z
-        .array(study)
-        .transform((items) => items.filter((item) => !waiting(item))),
+      home: visual.extend({ question: text, description: text }).optional(),
+      topics: z.array(topic).nonempty(),
     }),
   )
   .nonempty()
   .parse(site.research_areas);
-for (const { id, highlight, studies } of researchAreas) {
-  if (highlight && !studies.some((study) => study.id === highlight))
-    throw Error("Add " + highlight + " to the studies in " + id);
-  // An accepted paper brings its study back. The text then needs a finding.
-  for (const study of studies)
-    if (/under review/i.test(study.finding))
-      throw Error("Write the finding for " + study.id);
-}
-const anchors = new Set(
-  researchAreas.flatMap((area) => area.studies.map((study) => study.id)),
+export type ResearchArea = (typeof researchAreas)[number];
+export type Topic = ResearchArea["topics"][number];
+export const topics = researchAreas.flatMap((area) => area.topics);
+export const homeAreas = researchAreas.flatMap(({ home, ...area }) =>
+  home ? [{ ...area, ...home }] : [],
 );
-export const homeAreas = researchAreas.flatMap(({ home, ...area }) => {
-  if (!home) return [];
-  const selected = home.selected.map((item) => {
-    if ("paper" in item) {
-      const { year } = record(item.paper);
-      return { ...item, year, href: "publications/#pub-" + item.paper };
-    }
-    if (!anchors.has(item.study))
-      throw Error("Add " + item.study + " to the studies on Research");
-    return { ...item, href: "research/#" + item.study };
-  });
-  return { ...area, ...home, selected };
-});
 export type HomeArea = (typeof homeAreas)[number];
 for (const { credit } of [
   ...homeAreas,
-  ...researchAreas.flatMap((area) =>
-    area.studies.flatMap((study) => study.recording ?? []),
-  ),
+  ...topics.flatMap((topic) => topic.recording ?? []),
 ])
   record(credit.paper);
-export type ResearchArea = (typeof researchAreas)[number];
-export type Study = ResearchArea["studies"][number];
-export const featured = researchAreas.flatMap((area) => area.studies);
 export const inventions = z
   .array(
     z.object({
@@ -256,14 +208,14 @@ export const inventions = z
   )
   .parse(data("disclosures"))
   .map((item) => {
-    // A disclosure can name the project that produced a study's paper.
-    const study = featured.find(
-      (study) =>
-        study.id === item.project ||
-        study.links.some((paper) => paper.project === item.project),
+    // A disclosure can name the project that produced a topic's paper.
+    const topic = topics.find(
+      (topic) =>
+        topic.projects.includes(item.project) ||
+        topic.links.some((paper) => paper.project === item.project),
     );
-    if (!study) throw Error("Missing research project for " + item.id);
-    return { ...item, study };
+    if (!topic) throw Error("Missing research topic for " + item.id);
+    return { ...item, topic };
   });
 export const media = z
   .array(
@@ -288,7 +240,9 @@ export const media = z
       year: Number(year),
       datetime: year + "-" + String(months.indexOf(month) + 1).padStart(2, "0"),
       // Some coverage predates the projects shown on Research.
-      study: featured.find((study) => study.id === item.project?.toLowerCase()),
+      topic: topics.find((topic) =>
+        topic.projects.includes(item.project?.toLowerCase() ?? ""),
+      ),
     };
   })
   .sort((a, b) => order(b) - order(a));
@@ -310,9 +264,11 @@ export const highlights = z
 export const projectGrants = distinctions
   .filter((item) => item.category === "Grant")
   .map((grant) => {
-    const study = featured.find((study) => study.id === grant.project);
-    if (!study) throw Error("Missing research project for grant " + grant.id);
-    return { ...grant, study };
+    const topic = topics.find((topic) =>
+      topic.projects.includes(grant.project ?? ""),
+    );
+    if (!topic) throw Error("Missing research topic for grant " + grant.id);
+    return { ...grant, topic };
   });
 export const examples = z
   .array(

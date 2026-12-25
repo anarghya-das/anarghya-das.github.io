@@ -16,14 +16,11 @@ const { area } = Astro.props;
   <ResearchFigure figure={area} />
   <div class="area-text">
     <p>{area.description}</p>
-    <p class="area-result">{area.result}</p>
   </div>
-  <ul class="chips" aria-label={"Selected work in " + area.title}>
-    {area.selected.map(({ label, year, href }) => (
+  <ul class="chips" aria-label={"Research in " + area.title}>
+    {area.topics.map(({ id, title, label }) => (
       <li>
-        <a href={path(href)}>
-          {label} <time datetime={String(year)}>{year}</time>
-        </a>
+        <a href={path("research/#" + id)}>{label ?? title}</a>
       </li>
     ))}
   </ul>

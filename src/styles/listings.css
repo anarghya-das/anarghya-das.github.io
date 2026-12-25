@@ -401,12 +401,7 @@
   color: var(--soft);
   text-wrap: pretty;
 }
-.area .area-result {
-  margin-top: 0.6em;
-  color: var(--ink);
-  font-weight: 500;
-}
-/* A chip names one example of selected work. It has a fill and no outline. */
+/* A chip opens a topic on Research. It has a fill and no outline. */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -428,11 +423,6 @@
 .chips a:hover {
   background: var(--chip-hover);
   color: var(--accent);
-}
-.chips time {
-  margin-left: 0.2em;
-  color: var(--accent);
-  font: 500 0.84em var(--mono);
 }
 .plot {
   font-family: var(--sans);

@@ -286,8 +286,7 @@ h1 {
 section,
 details,
 article,
-.highlight > span,
-.study-row h3 > span,
+.topic > span,
 .explanation {
   scroll-margin-top: calc(6.2cqw + 48px);
 }
@@ -328,28 +327,6 @@ footer p,
   color: var(--soft);
   line-height: 1.44;
   text-wrap: pretty;
-}
-.plus {
-  position: relative;
-  justify-self: end;
-  width: 17px;
-  height: 17px;
-}
-.plus:before,
-.plus:after {
-  position: absolute;
-  content: "";
-  width: 100%;
-  height: 1.3px;
-  top: 48%;
-  left: 0;
-  background: currentColor;
-}
-.plus:after {
-  transform: rotate(90deg);
-}
-[open] .plus:after {
-  transform: rotate(0);
 }
 [open] summary {
   color: var(--accent);
@@ -534,9 +511,6 @@ footer > a {
   #print-note {
     animation: reveal 0.2s ease-out;
   }
-  .plus:after {
-    transition: transform 0.32s ease;
-  }
   .levels button {
     transition:
       color 180ms,
@@ -615,19 +589,12 @@ footer > a {
   section,
   details,
   article,
-  .highlight > span,
-  .study-row h3 > span,
+  .topic > span,
   .explanation {
     scroll-margin-top: 100px;
   }
   .heading {
     padding-bottom: 3cqw;
-  }
-  .plus {
-    grid-column: 3;
-    grid-row: 1/3;
-    width: 14px;
-    height: 14px;
   }
   .actions {
     margin-top: 4cqw;
@@ -691,49 +658,54 @@ nav [aria-current] {
   width: 1.55em;
   flex: none;
 }
-/* Who could benefit, and what stands in the way. */
-.area-purpose {
-  max-width: 40em;
-  margin-top: 1.1em;
-  color: var(--soft);
-  font-size: var(--body-size);
-  text-wrap: pretty;
-}
-.area-purpose p:first-child {
-  margin-bottom: 0.35em;
-  color: var(--ink);
-  font: 400 1.25em/1.3 var(--serif);
-  letter-spacing: -0.02em;
-}
-/* One study leads each area with a picture. The rest are rows that open. */
-.highlight {
+/* A topic joins studies that share a problem. Its figures sit beside the text. */
+.topic {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.5em 5%;
+  grid-template: auto 1fr / 31% minmax(0, 1fr);
+  gap: 0.9em 5%;
   align-items: start;
   padding: clamp(26px, 3.6cqw, 42px) 0;
   font-size: var(--body-size);
   line-height: 1.5;
 }
-.highlight > span {
+.topic + .topic {
+  border-top: var(--rule-item);
+}
+.topic > span {
   position: absolute;
 }
-.highlight h3 {
-  font-size: clamp(25px, 3.3cqw, 36px);
-  line-height: 1.12;
+.topic h3 {
+  font-size: clamp(24px, 2.9cqw, 32px);
+  line-height: 1.14;
   text-wrap: balance;
 }
-.highlight-question {
-  margin: 0.5em 0 1.05em;
-  font-weight: 550;
+.topic.pictured {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
-.highlight-text > p {
+.topic-text p {
   text-wrap: pretty;
 }
-.highlight-figure figure {
+.topic .topic-motivation {
+  margin-bottom: 0.8em;
+  color: var(--soft);
+}
+.topic-text {
+  grid-area: 1/2/3;
+}
+.topic:not(.pictured) > .topic-figure {
+  margin-top: 0.5em;
+}
+.pictured > .topic-text {
+  grid-area: 2/1;
+}
+.pictured > .topic-figure {
+  grid-area: 1/2/3;
+}
+.topic-figure figure {
   margin: 0;
 }
-.highlight-figure > figure + figure {
+.topic-figure > figure + figure {
   margin-top: 1.6em;
 }
 /* App screens fill a row. On a phone they keep a readable size and swipe. */
@@ -755,71 +727,15 @@ nav [aria-current] {
   width: 100%;
   height: auto;
 }
-.study-row {
-  border-top: var(--rule-item);
-}
-.area-purpose + .study-row {
-  margin-top: 1.2em;
-  border-top: 0;
-}
-.study-row > summary {
-  display: grid;
-  grid-template-columns: 31% minmax(0, 1fr) 17px;
-  gap: 0.15em 3cqw;
-  align-items: center;
-  padding: clamp(13px, 1.6cqw, 19px) 0;
-  font-size: var(--body-size);
-  line-height: 1.4;
-}
-.study-row > summary > span:not(.plus) {
-  color: var(--soft);
-  text-wrap: pretty;
-}
-.study-row h3 {
-  font-size: clamp(19px, 2.2cqw, 24px);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.study {
-  padding: 0.4em 0 clamp(26px, 3.6cqw, 44px);
-}
-/* What we found, then why it matters. */
-.study-points {
-  display: grid;
-  gap: 1.05em;
-  margin: 0;
-  font-size: var(--body-size);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-.study-points dt {
-  margin-bottom: 0.15em;
+.topic:target h3 {
   color: var(--accent);
-  font-weight: 600;
-}
-.study-points dd {
-  margin: 0;
-}
-.study-points .plot {
-  margin: 1.3em 0 0;
-}
-.study > .study-points {
-  grid-template-columns: minmax(0, 10fr) minmax(0, 7fr);
-  gap: 1.2em 4cqw;
-  font-size: clamp(16px, 1.75cqw, 18px);
-}
-.highlight:target h3,
-.study-row:target h3 {
-  color: var(--accent);
-}
-@container (max-width:680px) {
-  .study > .study-points {
-    grid-template-columns: 1fr;
-  }
 }
 @container (max-width:550px) {
-  .highlight {
-    display: block;
+  .topic,
+  .topic.pictured {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
   .screens ul {
     grid-auto-columns: 42%;
@@ -832,14 +748,8 @@ nav [aria-current] {
   .screens li {
     scroll-snap-align: start;
   }
-  .highlight-figure {
-    margin: 1.8em 0 0.6em;
-  }
-  .study-row > summary {
-    grid-template-columns: minmax(0, 1fr) 17px;
-  }
-  .study-row > summary > span:not(.plus) {
-    grid-area: 2/1;
+  .topic-figure {
+    margin: 0.9em 0 0.6em;
   }
   .page-title {
     padding: 9cqw 0 6cqw;

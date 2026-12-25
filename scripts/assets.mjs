@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import sharp from "sharp";
 import { writeCards } from "./cards.mjs";
 import { writeLibrary } from "../src/lib/library.js";
-import { papers, featured } from "../src/lib/data.ts";
+import { papers, topics } from "../src/lib/data.ts";
 import { images, stories, blogDir } from "../src/lib/posts.ts";
 import { canonical, path } from "../src/lib/urls.ts";
 
@@ -100,9 +100,9 @@ await writeFile(
   Buffer.concat([icoHeader, ...icoFrames.map((f) => f.data)]),
 );
 await copyFile("downloads/anarghya_cv.pdf", join(out, "anarghya_cv.pdf"));
-for (const { id, figure, screens = [] } of featured) {
+for (const { figure, screens = [] } of topics) {
   const images = screens.map(({ image }) => image);
-  if (figure) images.push(id);
+  if (figure) images.push(figure.image);
   for (const image of images) {
     const source = "figures/" + image + ".png";
     await copyFile(source, join(out, source));

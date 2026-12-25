@@ -26,9 +26,9 @@ import { path } from "../lib/urls";
           </a>
         </h3>
         <p>{item.summary}</p>
-        {item.study && (
-          <a class="news-project" href={path("research/#" + item.study.id)}>
-            {item.study.title}
+        {item.topic && (
+          <a class="news-project" href={path("research/#" + item.topic.id)}>
+            {item.topic.title}
           </a>
         )}
         {index === 0 && item.quote && (
