@@ -39,8 +39,6 @@ content:
       - {name: cover, label: Cover image, type: image}
       - {name: alt, label: Cover description, type: string}
       - name: body
-        label: Article or Everyday explanation
+        label: Article
         type: rich-text
         required: true
-      - {name: engineering, label: Engineering explanation (optional), type: rich-text}
-      - {name: research, label: Research explanation (optional), type: rich-text}

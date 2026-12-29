@@ -1,0 +1,54 @@
+---
+// Each trace carries the same short ripple. Only the incoming traces drift.
+const ripple = (x: number) => 9 * Math.sin((2 * Math.PI * x) / 42);
+const baseline = (row: number) => 120 + row * 7;
+const rows = Array.from({ length: 11 }, (_, i) => i - 5);
+
+function trace(start: number, end: number, height: (x: number) => number) {
+  const count = Math.ceil((end - start) / 2.5) + 1;
+  const points = Array.from({ length: count }, (_, i) => {
+    const x = start + i * 2.5;
+    return `${x} ${height(x).toFixed(1)}`;
+  });
+  return "M" + points.join(" ");
+}
+
+function incoming(row: number) {
+  const t = row / 5;
+  return trace(0, 200, (x) => {
+    const dx = x - 200;
+    // Align each strand with a hole as it reaches the screen.
+    const spread = 1 - Math.exp(-((dx / 36) ** 2));
+    const drift =
+      -48 * Math.sin(dx / 24 + 1.25 * t * spread) * (0.4 + 0.6 * spread);
+    const wander =
+      10 * Math.sin(x / 12 + 3.6 * t) +
+      8 * Math.cos(x / 17 - 5 * t) +
+      9 * Math.sin(x / 8 - 8 * t);
+    return baseline(row) + ripple(dx) + drift + spread * wander;
+  });
+}
+
+const outgoing = trace(232, 420, (x) => ripple(x - 232));
+---
+
+<svg viewBox="0 0 420 240" aria-hidden="true" fill="none">
+  <defs>
+    <path id="before-the-cue-ripple" d={outgoing} />
+  </defs>
+  <circle cx="216" cy="120" r="65" fill="var(--story-warm)" />
+  <g stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+    <path d={rows.map(incoming).join("")} />
+    {rows.map((row) => (
+      <use href="#before-the-cue-ripple" y={baseline(row)} />
+    ))}
+  </g>
+  <g stroke="var(--sheet)" stroke-linecap="round" stroke-dasharray="0 7">
+    {[49, 52.5, 56, 52.5, 49].map((halfHeight, i) => (
+      <path
+        d={`M${204 + i * 6} ${120 - halfHeight}v${2 * halfHeight + 1}`}
+        stroke-width={(4.8 - i * 0.4).toFixed(1)}
+      />
+    ))}
+  </g>
+</svg>

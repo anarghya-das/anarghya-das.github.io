@@ -64,6 +64,7 @@ export function researchArt({
   .print button:hover,.print button[aria-expanded=true]{color:var(--accent);border-color:currentColor}
   .print-tools .clear-flock{display:flex;gap:6px;width:auto;padding:0 11px;border-radius:2em;font:13px var(--mono);color:var(--accent)}
   .print-tools [hidden]{display:none}
+  @media(scripting:none){.print-tools{display:none}}
   .flocks{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px;margin:0 0 9px;font:14px var(--sans)}
   .flocks button{min-width:34px;min-height:36px;font:13px var(--mono);color:var(--accent)}
   .flocks button[aria-pressed=true],.flocks button:hover{text-decoration:underline;text-underline-offset:4px}
@@ -1224,6 +1225,7 @@ function drawPrints(traces, motion, flock) {
     time = 0;
   // The article adds a scrubber. Keep playback and its trace cursor on one clock.
   const replay = root.closest("[data-listener-replay]");
+  let started = !replay;
   const clear = root.querySelector(".clear-flock");
   const controls = (replay || root).querySelectorAll("[data-channel]");
   const lines = replay?.querySelectorAll("[data-trace]");
@@ -1287,7 +1289,7 @@ function drawPrints(traces, motion, flock) {
   function draw() {
     if (slider) {
       const t = (time / 3) % 7.5;
-      const stamp = (t - 1).toFixed(2) + " s";
+      const stamp = (t - 1).toFixed(2).replace("-", "−") + " s";
       slider.value = t;
       const sd = motion[readingChannel()][floor(t * 4)];
       variation.textContent = sd;
@@ -1323,16 +1325,17 @@ function drawPrints(traces, motion, flock) {
   function update() {
     cancelAnimationFrame(frame);
     last = 0;
+    const running = started && playing;
     play.setAttribute(
       "aria-label",
-      playing ? "Pause animation" : "Play animation",
+      running ? "Pause animation" : "Play animation",
     );
     play.innerHTML =
       '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="' +
-      (playing ? "M3 2h3v12H3zm7 0h3v12h-3z" : "M4 2v12l10-6z") +
+      (running ? "M3 2h3v12H3zm7 0h3v12h-3z" : "M4 2v12l10-6z") +
       '"/></svg>';
     draw();
-    if (visible && playing && !document.hidden)
+    if (visible && running && !document.hidden)
       frame = requestAnimationFrame(tick);
   }
   function explain(show) {
@@ -1375,7 +1378,8 @@ function drawPrints(traces, motion, flock) {
   );
   info.onclick = () => explain(note.hidden);
   play.onclick = () => {
-    playing = !playing;
+    playing = !(started && playing);
+    started = true;
     update();
   };
   document.addEventListener("click", (e) => {
@@ -1400,8 +1404,14 @@ function drawPrints(traces, motion, flock) {
     update();
   };
   choose(location.hash.slice(1));
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    update();
-  }).observe(root);
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting;
+      // In the article the film waits until half of it is in view, so a reader sees
+      // the second before the sound.
+      started ||= entry.intersectionRatio >= 0.5;
+      update();
+    },
+    { threshold: [0, 0.5] },
+  ).observe(root);
 }

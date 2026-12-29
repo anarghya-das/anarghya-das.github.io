@@ -1,0 +1,583 @@
+---
+import "./filter.css";
+import { curtain, tasks } from "../../../figures/filter.json";
+import { guessing, pct, score, signed } from "./plot";
+import {
+  seen,
+  all,
+  last,
+  ghosts,
+  trace,
+  sample,
+  split,
+  x,
+  y,
+  meter,
+  reading,
+} from "./curtain";
+const symbols = {
+  hand: ["Imagined move", "M-4.6 0a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0"],
+  sums: ["Subtracting", "M-4.3 -4.3h8.6v8.6h-8.6z"],
+  words: ["Finding words", "M0 -5.8 5.6 4.2H-5.6Z"],
+};
+const lines = tasks.map((name, i) => {
+  const [label, symbol] = symbols[name as keyof typeof symbols];
+  return {
+    label,
+    symbol,
+    color: `var(--task-${name})`,
+    after: curtain.given[i].slice(30),
+    before: ghosts[last][i],
+    mark: [25, 20, 14][i],
+    later: [68, 50, 60][i],
+  };
+});
+---
+
+<figure class="filter-figure">
+  <future-curtain style={`--split:${pct(split)}`}>
+    <div class="key">
+      {lines.map(({ label, symbol, color }) => (
+        <span>
+          <svg aria-hidden="true" viewBox="-6 -6 12 12">
+            <path fill={color} d={symbol} />
+          </svg>
+          {label}
+        </span>
+      ))}
+    </div>
+    <div class="sides" aria-hidden="true">
+      <span>What comes out, before the task</span>
+      <span>What the filter gets to see</span>
+    </div>
+    <div class="plot">
+      <svg
+        class="signals"
+        role="img"
+        aria-label="The three task signals after the task appears and the filter output before it, in microvolts. The line for finding words rises on the left and falls on the right."
+      >
+        <defs>
+          <linearGradient
+            id="fold"
+            gradientUnits="userSpaceOnUse"
+            x2="24"
+            spreadMethod="repeat"
+          >
+            <stop stop-color="var(--accent)" stop-opacity=".18" />
+            <stop offset=".38" stop-color="var(--accent)" stop-opacity=".05" />
+            <stop offset="1" stop-color="var(--accent)" stop-opacity=".1" />
+          </linearGradient>
+        </defs>
+        <text class="ticks" x="-9" y="-8" text-anchor="end">
+          µV
+        </text>
+        {[8, 4, 0, -4].map((value) => (
+          <g>
+            <line
+              class:list={[value === 0 ? "cue" : "rule"]}
+              x2="100%"
+              y1={pct(y(value))}
+              y2={pct(y(value))}
+            />
+            <text
+              class="ticks"
+              text-anchor="end"
+              x="-9"
+              y={pct(y(value))}
+              dy=".35em"
+            >
+              {signed(value)}
+            </text>
+          </g>
+        ))}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          overflow="visible"
+        >
+          {lines.map(({ before, after, color }) => (
+            <>
+              <path class="trace ghost" stroke={color} d={trace(before, -3)} />
+              <path class="trace" stroke={color} d={trace(after, 0)} />
+            </>
+          ))}
+        </svg>
+        {lines.map(({ before, after, mark, later, symbol, color }) => (
+          <g fill={color} stroke="var(--sheet)" stroke-width="1.2">
+            {[mark, 21, later].map((i, n) => (
+              <svg
+                width="1"
+                height="1"
+                overflow="visible"
+                class:list={{ echo: n === 0 }}
+                data-bin={i}
+                x={pct(x(sample(i) - (n === 0 ? 3 : 0)))}
+                y={pct(y((n === 0 ? before : after)[i]))}
+              >
+                <path d={symbol} />
+              </svg>
+            ))}
+          </g>
+        ))}
+        <svg class="fabric" x="100%" width="0%" height="100%" overflow="hidden">
+          <rect width="100%" height="100%" fill="var(--sheet)" />
+          <rect width="100%" height="100%" fill="url(#fold)" />
+          <line class="flat" x2="100%" y1={pct(y(0))} y2={pct(y(0))} />
+          <text
+            class="flat-label"
+            x="50%"
+            y={pct(y(0))}
+            dy="-10"
+            text-anchor="middle"
+          >
+            Flat line
+          </text>
+          <text class="hint" x="50%" y="74%" text-anchor="middle">
+            Pull to open
+          </text>
+        </svg>
+        <line class="cue" x1={pct(split)} x2={pct(split)} y2="100%" />
+        <svg
+          class="edge interactive"
+          x="100%"
+          width="1"
+          height="100%"
+          overflow="visible"
+          visibility="hidden"
+        >
+          <line stroke="var(--accent)" stroke-width="2" y2="100%" />
+          <svg class="grip" y="24%" width="1" height="1" overflow="visible">
+            <rect x="-10" y="-17" width="20" height="34" rx="10" />
+            <path d="M-2 -6v12M2 -6v12" />
+          </svg>
+        </svg>
+        {[-3, -2, -1, 0, 2, 4, 6, 8].map((s) => (
+          <text
+            class="ticks"
+            x={pct(x(s))}
+            y="100%"
+            dy="1.45em"
+            text-anchor="middle"
+          >
+            {signed(s)}
+            {s === 8 && " s"}
+          </text>
+        ))}
+        <text x={pct(split)} y="100%" dy="3em" text-anchor="middle">
+          The task appears
+        </text>
+      </svg>
+    </div>
+    <div class="scoreboard">
+      <div>
+        Score before the task <strong>{score(all[last])}</strong>
+      </div>
+      <div class="meter">
+        <svg aria-hidden="true" width="100%" height="28">
+          <line class="track" x2="100%" y1="14" y2="14" />
+          <line
+            class="gain"
+            x1={meter(guessing)}
+            x2={meter(all[last])}
+            y1="14"
+            y2="14"
+          />
+          <line
+            class="guess"
+            x1={meter(guessing)}
+            x2={meter(guessing)}
+            y2="28"
+          />
+          <circle cx={meter(all[last])} cy="14" r="6" />
+        </svg>
+        <span>Guessing {score(guessing)}</span>
+      </div>
+    </div>
+    <div class="answer visually-hidden" role="status">
+      {reading(last)}
+    </div>
+    <div class="choices">
+      <label>
+        <span>
+          Future shown <b>{seen[last]} s</b>
+        </span>
+        <svg class="stops" width="100%" height="44" aria-hidden="true">
+          <line class="rule" x2="100%" y1="22" y2="22" stroke-width="2" />
+          {seen.map((_, i) => (
+            <circle cx={pct((100 * i) / last)} cy="22" r="2.25" />
+          ))}
+          <circle class="thumb" cx="100%" cy="22" r="8" />
+        </svg>
+        <input
+          type="range"
+          min="0"
+          max={last}
+          step="1"
+          value={last}
+          aria-label="How much of the future the filter can use"
+          aria-valuetext={reading(last)}
+        />
+      </label>
+      <button type="button" aria-pressed="false">
+        Open it for me
+      </button>
+    </div>
+  </future-curtain>
+  <figcaption>
+    <slot />
+  </figcaption>
+</figure>
+<script>
+  import { defineFigure, report } from "./motion";
+  import { blend, pct, score } from "./plot";
+  import {
+    seen,
+    all,
+    last,
+    ghosts,
+    trace,
+    x,
+    y,
+    split,
+    seconds,
+    indexAt,
+    meter,
+    reading,
+  } from "./curtain";
+
+  defineFigure("future-curtain", (root, options, { animate, cancel }) => {
+    const plot = root.querySelector<HTMLElement>(".plot")!;
+    const svg = root.querySelector(".signals")!;
+    const lines = root.querySelectorAll(".ghost");
+    const marks = root.querySelectorAll<SVGSVGElement>(".echo");
+    const fabric = root.querySelector(".fabric")!;
+    const edge = root.querySelector(".edge")!;
+    const hint = root.querySelector(".hint")!;
+    const flat = root.querySelector(".flat-label")!;
+    const input = root.querySelector("input")!;
+    const thumb = root.querySelector(".stops .thumb")!;
+    const button = root.querySelector("button")!;
+    const time = root.querySelector("b")!;
+    const result = root.querySelector("strong")!;
+    const dot = root.querySelector(".meter circle")!;
+    const gain = root.querySelector(".gain")!;
+    const update = report(root, options);
+    const description = svg.getAttribute("aria-label")!;
+    let position = 0;
+    let selected = -1;
+    let playing = false;
+
+    // Morph the examples between measurements, never their scores.
+    function draw(index: number) {
+      position = index;
+      const lo = Math.floor(index);
+      const hi = Math.min(last, lo + 1);
+      lines.forEach((line, k) => {
+        const values = ghosts[lo][k].map((v, i) =>
+          blend(v, ghosts[hi][k][i], index - lo),
+        );
+        line.setAttribute("d", trace(values, -3));
+        marks[k].setAttribute(
+          "y",
+          pct(y(values[Number(marks[k].dataset.bin)])),
+        );
+      });
+      const at = x(Math.min(8, seconds(index)));
+      fabric.setAttribute("x", pct(at));
+      fabric.setAttribute("width", pct(100 - at));
+      edge.setAttribute("x", pct(at));
+      edge.setAttribute("visibility", at === 100 ? "hidden" : "visible");
+      hint.setAttribute("visibility", at === split ? "visible" : "hidden");
+      flat.setAttribute("visibility", at < 65 ? "visible" : "hidden");
+    }
+
+    function select(i: number) {
+      if (i === selected) return;
+      selected = i;
+      input.valueAsNumber = i;
+      thumb.setAttribute("cx", pct((100 * i) / last));
+      input.setAttribute(
+        "aria-valuetext",
+        `${seen[i]} seconds after the task appears`,
+      );
+      time.textContent = seen[i] + " s";
+      result.textContent = score(all[i]);
+      dot.setAttribute("cx", meter(all[i]));
+      gain.setAttribute("x2", meter(all[i]));
+      svg.setAttribute(
+        "aria-label",
+        i >= seen.indexOf(8)
+          ? description
+          : `Before the task appears, the filter output for each task. After ${seen[i]} seconds the filter gets a flat line.`,
+      );
+      if (!playing) update(reading(i));
+    }
+    function stop() {
+      cancel();
+      playing = false;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = selected === last ? "Close it" : "Open it for me";
+      update(reading(selected));
+    }
+    function seek(index: number) {
+      const from = position;
+      select(index);
+      stop();
+      animate(150, (t) => draw(blend(from, index, t)));
+    }
+    input.addEventListener("input", () => seek(input.valueAsNumber), options);
+    button.addEventListener(
+      "click",
+      () => {
+        if (playing) return seek(Math.round(position));
+        if (selected === last) return seek(0);
+        const from = position;
+        playing = true;
+        button.textContent = "Pause";
+        button.setAttribute("aria-pressed", "true");
+        animate((last - from) * 280, (t) => {
+          const next = blend(from, last, t);
+          draw(next);
+          select(Math.round(next));
+          if (t === 1) {
+            stop();
+          }
+        });
+      },
+      options,
+    );
+
+    function drag(event: PointerEvent) {
+      const box = plot.getBoundingClientRect();
+      const percent = ((event.clientX - box.left) / box.width) * 100;
+      const index = indexAt(
+        Math.max(0, Math.min(8, (8 * (percent - split)) / (100 - split))),
+      );
+      draw(index);
+      select(Math.round(index));
+    }
+    // Safari selects the text around the figure when a drag leaves it.
+    plot.addEventListener("mousedown", (e) => e.preventDefault(), options);
+    let previous = 0;
+    plot.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        const box = plot.getBoundingClientRect();
+        if (event.clientX < box.left + (box.width * split) / 100 - 22) return;
+        previous = selected;
+        plot.setPointerCapture(event.pointerId);
+        stop();
+        drag(event);
+      },
+      options,
+    );
+    plot.addEventListener(
+      "pointermove",
+      (event) => {
+        if (plot.hasPointerCapture(event.pointerId)) drag(event);
+      },
+      options,
+    );
+    plot.addEventListener("pointercancel", () => select(previous), options);
+    plot.addEventListener("lostpointercapture", () => seek(selected), options);
+
+    let saved = 0;
+    window.addEventListener(
+      "beforeprint",
+      () => {
+        saved = selected;
+        draw(last);
+        select(last);
+      },
+      options,
+    );
+    window.addEventListener(
+      "afterprint",
+      () => {
+        draw(saved);
+        select(saved);
+      },
+      options,
+    );
+    draw(0);
+    select(0);
+  });
+</script>
+<style>
+  future-curtain {
+    --left: clamp(38.4px, 15cqw, 2.4rem);
+    --right: clamp(16.8px, 6.56cqw, 1.05rem);
+  }
+  .key,
+  .key span,
+  label span,
+  .scoreboard {
+    display: flex;
+    align-items: center;
+  }
+  .key {
+    justify-content: center;
+    gap: 0.4em 1.25em;
+    flex-wrap: wrap;
+    font-size: clamp(0.875rem, 2.4cqw, 1.0625rem);
+  }
+  .key span {
+    gap: 0.4em;
+  }
+  .key svg {
+    width: 0.85em;
+    height: 0.85em;
+  }
+  .sides {
+    margin: 1.3rem var(--right) 0.65rem var(--left);
+    display: grid;
+    grid-template-columns: var(--split) 1fr;
+    text-align: center;
+    align-items: center;
+    font-size: clamp(0.875rem, 2.45cqw, 1.0625rem);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .sides span {
+    padding-inline: 0.35em;
+  }
+  .plot {
+    height: clamp(15em, 43cqw, 21em);
+    margin-bottom: 3.85em;
+  }
+  future-curtain[data-ready] .plot {
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .flat {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .hint {
+    fill: var(--ink);
+    font-weight: 600;
+  }
+  .grip rect {
+    fill: var(--accent);
+  }
+  .scoreboard {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(1rem, 6cqw, 3rem);
+    font-size: clamp(0.875rem, 2.3cqw, 1rem);
+    color: var(--soft);
+  }
+  strong {
+    display: block;
+    color: var(--ink);
+    font: 500 clamp(1.8rem, 5.8cqw, 2.65rem)/1.15 var(--mono);
+    letter-spacing: -0.055em;
+  }
+  .meter {
+    width: min(46%, 18rem);
+  }
+  .meter svg {
+    display: block;
+  }
+  .meter circle {
+    fill: var(--accent);
+    stroke: var(--sheet);
+    stroke-width: 1.25;
+  }
+  .track,
+  .gain {
+    stroke-width: 5;
+    stroke: var(--line);
+  }
+  .gain {
+    stroke: var(--accent);
+  }
+  .choices {
+    align-items: center;
+    gap: 0.5rem 1.8rem;
+  }
+  label {
+    position: relative;
+    flex: 1;
+    min-width: min(100%, 15rem);
+    max-width: 25rem;
+  }
+  label span {
+    justify-content: space-between;
+  }
+  label b {
+    font: 500 0.9375rem var(--mono);
+  }
+  .stops {
+    display: block;
+    width: calc(100% - 20px);
+    margin: auto;
+    overflow: visible;
+    fill: var(--soft);
+  }
+  .thumb {
+    fill: var(--accent);
+  }
+  input {
+    position: absolute;
+    width: 100%;
+    height: 44px;
+    bottom: 0;
+    left: 0;
+    opacity: 0;
+  }
+  label:has(input:focus-visible) .thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  button {
+    min-width: min(9em, 100%);
+  }
+  @container (width < 17rem) {
+    .sides {
+      font-size: 5.7cqw;
+      margin-inline: 0;
+      grid-template-columns: 44% 1fr;
+    }
+    .sides span {
+      padding: 0;
+    }
+    .meter {
+      width: 100%;
+      text-align: center;
+    }
+    .scoreboard {
+      text-align: center;
+    }
+    .key {
+      font-size: max(14px, 5.7cqw);
+    }
+    .choices label span {
+      flex-wrap: wrap;
+      gap: 0.2em;
+    }
+  }
+  @container (max-width:400px) {
+    .key {
+      gap: 0.4em 0.65em;
+    }
+    .key span {
+      flex-direction: column;
+      text-align: center;
+      max-width: 6.55em;
+      text-wrap: balance;
+      justify-content: start;
+    }
+    .key {
+      align-items: start;
+      font-size: clamp(0.8125rem, 4cqw, 0.875rem);
+    }
+    .plot .trace {
+      stroke-width: 1.8;
+    }
+    .scoreboard {
+      gap: 0.75rem;
+    }
+  }
+</style>

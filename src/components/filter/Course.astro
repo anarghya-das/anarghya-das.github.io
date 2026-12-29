@@ -1,0 +1,202 @@
+---
+import { course, curve, position, height, low, high, start } from "./course";
+import { guessing, pct, score, signed, when } from "./plot";
+interface Props {
+  predict?: boolean;
+}
+const { predict = false } = Astro.props;
+const first = course.first.standard;
+const guess = 0.5;
+const flag = "M0 0 Q5 -4 11 -1 T22 -1 V12 Q17 15 11 12 T0 13Z";
+---
+
+<div class="course plot">
+  <svg
+    role="img"
+    aria-label={`With the standard filter, the score stays clearly above guessing from ${when(first)}.`}
+  >
+    {[50, 45, 40, 35, 30].map((value) => (
+      <g>
+        <line
+          class="rule"
+          x2="100%"
+          y1={pct(height(value))}
+          y2={pct(height(value))}
+        />
+        <text
+          class="ticks"
+          x="-9"
+          y={pct(height(value))}
+          dy=".35em"
+          text-anchor="end"
+        >
+          {value}%
+        </text>
+      </g>
+    ))}
+    <line
+      class="guess"
+      x2="100%"
+      y1={pct(height(guessing))}
+      y2={pct(height(guessing))}
+    />
+    <text
+      class="chance"
+      x="100%"
+      y={pct(height(guessing))}
+      dy="1.45em"
+      text-anchor="end"
+    >
+      Guessing<tspan> {score(guessing)}</tspan>
+    </text>
+    <line class="cue" x1={pct(position(0))} x2={pct(position(0))} y2="100%" />
+    <text x={pct(position(0))} y="-16" text-anchor="middle">
+      The task appears
+    </text>
+    {[-3, -2, -1, 0, 1, 2, 3].map((time) => (
+      <text
+        class="ticks"
+        x={pct(position(time))}
+        y="100%"
+        dy="1.65em"
+        text-anchor="middle"
+      >
+        {signed(time)}
+        {time === 3 && " s"}
+      </text>
+    ))}
+    <svg
+      class="curves"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      overflow="visible"
+    >
+      {!predict &&
+        [course.standard, course.oneWay, course.none].map((values) => (
+          <path class="trace comparison" d={curve(values)} />
+        ))}
+      <path class="trace active" d={curve(course.standard)} />
+    </svg>
+    <svg
+      class="flag"
+      x={pct(position(first))}
+      y={pct(height(start("standard")))}
+      width="1"
+      height="1"
+      overflow="visible"
+    >
+      <path d="M0 0V-46" stroke="var(--accent)" stroke-width="2" />
+      <path
+        class="banner"
+        d={flag}
+        transform="translate(0 -45)"
+        fill="var(--accent)"
+      />
+      <circle
+        r="5.5"
+        fill="var(--accent)"
+        stroke="var(--sheet)"
+        stroke-width="2"
+      />
+    </svg>
+    {predict && (
+      <svg
+        class="prediction interactive"
+        x={pct(position(guess))}
+        width="1"
+        height="100%"
+        overflow="visible"
+      >
+        <line y1="12" y2="100%" stroke="var(--ink)" stroke-width="1.8" />
+        <path
+          class="pennant"
+          d={flag}
+          transform="translate(0 13)"
+          stroke="var(--ink)"
+          fill="var(--sheet)"
+          stroke-width="1.8"
+        />
+        <circle cy="100%" r="4" fill="var(--ink)" />
+      </svg>
+    )}
+  </svg>
+  {predict && (
+    <input
+      class="interactive scrub"
+      type="range"
+      min={low}
+      max={high}
+      step={course.ends[1] - low}
+      value={guess}
+      aria-label="Place your flag"
+      aria-valuetext={when(guess)}
+    />
+  )}
+</div>
+<style>
+  .course {
+    --left: clamp(3.1em, 9cqw, 4.1em);
+    --right: 1.6em;
+    margin-block: 2.4em;
+    height: clamp(14em, 38cqw, 18em);
+  }
+  .active {
+    stroke: var(--accent);
+    stroke-width: 2.8;
+  }
+  .comparison {
+    stroke: var(--soft);
+    stroke-width: 1.7;
+    opacity: 0.4;
+  }
+  .flag.flip .banner {
+    transform: translateY(-45px) scaleX(-1);
+  }
+  .chance {
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--sheet);
+    stroke-width: 4;
+  }
+  .chance.left {
+    text-anchor: start;
+  }
+  .pennant {
+    stroke-linejoin: round;
+  }
+  .prediction.end .pennant {
+    transform: translateY(13px) scaleX(-1);
+  }
+  @media screen {
+    :global(first-sign[data-ready]:not([data-shown]))
+      .course
+      :is(.curves, .flag) {
+      display: none;
+    }
+    :global(first-sign[data-shown]) .prediction line {
+      opacity: 0.55;
+      stroke-dasharray: 4 4;
+    }
+    :global(first-sign[data-shown]) .scrub {
+      display: none;
+    }
+  }
+  @media screen and (scripting: enabled) {
+    :global(first-sign:not([data-ready])) .course :is(.curves, .flag) {
+      display: none;
+    }
+  }
+  @container (width < 16rem) {
+    .chance tspan {
+      display: none;
+    }
+  }
+  @media print {
+    .curves {
+      clip-path: none !important;
+    }
+    .flag {
+      opacity: 1 !important;
+    }
+  }
+</style>

@@ -2,6 +2,7 @@ import { mkdir, writeFile, readdir, copyFile, lstat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { stringify } from "yaml";
+import { slugify } from "../src/lib/reading.ts";
 const [action, ...args] = process.argv.slice(2);
 const root = resolve("src/content/blog");
 if (action === "new") {
@@ -9,11 +10,7 @@ if (action === "new") {
   if (!["md", "mdx", "astro"].includes(format))
     throw Error("Choose --md, --mdx or --astro");
   const title = args.join(" ").trim();
-  const slug = title
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  const slug = slugify(title);
   if (!slug)
     throw Error("Provide a title, for example bun run post -- How do we hear?");
   const post = join(root, "posts", slug + ".md");

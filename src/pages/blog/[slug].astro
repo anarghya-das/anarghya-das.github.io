@@ -6,6 +6,7 @@ import essays from "virtual:essays";
 import Site from "../../layouts/Site.astro";
 import Share from "../../components/Share.astro";
 import Resources from "../../components/Resources.astro";
+import Sections from "../../components/Sections.astro";
 import { blogDir, stories, type Story } from "../../lib/posts";
 import { path, paperPath } from "../../lib/urls";
 export function getStaticPaths() {
@@ -17,10 +18,9 @@ export function getStaticPaths() {
 interface Props {
   story: Story;
 }
-type StoryLevel = Story["levels"][number];
 type StoryAuthor = Story["authors"][number];
 const { story }: Props = Astro.props;
-const { id, topic, title, authors, levels, paper, date, cover, alt, multi } =
+const { id, topic, title, authors, component, html, paper, date, cover, alt } =
   story;
 const coverMetadata = cover
   ? await sharp(
@@ -30,12 +30,10 @@ const coverMetadata = cover
 if (cover && (!coverMetadata?.width || !coverMetadata.height))
   throw Error("Could not read dimensions for article cover: " + cover);
 const coverSrc = cover;
-const panels = await Promise.all(
-  levels.map(async (level: StoryLevel) => ({
-    ...level,
-    Content: level.component ? (await essays[level.component]()).default : null,
-  })),
-);
+const essay = component ? await essays[component]() : null;
+const Content = essay?.default;
+const headings = essay?.getHeadings?.() ?? story.headings;
+const sections = headings.filter(({ depth }) => depth === 2);
 const published = new Date(date).toLocaleDateString("en-US", {
   dateStyle: "long",
   timeZone: "UTC",
@@ -43,10 +41,7 @@ const published = new Date(date).toLocaleDateString("en-US", {
 ---
 
 <Site page="blog" description={story.summary} story={story}>
-  <article
-    id={id}
-    class:list={{ essay: levels[0].component?.endsWith(".astro") }}
-  >
+  <article id={id} class:list={{ essay: component?.endsWith(".astro") }}>
     <div class="article-nav">
       <a href={path("blog/")}>All posts</a>
       <span class="meta">
@@ -79,30 +74,10 @@ const published = new Date(date).toLocaleDateString("en-US", {
         loading="lazy"
       />
     )}
-    {multi && (
-      <div
-        hidden
-        class="levels"
-        role="group"
-        aria-label="Choose an explanation"
-      >
-        {levels.map((level: StoryLevel, i: number) => (
-          <button type="button" aria-pressed={i === 0} aria-controls={level.id}>
-            {level.label}
-          </button>
-        ))}
-      </div>
-    )}
-    {panels.map(({ id, label, Content, html }: (typeof panels)[number]) => (
-      <div class="explanation" id={id}>
-        {multi && (
-          <noscript>
-            <h2>{label}</h2>
-          </noscript>
-        )}
-        {Content ? <Content /> : <Fragment set:html={html} />}
-      </div>
-    ))}
+    <div class="explanation">
+      {sections.length > 2 && <Sections sections={sections} />}
+      {Content ? <Content /> : <Fragment set:html={html} />}
+    </div>
     <Share id={id} title={title} draft={story.draft} />
     {paper && (
       <div class="basis">

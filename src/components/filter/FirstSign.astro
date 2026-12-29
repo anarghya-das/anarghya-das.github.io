@@ -1,0 +1,114 @@
+---
+import "./filter.css";
+import Course from "./Course.astro";
+import { course } from "./course";
+import { when } from "./plot";
+---
+
+<figure class="filter-figure">
+  <first-sign>
+    <Course predict />
+    <div class="answer" role="status">
+      The first clear sign comes {when(course.first.standard)}.
+    </div>
+    <div class="choices">
+      <button type="button" aria-pressed="false">
+        Show the score
+      </button>
+    </div>
+  </first-sign>
+  <figcaption>
+    <slot />
+  </figcaption>
+</figure>
+<script>
+  import { defineFigure, report } from "./motion";
+  import { course, position } from "./course";
+  import { pct, when } from "./plot";
+
+  defineFigure("first-sign", (root, options, { animate, cancel }) => {
+    const input = root.querySelector("input")!;
+    const button = root.querySelector("button")!;
+    const svg = root.querySelector("svg")!;
+    const curves = root.querySelector<SVGElement>(".curves")!;
+    const flag = root.querySelector<SVGElement>(".flag")!;
+    const prediction = root.querySelector(".prediction")!;
+    const chance = root.querySelector(".chance")!;
+    const answer = root.querySelector('[role="status"]')!;
+    const update = report(root, options);
+    const description = svg.getAttribute("aria-label")!;
+    const first = course.first.standard;
+
+    function place() {
+      const at = input.valueAsNumber;
+      const label = when(at);
+      input.setAttribute("aria-valuetext", label);
+      prediction.setAttribute("x", pct(position(at)));
+      prediction.classList.toggle("end", position(at) > 85);
+      const onRight = position(at) > 55;
+      chance.classList.toggle("left", onRight);
+      chance.setAttribute("x", onRight ? "0" : "100%");
+      update(`Move the flag. It’s set to ${label}.`);
+    }
+
+    function show(reveal: boolean) {
+      root.toggleAttribute("data-shown", reveal);
+      button.setAttribute("aria-pressed", String(reveal));
+      button.textContent = reveal ? "Try again" : "Show the score";
+      svg.setAttribute(
+        "aria-label",
+        reveal
+          ? description
+          : "Choose when the score first stays clearly above guessing.",
+      );
+      if (!reveal) {
+        cancel();
+        input.value = input.defaultValue;
+        place();
+        return;
+      }
+      update(
+        input.valueAsNumber === first
+          ? `You found the first clear sign, ${when(first)}.`
+          : `Your flag is ${when(input.valueAsNumber)}. The first clear sign comes ${when(first)}.`,
+      );
+      animate(1250, (t) => {
+        curves.style.clipPath =
+          t === 1 ? "none" : `inset(-5% ${pct(100 * (1 - t))} -5% -5%)`;
+        flag.style.opacity = String(
+          Math.min(1, Math.max(0, (t - position(first) / 100) * 6)),
+        );
+      });
+    }
+    input.addEventListener("input", place, options);
+    button.addEventListener(
+      "click",
+      () => show(!root.hasAttribute("data-shown")),
+      options,
+    );
+    let saved = "";
+    window.addEventListener(
+      "beforeprint",
+      () => {
+        saved = answer.textContent ?? "";
+        answer.textContent = description;
+      },
+      options,
+    );
+    window.addEventListener(
+      "afterprint",
+      () => {
+        answer.textContent = saved;
+      },
+      options,
+    );
+    show(false);
+  });
+</script>
+<style>
+  @media screen and (scripting: enabled) {
+    first-sign:not([data-ready]) .answer {
+      visibility: hidden;
+    }
+  }
+</style>

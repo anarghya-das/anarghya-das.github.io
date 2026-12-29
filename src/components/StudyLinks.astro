@@ -5,8 +5,10 @@ import { path, postPath } from "../lib/urls";
 interface Props {
   topic: Topic;
 }
-const { id, title, links, benchmarks } = Astro.props.topic;
-const story = stories.find((s: Story) => s.paper && links.includes(s.paper));
+const { id, title, links, benchmarks, article } = Astro.props.topic;
+const story = stories.find((s: Story) =>
+  article ? s.id === article : s.paper && links.includes(s.paper),
+);
 const news = media.find((m) => m.topic?.id === id);
 const grants = projectGrants.filter((grant) => grant.topic.id === id);
 const external = [
@@ -31,7 +33,11 @@ const listing =
         {links.length > 1 ? "Read the papers" : "Read the paper"}
       </a>
     )}
-    {story && <a href={postPath(story.id)}>Read the explainer</a>}
+    {story && (
+      <a href={postPath(story.id)}>
+        {article ? "Read the post" : "Read the explainer"}
+      </a>
+    )}
     {external.map(([url, name]) => (
       <a href={url} target="_blank" rel="noopener noreferrer">
         {name}

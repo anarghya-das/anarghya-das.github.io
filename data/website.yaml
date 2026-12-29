@@ -36,6 +36,7 @@ interpretation:
 #   figure uses figures/<image>.png and credit cites its paper. screens lists app screens in figures/.
 #   recording adds an interactive figure. chart adds scores in percent, ours first.
 #   formerly keeps old links to a merged area or study working.
+#   article names a blog post that tells more of the story. The link appears once the post is published.
 research_areas:
   - id: neurotechnology
     title: Brain-computer interfaces
@@ -60,18 +61,26 @@ research_areas:
           image: synapse
           credit: { paper: scirep-2026, panel: Fig. 1a–b }
           alt: Side and rear views of the recording setup and the two electrode arrays surrounding the ears.
-      - id: control-communication
-        title: Brain signals for control and communication
-        label: Control and communication
-        projects: [bci-decoding-2026, mindvoice]
-        formerly: [bci-decoding-2026, eeg-foundation-2025, mindvoice]
-        motivation: Brain signals could help people who have trouble moving or speaking to control a device or be understood. But the signals are weak and differ from person to person, so most systems need a calibration session for every new user.
-        story: Our models aim to work in noise and with new people. My decoder combines three large EEG models with smaller networks. With no calibration session, it recognized three mental commands with 83.7% balanced accuracy, against 58.8% for the best baseline, in a test that included new people. Adding EEG to audio also kept speech recognition at an F1 score of 0.92 in heavy noise on a few Spanish words and sounds, while Whisper, a leading model, fell from 0.81 to 0.46. New speakers are still difficult. One model matched EEG to speech with 97.90% accuracy from a single sensor, but only 72.57% for new speakers using 16.
+      - id: brain-decoding
+        title: Brain decoding without calibration
+        label: Decoding without calibration
+        projects: [bci-decoding-2026]
+        article: before-the-cue
+        formerly: [bci-decoding-2026, eeg-foundation-2025, control-communication]
+        motivation: People who have trouble moving could use brain signals to control a device. But the signals are weak and differ between people, so most systems need a calibration session for every new user. It is also hard to tell which signals a decoder uses.
+        story: The EEG patterns that separate mental tasks were largely personal. In tests on ten people, tuning a decoder on each person’s own labeled data raised accuracy by 5.7 points and helped all ten. Using the other nine people’s average tuning lowered it by 4.3. For three people left out of training, the decoder missed at least 95% of one task’s trials. Adapting without labels raised its score there to between 50% and 66%. In the EEG/EMG Foundation Challenge 2026, the full decoder recognized three mental tasks with 83.7% balanced accuracy and no calibration, against 58.8% for the best baseline. How much it relies on eye movements is still unknown.
         chart:
           title: Balanced accuracy, no calibration
           bars:
-            - { label: My decoder, score: 83.7 }
+            - { label: Challenge decoder, score: 83.7 }
             - { label: Best baseline, score: 58.8 }
+      - id: eeg-speech
+        title: Speech recognition with help from EEG
+        label: EEG and speech
+        projects: [mindvoice]
+        formerly: [mindvoice]
+        motivation: Speech recognition loses accuracy in noise and for people with speech disorders. EEG records brain activity related to speech, so it could add information when the sound alone is not enough.
+        story: Our model combines EEG with audio. On a few Spanish words and sounds, heavy noise lowered its F1 score, where 1 is perfect, from 0.986 to 0.92. Whisper, a leading model that uses only audio, fell from 0.81 to 0.46. In a second study, a model given both EEG and audio matched each EEG recording to its speech with 97.90% accuracy, using a single sensor. Those speakers were also in its training data. New speakers are still difficult. For them, accuracy was only 72.57%, even with 16 sensors.
       - id: compressed-signals
         title: Learning from compressed brain signals
         label: Compressed brain signals

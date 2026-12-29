@@ -13,6 +13,8 @@ const out =
       ? "dist-ub"
       : "dist";
 const read = (file) => readFileSync(join(out, file), "utf8");
+const words = (node) =>
+  node.value ?? (node.childNodes || []).map(words).join("");
 const docs = new Map();
 const links = [];
 const sitemap = read("sitemap-0.xml");
@@ -25,6 +27,8 @@ for (const file of readdirSync(out, { recursive: true })) {
   if (!file.endsWith(".html")) continue;
   const html = read(file);
   const ids = new Set();
+  const titles = new Map();
+  const listed = new Map();
   let themeButtons = 0;
   let contactRows = 0;
   let cvLinks = 0;
@@ -63,6 +67,9 @@ for (const file of readdirSync(out, { recursive: true })) {
       assert(!ids.has(a.id), "Duplicate ID in " + file + ": " + a.id);
       ids.add(a.id);
     }
+    if (node.tagName === "h2" && a.id)
+      titles.set(a.id, words(node).replace(/\s+/g, " ").trim());
+    if (a["data-text"]) listed.set(a.href.slice(1), a["data-text"]);
     if (node.tagName === "script" && a.type === "application/ld+json")
       JSON.parse(node.childNodes[0].value);
     if (a.rel !== "canonical" && (a.href || a.src))
@@ -86,6 +93,8 @@ for (const file of readdirSync(out, { recursive: true })) {
     }
   }
   visit(parse(html));
+  for (const [id, title] of listed)
+    assert.equal(title, titles.get(id), file + " list of sections");
   if (html.includes('content="noindex"')) continue;
   assert.equal(themeButtons, 1, file + " theme toggle");
   const blog = route.startsWith("blog/");

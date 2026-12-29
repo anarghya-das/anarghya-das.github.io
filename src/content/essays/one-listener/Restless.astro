@@ -1,0 +1,359 @@
+---
+// Three readings to drag. The average can stay put while the birds go wild.
+import { swallow } from "./bird";
+const start = [-8, 0, 8];
+const y = (v: number) => 110 - 9 * v;
+const x = (i: number) => 78 + 62 * i;
+const flock = [
+  [-0.8, 0.95, 0.1],
+  [-0.38, 0.72, 1.9],
+  [0.06, 1.12, 3.4],
+  [0.44, 0.78, 4.6],
+  [0.83, 0.98, 5.5],
+];
+---
+
+<figure>
+  <restless-readings data-flock={JSON.stringify(flock)}>
+    <svg viewBox="0 0 460 220">
+      <g class="grid" aria-hidden="true">
+        {[-8, 0, 8].map((tick) => (
+          <>
+            <path d={`M44 ${y(tick)}H236`} />
+            <text x="36" y={y(tick) + 4} text-anchor="end">
+              {String(tick).replace("-", "−")}
+            </text>
+          </>
+        ))}
+      </g>
+      {start.map((v, i) => (
+        <path
+          class="distance"
+          aria-hidden="true"
+          d={`M${x(i)} ${y(0)}V${y(v)}`}
+        />
+      ))}
+      <path class="average" aria-hidden="true" d={`M44 ${y(0)}H236`} />
+      {start.map((v, i) => (
+        <g
+          class="reading"
+          aria-label={`Reading ${i + 1}`}
+          aria-orientation="vertical"
+          aria-valuemin="-10"
+          aria-valuemax="10"
+          aria-valuenow={v}
+          aria-valuetext={`${v} microvolts`}
+          transform={`translate(${x(i)} ${y(v)})`}
+        >
+          <circle class="hit" r="30" />
+          <circle class="dot" r="9.5" />
+        </g>
+      ))}
+      <g class="birds" aria-hidden="true">
+        {flock.map(([lane, size, phase]) => (
+          <path
+            d={swallow(phase)}
+            transform={`translate(${350 + 40 * Math.sin(phase)} ${110 + 62 * lane}) scale(${19 * size})`}
+          />
+        ))}
+      </g>
+    </svg>
+    <div class="readout" role="status">
+      <span>
+        Average <b data-average>0.0 µV</b>
+      </span>
+      <span>
+        Standard deviation <b data-spread>6.5 µV</b>
+      </span>
+    </div>
+    <div class="choices">
+      <button type="button" value="0,0,0">
+        Three zeros
+      </button>
+      <button type="button" value="-8,0,8">
+        Far apart
+      </button>
+      <button type="button" value="7,7,7">
+        All high
+      </button>
+      <button type="button" class="pause">
+        Pause
+      </button>
+    </div>
+  </restless-readings>
+  <figcaption>
+    <slot />
+  </figcaption>
+</figure>
+<script>
+  import { swallow } from "./bird";
+  class RestlessReadings extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      const flock: number[][] = JSON.parse(this.dataset.flock!);
+      const svg = this.querySelector("svg")!;
+      const readings = Array.from(
+        this.querySelectorAll<SVGGElement>(".reading"),
+      );
+      const distances = this.querySelectorAll(".distance");
+      const line = this.querySelector(".average")!;
+      const birds = this.querySelectorAll(".birds path");
+      const average = this.querySelector("[data-average]")!;
+      const spread = this.querySelector("[data-spread]")!;
+      const pause = this.querySelector<HTMLButtonElement>(".pause")!;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      const abort = new AbortController();
+      const options = { signal: abort.signal };
+      const values = readings.map((r) =>
+        Number(r.getAttribute("aria-valuenow")),
+      );
+      const y = (v: number) => 110 - 9 * v;
+      let target = 0;
+      let level = 0;
+      let travel = 0;
+      let beat = 0;
+      let last = 0;
+      let frame = 0;
+      let visible = false;
+      let paused = false;
+
+      const update = () => {
+        const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
+        const variance =
+          values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length;
+        const sd = Math.sqrt(variance);
+        readings.forEach((reading, i) => {
+          const x = 78 + 62 * i;
+          const v = values[i];
+          reading.setAttribute("transform", `translate(${x} ${y(v)})`);
+          reading.setAttribute("aria-valuenow", String(v));
+          reading.setAttribute("aria-valuetext", `${v} microvolts`);
+          distances[i].setAttribute("d", `M${x} ${y(mean)}V${y(v)}`);
+        });
+        line.setAttribute("d", `M44 ${y(mean)}H236`);
+        const text = (v: number) => v.toFixed(1).replace("-", "−") + " µV";
+        average.textContent = text(mean);
+        spread.textContent = text(sd);
+        // 8.2 µV is about the standard deviation of −10, 0 and 10.
+        target = Math.min(1, sd / 8.2);
+        if (reduced.matches || paused) {
+          level = target;
+          draw();
+        }
+      };
+      const draw = () => {
+        birds.forEach((bird, i) => {
+          const [lane, size, phase] = flock[i];
+          // The artwork also widens its flocks as the level rises. Here the change
+          // is exaggerated.
+          const x = 350 + (18 + 44 * level) * Math.sin(travel + phase);
+          const height = 110 + 74 * lane * (0.4 + 0.85 * level);
+          bird.setAttribute("d", swallow(beat * (0.9 + 0.2 * size) + phase));
+          bird.setAttribute(
+            "transform",
+            `translate(${x.toFixed(1)} ${height.toFixed(1)}) scale(${19 * size})`,
+          );
+        });
+      };
+      const tick = (now: number) => {
+        const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+        last = now;
+        level += (target - level) * Math.min(1, dt * 5);
+        travel += dt * (0.23 + level) * 2.4;
+        beat += dt * (3 + 9 * level);
+        draw();
+        frame = requestAnimationFrame(tick);
+      };
+      const schedule = () => {
+        cancelAnimationFrame(frame);
+        last = 0;
+        if (visible && !document.hidden && !reduced.matches && !paused)
+          frame = requestAnimationFrame(tick);
+      };
+      const set = (i: number, v: number) => {
+        values[i] = Math.max(-10, Math.min(10, Math.round(v)));
+        update();
+      };
+      readings.forEach((reading, i) => {
+        // A control only once this script runs.
+        reading.setAttribute("role", "slider");
+        reading.tabIndex = 0;
+        const follow = (event: PointerEvent) => {
+          const box = svg.getBoundingClientRect();
+          const at = ((event.clientY - box.top) / box.height) * 220;
+          set(i, (110 - at) / 9);
+        };
+        // Drag the reading, not the page. Chrome ignores touch-action on the parts
+        // of a drawing.
+        reading.addEventListener(
+          "touchstart",
+          (event) => event.preventDefault(),
+          { ...options, passive: false },
+        );
+        // Safari selects the text around the figure when a drag leaves it. This also
+        // stops a press from moving the focus, so do that here.
+        reading.addEventListener(
+          "mousedown",
+          (event) => {
+            event.preventDefault();
+            reading.focus({ preventScroll: true });
+          },
+          options,
+        );
+        reading.addEventListener(
+          "pointerdown",
+          (event) => {
+            reading.setPointerCapture(event.pointerId);
+            follow(event);
+          },
+          options,
+        );
+        reading.addEventListener(
+          "pointermove",
+          (event) => {
+            if (reading.hasPointerCapture(event.pointerId)) follow(event);
+          },
+          options,
+        );
+        reading.addEventListener(
+          "keydown",
+          (event) => {
+            const change: Record<string, number> = {
+              ArrowUp: 1,
+              ArrowRight: 1,
+              ArrowDown: -1,
+              ArrowLeft: -1,
+              PageUp: 4,
+              PageDown: -4,
+              Home: -20,
+              End: 20,
+            };
+            if (!(event.key in change)) return;
+            event.preventDefault();
+            set(i, values[i] + change[event.key]);
+          },
+          options,
+        );
+      });
+      pause.onclick = () => {
+        paused = !paused;
+        pause.textContent = paused ? "Play" : "Pause";
+        schedule();
+      };
+      for (const button of this.querySelectorAll<HTMLButtonElement>(
+        "button[value]",
+      ))
+        button.addEventListener(
+          "click",
+          () => {
+            button.value.split(",").forEach((v, i) => (values[i] = Number(v)));
+            update();
+          },
+          options,
+        );
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        schedule();
+      });
+      observer.observe(this);
+      document.addEventListener("visibilitychange", schedule, options);
+      reduced.addEventListener("change", schedule, options);
+      this.cleanup = () => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        abort.abort();
+      };
+      this.dataset.ready = "";
+      update();
+      level = target;
+    }
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define("restless-readings", RestlessReadings);
+</script>
+<style>
+  figure {
+    margin: 1.8em auto 2em;
+    max-width: 46rem;
+  }
+  restless-readings {
+    display: block;
+    container-type: inline-size;
+    font-family: var(--sans);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+  }
+  .grid path {
+    stroke: var(--line);
+  }
+  text {
+    fill: var(--soft);
+    font: 500 12px var(--mono);
+  }
+  .distance {
+    stroke: var(--accent);
+    stroke-width: 2;
+    opacity: 0.55;
+  }
+  .average {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .reading {
+    outline: none;
+  }
+  restless-readings[data-ready] .reading {
+    cursor: ns-resize;
+  }
+  .hit {
+    fill: transparent;
+  }
+  .dot {
+    fill: var(--accent);
+    stroke: var(--sheet);
+    stroke-width: 2.5;
+  }
+  .reading:focus-visible .hit {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .birds {
+    fill: var(--trace-4);
+  }
+  .readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4em 2em;
+    margin: 0.4em 0 0.9em;
+    font-size: clamp(1rem, 2.6cqw, 1.125rem);
+    color: var(--soft);
+  }
+  b {
+    color: var(--ink);
+    font: 500 1em var(--mono);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pause {
+      display: none;
+    }
+  }
+  @container (max-width: 520px) {
+    text {
+      font-size: 16px;
+    }
+  }
+  @container (max-width: 320px) {
+    text {
+      font-size: 20px;
+    }
+  }
+</style>

@@ -28,7 +28,7 @@ test("interactive drafts, custom Astro stories and Markdown share one catalog", 
   assert.throws(() => create("An essay"), /already uses/);
   assert.equal(readEssays(essays, false).length, 0);
   const examples = readEssays(essays, true);
-  assert.deepEqual(examples.map((s) => s.levels[0].component).sort(), [
+  assert.deepEqual(examples.map((s) => s.component).sort(), [
     "a-story/index.mdx",
     "an-essay/index.astro",
   ]);
@@ -39,14 +39,8 @@ test("interactive drafts, custom Astro stories and Markdown share one catalog", 
     meta,
     raw.replace("draft: true", "draft: false") + "paper: scirep-2026\n",
   );
-  await writeFile(join(folder, "research.astro"), "<p>Methods</p>");
   const [story] = catalog(blog, essays);
   assert.equal(story.paper.id, "scirep-2026");
-  assert.deepEqual(
-    story.levels.map((l) => l.id),
-    ["a-story-1", "a-story-3"],
-  );
-  assert.equal(story.multi, true);
   await writeFile(join(blog, "posts/unsafe.mdx"), 'throw Error("untrusted")');
   await writeFile(join(blog, "posts/unsafe.astro"), 'throw Error("untrusted")');
   assert.equal(catalog(blog).length, 0);

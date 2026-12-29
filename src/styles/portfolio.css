@@ -110,8 +110,7 @@ summary:hover,
 h1 span,
 .actions,
 .heading a,
-.citation span,
-.levels [aria-pressed="true"] {
+.citation span {
   color: var(--accent);
 }
 :focus-visible {
@@ -135,7 +134,6 @@ nav,
 .heading,
 footer,
 .actions,
-.levels,
 .search {
   display: flex;
   align-items: center;
@@ -152,6 +150,10 @@ header {
   top: 0;
   z-index: 1;
   background: var(--sheet);
+  /* Some letters reach past the edge of the text. Cover them too. */
+  box-shadow:
+    -4px 0 var(--sheet),
+    4px 0 var(--sheet);
 }
 nav {
   flex-wrap: wrap;
@@ -160,6 +162,10 @@ nav {
 }
 nav a {
   min-height: 24px;
+}
+/* Keep the focused item clear of the sticky header. */
+header ~ * :is(a, button, input, summary, [tabindex]) {
+  scroll-margin-block: 110px 24px;
 }
 @media screen and (max-height: 30rem) {
   .site-header {
@@ -197,11 +203,23 @@ nav a {
   .theme-toggle {
     display: none;
   }
+  /* A header that sticks would print over the text of a later page. */
+  header {
+    position: relative;
+  }
+  header::after {
+    display: none;
+  }
+  figure {
+    break-inside: avoid;
+  }
+  .explanation h2 {
+    break-after: avoid;
+  }
 }
 nav,
 .heading a,
 .actions,
-.levels,
 .search {
   font-size: clamp(0.9375rem, 0.75rem + 0.55cqw, 1.1875rem);
 }
@@ -287,7 +305,8 @@ section,
 details,
 article,
 .topic > span,
-.explanation {
+.explanation,
+.explanation :is(h2, h3) {
   scroll-margin-top: calc(6.2cqw + 48px);
 }
 /* A part is a titled section of a page. Its line sits close to its title. */
@@ -389,29 +408,51 @@ footer p,
 }
 /* Pills change what the page shows. */
 .filters,
-.levels {
+.choices {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5em;
 }
-.levels[hidden] {
-  display: none;
-}
-:is(.filters, .levels) button {
+:is(.filters, .choices) button {
   padding: 0.4em 0.95em;
   border: var(--control);
   border-radius: 99px;
   font-size: max(0.9375rem, 0.92em);
   color: var(--soft);
 }
-:is(.filters, .levels) button:hover {
+:is(.filters, .choices) button:hover {
   border-color: currentColor;
   color: var(--accent);
 }
-:is(.filters, .levels) [aria-pressed="true"] {
+:is(.filters, .choices) [aria-pressed="true"] {
   border-color: currentColor;
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+/* A drag inside a figure moves something, so it must not select the labels.
+   Captions stay selectable. Safari only knows the prefixed property. */
+article figure > :not(figcaption) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* In an article figure they sit below the drawing and need its script. */
+.choices {
+  justify-content: center;
+  margin-top: 1.1em;
+  font: 400 1rem/1.2 var(--sans);
+}
+.choices button {
+  min-height: 44px;
+  padding: 0 1.1em;
+  font-size: inherit;
+}
+:not([data-ready]) > .choices {
+  display: none;
+}
+@media print {
+  .choices {
+    display: none;
+  }
 }
 .actions {
   flex-wrap: wrap;
@@ -443,13 +484,8 @@ article h1 {
   text-wrap: balance;
   letter-spacing: -0.054em;
 }
-/* A level link selects a version of the whole article. Keep its title in view.
-   Without tabs, use normal fragment scrolling to reach the requested text. */
-.levels:not([hidden]) ~ .explanation:target {
-  scroll-margin-top: 100vh;
-}
 .explanation h2 {
-  font-size: clamp(23px, 3.2cqw, 34px);
+  font-size: clamp(1.4375rem, 3.2cqw, 2.125rem);
 }
 .explanation p {
   font: var(--prose-size)/1.55 var(--serif);
@@ -478,6 +514,8 @@ footer .figure-note {
 }
 .figure-note a {
   color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 /* The paper behind a figure, centered below it. */
 figure > .figure-credit {
@@ -510,14 +548,6 @@ footer > a {
   }
   #print-note {
     animation: reveal 0.2s ease-out;
-  }
-  .levels button {
-    transition:
-      color 180ms,
-      border-color 180ms;
-  }
-  .explanation.chosen {
-    animation: reveal 220ms ease-out;
   }
 }
 @container (max-width:820px) {
@@ -563,6 +593,10 @@ footer > a {
     align-items: start;
     gap: 12px;
     padding: 14px 0;
+    /* The app screens on Research run to the edge of the window. */
+    box-shadow:
+      -4px 0 var(--sheet),
+      clamp(20px, 5vw, 52px) 0 var(--sheet);
   }
   .site-header .theme-toggle {
     position: absolute;
@@ -590,7 +624,8 @@ footer > a {
   details,
   article,
   .topic > span,
-  .explanation {
+  .explanation,
+  .explanation :is(h2, h3) {
     scroll-margin-top: 100px;
   }
   .heading {
@@ -607,9 +642,6 @@ footer > a {
   }
   article {
     padding: 6cqw 0 8cqw;
-  }
-  .levels {
-    margin: 4cqw 0 5cqw;
   }
   .heading .meta {
     letter-spacing: 0;
@@ -856,9 +888,6 @@ article {
   justify-content: space-between;
   margin-bottom: 4cqw;
 }
-.levels {
-  margin: 3cqw 0 4cqw;
-}
 .basis {
   border-top: var(--rule-item);
   padding-top: 3cqw;
@@ -896,10 +925,6 @@ article {
   .basis {
     padding-top: 6cqw;
     margin-top: 8cqw;
-  }
-  .levels {
-    gap: 1.45em;
-    margin: 5cqw 0 7cqw;
   }
   .page-title .meta {
     font-size: 0.75rem;
@@ -1004,6 +1029,25 @@ article {
   display: block;
   padding: 1em 0;
 }
+.explanation table {
+  border-collapse: collapse;
+}
+.explanation :is(th, td) {
+  padding: 0.55em 1.2em 0.55em 0;
+  border-bottom: var(--rule-item);
+  text-align: left;
+  vertical-align: baseline;
+}
+.explanation th {
+  font-weight: 600;
+  vertical-align: bottom;
+}
+.explanation :is(th, td):last-child {
+  padding-right: 0;
+}
+.explanation td:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+}
 .explanation :not(pre) > code {
   font-family: var(--mono);
   font-size: 0.88em;
@@ -1034,6 +1078,8 @@ article {
   margin-top: 1.3em;
 }
 .explanation {
+  /* The list of sections is placed beside this. */
+  position: relative;
   overflow-wrap: anywhere;
 }
 .explanation img,

@@ -30,28 +30,25 @@ test("editorial lifecycle and publishing boundaries", async (t) => {
   };
   await save(published);
   const [story] = (await load()).stories;
-  assert.equal(story.multi, false);
   assert.equal(story.authors.length, 2);
   assert.equal(story.paper, undefined);
-  assert.match(story.levels[0].html, /<strong>guest<\/strong>/);
+  assert.match(story.html, /<strong>guest<\/strong>/);
   await save(
     {
       ...published,
-      engineering: "Second",
-      research: "Third",
+      // The editor can leave these empty.
+      engineering: "",
       paper: "scirep-2026",
     },
     "<script>alert(1)</script>\n\n![example](/uploads/test.png)",
   );
   const edited = await load();
-  assert.equal(edited.stories[0].levels.length, 3);
   assert.equal(edited.stories[0].paper.id, "scirep-2026");
-  assert.doesNotMatch(edited.stories[0].levels[0].html, /<script>/);
-  assert.match(
-    edited.stories[0].levels[0].html,
-    /src="\/uploads\/test\.png\.webp"/,
-  );
+  assert.doesNotMatch(edited.stories[0].html, /<script>/);
+  assert.match(edited.stories[0].html, /src="\/uploads\/test\.png\.webp"/);
   assert.deepEqual([...edited.images], ["uploads/test.png"]);
+  await save({ ...published, research: "Another version" });
+  await assert.rejects(load, /into the article/);
   await save({ ...published, paper: "missing" });
   await assert.rejects(load, /Unknown published work/);
   await save({ ...published, cover: "/uploads/..\/private.png", alt: "test" });

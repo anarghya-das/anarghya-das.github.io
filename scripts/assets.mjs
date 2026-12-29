@@ -21,10 +21,9 @@ await writeLibrary(papers, ".", out);
 // The phase mixer ships part of Three.js, so include its license with any post that uses it.
 const essays = await Promise.all(
   stories
-    .flatMap((story) => story.levels)
-    .filter((level) => level.component)
-    .map((level) =>
-      readFile(join("src/content/essays", level.component), "utf8"),
+    .filter((story) => story.component)
+    .map((story) =>
+      readFile(join("src/content/essays", story.component), "utf8"),
     ),
 );
 if (essays.some((source) => source.includes("PhaseMixer"))) {
@@ -148,12 +147,7 @@ for (const [name, destination] of Object.entries(aliases)) {
   const writing =
     name === "writing.html"
       ? Object.fromEntries(
-          stories.flatMap((s) =>
-            [s.id, ...s.levels.map((l) => l.id)].map((key) => [
-              key,
-              path("blog/" + s.id + "/"),
-            ]),
-          ),
+          stories.map((s) => [s.id, path("blog/" + s.id + "/")]),
         )
       : {};
   const script = `const routes=${JSON.stringify(writing)}, key=location.hash.slice(1)

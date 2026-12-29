@@ -1,0 +1,158 @@
+import FirstSign from '../../../components/filter/FirstSign.astro'
+import LuckTest from '../../../components/filter/LuckTest.astro'
+import FutureCurtain from '../../../components/filter/FutureCurtain.astro'
+import FilterPull from '../../../components/filter/FilterPull.astro'
+import StartTime from '../../../components/filter/StartTime.astro'
+import { path } from '../../../lib/urls'
+
+Ten people sat in front of a screen while **electroencephalography (EEG)** recorded the tiny voltages on their scalps. About every twelve seconds, the screen gave them one of three tasks: imagine moving a hand, subtract numbers, or find words that start with a given letter.
+
+A **decoder** then tried to work out from the EEG which task each person was doing. A decoder is a machine learning model that turns brain signals into an answer. The one used here is a plain logistic regression. Its only input is 41 numbers, the average voltage at each of 41 electrodes over a short stretch of the recording. It isn’t told when that stretch was recorded or what the previous task was, and it was always tested on people it hadn’t been trained on.
+
+With three tasks, guessing is right 33.3% of the time. A higher score means the EEG holds some sign of the task.
+
+So *when* does that sign show up? To find out, the test was repeated on one half second of EEG at a time, from before the task appeared on the screen until after. Before it appears, there should be nothing to find, so the score should sit at 33.3%. Once the person sees the task and starts on it, the score should rise.
+
+How soon does it rise? Zero is the moment the task appears. Place the flag at your best guess, then show the score.
+
+<FirstSign>Each score uses half a second of EEG and sits at the end of that half second.</FirstSign>
+
+The score starts to rise almost three seconds *before* the task appears. The lead is small at first, 35.6% against 33.3%, but it grows as the task gets closer. In the last full second before the task, the decoder is right **40.7%** of the time, and it beats guessing for every one of the ten people.
+
+This turned up while I was working on a decoder for the [EEG/EMG Foundation Challenge 2026](https://neural-interfaces26.github.io/). The challenge tests decoders partly on new people, so the question was whether different people’s EEG has anything in common during the same task, and at what point in a trial it shows up. To find out, a simple decoder was trained on nine people and tested on the tenth, using one second of each trial at a time. The first of those seconds came before the task and was only there for comparison. It should have scored 33.3%, and it came back at about 40%.
+
+The task isn’t on the screen at that point, so there is nothing for a brain to react to. The decoder had to be getting its answers some other way.
+
+## Luck has an alibi
+
+40.7% is only a few points above guessing. On a quiz with 100 questions and three choices for each, someone who guesses every answer will still get 41 or more right about once in 15 tries. A score like this could be chance, and you can measure how likely that is.
+
+Picture each trial as a card with its EEG on it and a label that names the task. Peel off all the labels, mix them up and stick them back on at random. The EEG on the cards hasn’t changed, but the labels no longer have anything to do with it. If you train and test the decoder on these cards, whatever it scores above 33.3% is luck. Repeat that a couple of hundred times and you can see how far luck alone will get you.
+
+<LuckTest>The six cards are a drawing, but the scores are real. Each dot comes from shuffling the labels of all 2,655 trials within their recordings, then training and testing the decoder again.</LuckTest>
+
+In 200 shuffles, the best score was 36.8%, well short of the 40.7% that the true labels give. None of 10,000 shuffles reached it either, so the chance of luck doing this is about 1 in 10,000 at most. This is called a **permutation test**, and it rules out luck. It can’t tell you how the sign of the task got into that second.
+
+## Could they see it coming?
+
+Maybe people had a hint. The study used two different screens, and on each one there is something that could give the next task away.
+
+About half of the recordings used a plain screen that showed a cross, played a beep and then showed the task. Nothing appears early on it, but the tasks came in a similar order for everyone. Knowing only the number of the trial, you could name the task about half the time.
+
+The other recordings used [a game modeled on Guitar Hero](https://radar.inria.fr/report/2024/potioc/index.html). Its order was random, but a task might have come into view early.
+
+Because the two screens have different problems, you can train the decoder on one and test it on the other. Trained only on the game, it has no order to learn. Tested on the plain screen, it has no early view to pick up. It still scores 39.5%, above guessing for eight of the ten people.
+
+That leaves the filter that every recording went through before the decoder saw it.
+
+## The filter had already seen the ending
+
+An EEG signal slowly drifts up and down over many seconds because of sweat, loose electrodes and changes in the skin. Most people who work with EEG therefore start by running a **high-pass filter**, which removes slow changes and keeps fast ones. The recordings here got a standard one with a cutoff of 0.1 hertz, which removes anything slower than about one cycle every ten seconds.
+
+To find out whether the filter is responsible, you can control how much of the recording it gets to use. In the figure below, everything after the task appears is covered by a curtain and replaced with a flat line before the filter runs. Pull the curtain open a little at a time and watch the *left* side, which shows what comes out of the filter before the task.
+
+<FutureCurtain>The lines show the typical (median) person out of ten, from electrodes at the left front of the head minus electrodes at the right front. The score uses all 41 electrodes.</FutureCurtain>
+
+With the curtain closed, the decoder scores 33.9%, about what guessing would get. The first second of future changes little. After that, the lines on the left drift apart and the score climbs, and once the filter can see five seconds ahead, all of the effect is back.
+
+You can push this further by giving every trial the wrong future. Keep the trial’s own past, attach what came after a different trial, and run the filter on the result. If the brain really held a sign of the task early, the decoder would still name the trial’s own task. Its score for that task drops to 33.8%. What it names instead, 40.4% of the time, is the task of the trial that the future was borrowed from.
+
+On its own, then, the last second before the task shows no clear sign of the task, and the one the decoder found was added by the filter.
+
+## How a filter reaches back in time
+
+To remove slow drift, this filter works out a slow weighted average around each moment and subtracts it. That average uses as much signal from after the moment as from before it.
+
+The figure starts two seconds before the task, where the signal is still 0. The average there is already 3, because it overlaps the bump that comes later. The filter subtracts one from the other and puts out −3, so the bump has left a dip before it even starts. Drag the moment along to see how the overlap changes.
+
+<FilterPull>The signal is invented, so you can see exactly what the filter adds. “Looks both ways” uses the real filter’s weights. “Looks back only” is a simpler filter with the same cutoff.</FilterPull>
+
+The same thing happens in the EEG. Each of the three tasks is followed by a different signal, so each one leaves a different dip before the task appears. Those differences are what the decoder reads.
+
+Filters that look both ways are popular because they don’t delay the signal, which is why they’re called **zero-phase** filters. One that only looks back is called **causal**. Choose “Looks back only” and the dip before the task disappears, but the signal sags more afterward. Both filters distort the signal. The causal one keeps the distortion after the event, where nobody can mistake it for a prediction.
+
+The filter used here is the default in [MNE-Python](https://mne.tools/stable/generated/mne.filter.filter_data.html), a popular toolbox for EEG. At this cutoff it reaches 16.5 seconds in both directions, though nearly all of its pull comes from the nearest eight.
+
+## The ghost is upside down
+
+This explanation makes an odd prediction. Because the filter *subtracts* the future, whatever leaks back should arrive upside down.
+
+To test it, the decoder was trained only on what comes later, from one to five seconds after the task appears. That part was left unfiltered, with each trial measured from its own earlier level. The decoder was then given the filtered second before the task.
+
+It scored 26.2%, below guessing for all ten people. With nothing to go on, it would have landed near 33.3%, so it was picking something up and reading it backward. When that same second was flipped, with every plus turned into a minus, the score rose to 41.1%, above guessing for all ten. The plain screen alone gives the same picture, with 27.9% as it is and 40.2% flipped.
+
+The second before the task holds a faint, upside-down copy of what comes next. [Van Driel and colleagues](https://doi.org/10.1016/j.jneumeth.2021.109080) reported the same thing in 2021, when a decoder picked up reversed patterns before the stimulus in a memory experiment.
+
+## What the ghost can fool
+
+A leak like this matters most when the question is about timing, such as when a person starts on a task or when a decision begins to form.
+
+<StartTime>The flag marks the point from which the score stays clearly above guessing, judged by a 90% bootstrap interval over people. With no filter, each trial is measured from its own level before the task.</StartTime>
+
+With the standard filter, the first clear sign of the task comes 2.75 seconds *before* it appears. With a causal, one-way filter, or with no filter, it comes half a second after, so the leak moved the apparent start by more than three seconds.
+
+The size of the ghost depends on how long the brain’s response lasts. A response of 10 microvolts (µV) that lasts eight seconds leaves a ghost of −4.6 microvolts in the second before it. One that lasts a fifth of a second leaves only −0.2, so slow responses are the ones to worry about.
+
+## A check worth stealing
+
+This mistake is easy to test for. Try to decode the moment before anything has happened. If that works, something is leaking.
+
+You can also test the filter itself. Run it twice, once with the future hidden, and compare the results. In this code, `cue` is the sample where the task appears:
+
+```python
+import mne
+
+def level_before(eeg, cue, rate):
+    """Average level in the second before the cue."""
+    return eeg[:, cue - rate:cue].mean(axis=1)
+
+def leak(eeg, cue, rate, low=0.1):
+    """What the filter carried back from after the cue."""
+    filtered = mne.filter.filter_data(eeg, rate, low, None)
+
+    hidden = eeg.copy()
+    hidden[:, cue:] = level_before(eeg, cue, rate)[:, None]
+    honest = mne.filter.filter_data(hidden, rate, low, None)
+
+    return level_before(filtered, cue, rate) - level_before(honest, cue, rate)
+```
+
+For the eight-second response described above, it returns the same ghost of −4.6 microvolts.
+
+## Which filter should you use?
+
+That depends on the question. If you only want to know *which* task it was, and you have the whole recording, the standard filter does well. If you want to know *when* something happened, or you’re building something that has to work live, the filter can’t be allowed to use the future.
+
+Four options were tried on these recordings with the same simple decoder. A good one should score 33.3% before the task and stay high after it.
+
+| | Last second before the task | One to five seconds after |
+| --- | --- | --- |
+| Standard filter | 40.7% | 48.3% |
+| One-way filter | 34.3% | 40.0% |
+| No filter, measured from each trial’s earlier level | 33.1% | 42.7% |
+| Standard filter with the future hidden | 33.9% | 47.5% |
+
+Only the last one does well on both counts. It’s the curtain from earlier, used as a fix. Everything after the moment you’re asking about is replaced with a flat line, and then the usual filter runs. It takes more computing, because the filter has to run again for every moment you look at, but it never needs signal from the future, so it could also work live.
+
+The other two cost a few points here, probably because this decoder only sees slow voltage levels, which is what those options change. A decoder that also gets brain rhythms scored between 54.1% and 54.9% with all four.
+
+One combination to avoid is the standard filter followed by subtracting each trial’s earlier level. The subtraction moves the ghost into the rest of the trial. Van Driel and colleagues show this, and they describe another good option, which is to leave the trials out when you estimate the drift.
+
+## What to take from this
+
+EEG specialists have [warned about filters like this](https://doi.org/10.1016/j.jneumeth.2012.06.011) since at least 2012, but the problem is easy to miss. The filter is a default setting, and what comes out of it looks normal.
+
+These tests were run after the challenge ended, and knowing the answer earlier wouldn’t have changed the entry. Every decoder there got the same filtered recordings, and only from one to five seconds after the task appeared, so the second before it was never part of the input. The entry scored 83.7%, against 58.8% for the best official baseline, and finished 14th of 309. Whether it picked up any of the leak hasn’t been tested.
+
+The same thing can happen outside EEG. If you smooth sales figures or sensor readings with an average centered on each point, every value contains a little of the future, and a model trained on those values can look better than it will in real use. Before you trust a surprising early signal, run your model on a stretch of time where there should be nothing to find.
+
+## Sources and limits
+
+- This effect was already known, and the post isn’t a new discovery. Besides the papers linked above, [a blog post by Neuroskeptic](https://www.discovermagazine.com/when-data-filtering-introduces-bias-4250) explained it in 2012, and De Cheveigné and Nelken give [a wider guide to filters](https://doi.org/10.1016/j.neuron.2019.02.039).
+- The recordings are the public [PROTEUS data](https://doi.org/10.82901/nemar.nm000290) by Dreyer and colleagues (CC BY 4.0), used in the challenge. There are 2,655 trials from 14 sessions. The public files are unfiltered, so anyone can repeat this.
+- Ten people is a small group. The 90% bootstrap interval around the 40.7% runs from 37.9 to 43.6%. Counting each person once, the score is above guessing (t(9) = 4.02, p = 0.003), and hiding the future lowers it by 6.8 points (95% interval 3.7 to 10.0, p < 0.001). The people’s scores share training data, so these p values are approximate.
+- The game may add something of its own. With the future hidden, the score was 30.9% on the plain screen but still 37.0% in the game. The clearest evidence comes from the plain screen, where the standard filter gives 38.4%, above guessing for eight of ten people.
+- The ghost isn’t purely brain activity. Electrodes at the front of the head also pick up eye movements, and the lines behind the curtain probably follow those.
+- Each electrode’s voltages were scaled within a session before training. Scores are balanced accuracy, the average over the three tasks.
+
+See <a href={path('research/#brain-decoding')}>Research</a> for more on decoding brain signals from new people.

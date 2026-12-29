@@ -9,7 +9,7 @@ const studies = Bun.YAML.parse(
 const escape = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 const gallery = `<div class="studies">
   <canvas width="900" height="750" aria-hidden="true"></canvas>
-  <div class="choices">${studies.map(({ name }, i) => `<button data-design="${i}" aria-pressed="${i === 0}">${escape(name)}</button>`).join("")}
+  <div class="designs">${studies.map(({ name }, i) => `<button data-design="${i}" aria-pressed="${i === 0}">${escape(name)}</button>`).join("")}
     <button class="toggle">Pause</button>
   </div>
   ${studies.map(({ description }, i) => `<p ${i ? "hidden" : ""}>${escape(description)}</p>`).join("")}
@@ -18,7 +18,7 @@ const css = `
 .studies{position:relative;container-type:inline-size;font:16px/1.5 'Helvetica Neue',Arial,sans-serif;color:#26231d}
 .studies canvas{width:100%;display:block}
 .studies button{cursor:pointer;color:inherit;font:inherit;background:none;letter-spacing:-.015em;padding:0;border:0}
-.studies .choices{display:flex;align-items:center;gap:6cqw;font-size:clamp(14px,4cqw,18px);border-bottom:1px solid #d9d2c6}
+.studies .designs{display:flex;align-items:center;gap:6cqw;font-size:clamp(14px,4cqw,18px);border-bottom:1px solid #d9d2c6}
 .studies [data-design]{height:44px;border-bottom:1.5px solid transparent}
 .studies [aria-pressed=true]{color:#ae371a;border-color:currentColor}
 .studies .toggle{margin-left:auto;font-size:.9em;color:#655f55}

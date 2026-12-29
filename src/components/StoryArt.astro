@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { Story } from "../lib/posts";
+import StoryFilter from "./filter/StoryFilter.astro";
 
 interface Props {
   story: Story;
@@ -58,6 +59,8 @@ function flock() {
 
 {story.cover ? (
   <Image src={story.cover} alt="" width={840} height={480} loading="lazy" />
+) : story.id === "before-the-cue" ? (
+  <StoryFilter />
 ) : (
   <svg viewBox="0 0 420 240" fill="none" aria-hidden="true">
     {story.id === "one-listener" ? (

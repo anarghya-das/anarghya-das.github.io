@@ -1,0 +1,312 @@
+---
+import "./filter.css";
+import {
+  first,
+  last,
+  initial,
+  x,
+  top,
+  bottom,
+  signal,
+  draw,
+  response,
+  pull,
+  explain,
+} from "./signal";
+import { pct, signed, when } from "./plot";
+const shape = pull(initial, true);
+const filtered = response(true);
+const at = pct(x(initial));
+const value = pct(bottom(filtered.output[initial - first]));
+---
+
+<figure class="filter-figure">
+  <filter-pull>
+    <div class="key">
+      <span>
+        <i></i>Signal
+      </span>
+      <span>
+        <i class="shade"></i>Past weight
+      </span>
+      <span>
+        <i class="later"></i>Future weight
+      </span>
+    </div>
+    <div class="plot">
+      <svg
+        role="img"
+        aria-label="The signal rises from zero when the task appears and falls back at 8 seconds. The average reaches into the future, so the output dips before the task."
+      >
+        {[10, 0].map((v) => (
+          <g>
+            <line class="rule" x2="100%" y1={pct(top(v))} y2={pct(top(v))} />
+            <text
+              class="ticks"
+              x="-8"
+              y={pct(top(v))}
+              dy=".35em"
+              text-anchor="end"
+            >
+              {v}
+            </text>
+          </g>
+        ))}
+        {[10, 0, -10].map((v) => (
+          <g>
+            <line
+              class="rule"
+              x2="100%"
+              y1={pct(bottom(v))}
+              y2={pct(bottom(v))}
+            />
+            <text
+              class="ticks"
+              x="-8"
+              y={pct(bottom(v))}
+              dy=".35em"
+              text-anchor="end"
+            >
+              {signed(v)}
+            </text>
+          </g>
+        ))}
+        <line class="cue" x1={pct(x(0))} x2={pct(x(0))} y2="97.5%" />
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          overflow="visible"
+        >
+          <defs>
+            <clipPath id="past-weight">
+              <rect width={x(initial)} height="100" />
+            </clipPath>
+            <clipPath id="future-weight">
+              <rect x={x(initial)} width="100" height="100" />
+            </clipPath>
+          </defs>
+          <g class="past" clip-path="url(#past-weight)">
+            <path class="bell trace" d={shape.bell} />
+            <path class="overlap" d={shape.overlap} />
+          </g>
+          <g class="future" clip-path="url(#future-weight)">
+            <path class="bell trace" d={shape.bell} />
+            <path class="overlap" d={shape.overlap} />
+          </g>
+          <path class="trace signal" d={draw(signal, top)} />
+          <path class="trace output" d={draw(filtered.output, bottom)} />
+        </svg>
+
+        {[-10, -5, 0, 4, 8, 12, 16].map((s) => (
+          <text
+            class="ticks"
+            x={pct(x(s * 10))}
+            y="97.5%"
+            dy="1.85em"
+            text-anchor="middle"
+          >
+            {signed(s)}
+            {s === 16 && " s"}
+          </text>
+        ))}
+        <text x={pct(x(0))} y="97.5%" dy="3.35em" text-anchor="middle">
+          The task appears
+        </text>
+        <svg class="moment" x={at} width="1" height="100%" overflow="visible">
+          <line class="guide" y2={value} />
+          <circle class="point" cy={value} r="6.5" />
+          <svg
+            class="grip interactive"
+            y="-15"
+            width="1"
+            height="1"
+            overflow="visible"
+          >
+            <rect x="-13" y="-15" width="26" height="25" rx="10" />
+            <path d="M-2 -7v9M2 -7v9" />
+          </svg>
+        </svg>
+        <text class="output-label" y="51%">
+          Output
+        </text>
+      </svg>
+      <input
+        type="range"
+        class="scrub interactive"
+        min={first / 10}
+        max={last / 10}
+        step=".1"
+        value={initial / 10}
+        aria-label="Move the moment"
+        aria-valuetext={when(initial / 10)}
+      />
+    </div>
+    <div role="status" class="answer">
+      {explain(initial, filtered)}
+    </div>
+    <div
+      class="choices"
+      role="group"
+      aria-label="Which times count toward the average"
+    >
+      <button type="button" aria-pressed="true">
+        Looks both ways
+      </button>
+      <button type="button" aria-pressed="false">
+        Looks back only
+      </button>
+    </div>
+  </filter-pull>
+  <figcaption>
+    <slot />
+  </figcaption>
+</figure>
+<script>
+  import { defineFigure, report } from "./motion";
+  import { first, x, bottom, draw, response, pull, explain } from "./signal";
+  import { pct, when } from "./plot";
+  defineFigure("filter-pull", (root, options) => {
+    const input = root.querySelector("input")!;
+    const svg = root.querySelector("svg")!;
+    const description = svg.getAttribute("aria-label")!;
+    const buttons = root.querySelectorAll("button");
+    const moment = root.querySelector(".moment")!;
+    const output = root.querySelector(".output")!;
+    const point = root.querySelector(".point")!;
+    const guide = root.querySelector(".guide")!;
+    const past = root.querySelector("#past-weight rect")!;
+    const future = root.querySelector("#future-weight rect")!;
+    const bells = root.querySelectorAll(".bell");
+    const overlaps = root.querySelectorAll(".overlap");
+    const update = report(root, options);
+    let both = true;
+    let filtered = response(both);
+
+    function move() {
+      const bin = Math.round(input.valueAsNumber * 10);
+      const at = x(bin);
+      const value = pct(bottom(filtered.output[bin - first]));
+      const { bell, overlap } = pull(bin, both);
+      for (const path of bells) path.setAttribute("d", bell);
+      for (const path of overlaps) path.setAttribute("d", overlap);
+      past.setAttribute("width", String(at));
+      future.setAttribute("x", String(at));
+      moment.setAttribute("x", pct(at));
+      guide.setAttribute("y2", value);
+      point.setAttribute("cy", value);
+      input.setAttribute("aria-valuetext", when(bin / 10));
+      update(explain(bin, filtered));
+    }
+    function choose(twoSided: boolean) {
+      both = twoSided;
+      filtered = response(both);
+      output.setAttribute("d", draw(filtered.output, bottom));
+      buttons.forEach((button, i) =>
+        button.setAttribute("aria-pressed", String((i === 0) === both)),
+      );
+      root.toggleAttribute("data-back", !both);
+      svg.setAttribute(
+        "aria-label",
+        both
+          ? description
+          : "With only past values in the average, the output stays at zero before the task appears. It sags during the bump and dips after it ends.",
+      );
+      move();
+    }
+    input.addEventListener("input", move, options);
+    buttons.forEach((button, i) =>
+      button.addEventListener("click", () => choose(i === 0), options),
+    );
+    choose(true);
+  });
+</script>
+<style>
+  .key,
+  .key span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+  }
+  .key {
+    gap: 0.6em 1.3em;
+    flex-wrap: wrap;
+    font-size: clamp(0.875rem, 2.4cqw, 1.0625rem);
+  }
+  i {
+    width: 1.2em;
+    height: 3px;
+    background: var(--ink);
+  }
+  i.shade,
+  i.later {
+    height: 0.75em;
+    background: var(--soft);
+    opacity: 0.45;
+  }
+  i.later {
+    background: var(--accent);
+  }
+  filter-pull[data-back] :is(.key span:last-child, .future) {
+    display: none;
+  }
+  .plot {
+    --right: 1.45em;
+    --left: 2.3em;
+    --grip-space: 36px;
+    height: clamp(19em, 51cqw, 25em);
+    margin-block: 2.9em 3.85em;
+  }
+  .past {
+    color: var(--soft);
+  }
+  .future {
+    color: var(--accent);
+  }
+  .bell {
+    stroke: currentColor;
+    stroke-width: 1.35;
+    fill: currentColor;
+    fill-opacity: 0.15;
+  }
+  .overlap {
+    fill: currentColor;
+    opacity: 0.54;
+  }
+  .signal {
+    stroke: var(--ink);
+    stroke-width: 2.7;
+  }
+  .output {
+    stroke: var(--accent);
+    opacity: 0.66;
+    stroke-width: 2.4;
+  }
+  .output-label {
+    fill: var(--ink);
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: var(--sheet);
+    stroke-width: 5;
+  }
+  .guide {
+    stroke: var(--ink);
+    stroke-width: 1.4;
+  }
+  .point {
+    fill: var(--accent);
+    stroke: var(--sheet);
+    stroke-width: 2;
+  }
+  @container (max-width:350px) {
+    .key {
+      gap: 0.5em;
+    }
+    .choices {
+      gap: 0.35rem;
+    }
+    .choices button {
+      padding-inline: 0.6em;
+    }
+  }
+</style>

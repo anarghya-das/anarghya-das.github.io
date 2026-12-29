@@ -1,0 +1,121 @@
+/* The three mental tasks keep one color and one shape in every figure.
+   Checked for color vision differences and contrast against both sheets. */
+:root {
+  --task-hand: #2a6496;
+  --task-sums: #b33b1c;
+  --task-words: #a58a07;
+}
+@media screen {
+  :root[data-theme="dark"] {
+    --task-hand: #5b9bd0;
+    --task-sums: #e07a52;
+    --task-words: #8a7016;
+  }
+}
+
+.filter-figure {
+  margin: 2em 0;
+  font-family: var(--sans);
+}
+.filter-figure > :first-child {
+  display: block;
+  container-type: inline-size;
+  font: 400 1rem/1.35 var(--sans);
+}
+.filter-figure .plot {
+  /* At high text zoom, let the labels grow in proportion to the width
+     available to the axes. Controls and answers still use the full zoom. */
+  font-size: clamp(16px, 6.25cqw, 1rem);
+  position: relative;
+  margin-inline: var(--left, 2.25rem) var(--right, 1rem);
+  height: clamp(12rem, 34cqw, 17rem);
+}
+.filter-figure .plot > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+.filter-figure .trace {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 2.25;
+  vector-effect: non-scaling-stroke;
+}
+.filter-figure text {
+  fill: var(--soft);
+  font: 400 clamp(0.8125em, 2.2cqw, 1em) var(--sans);
+}
+.filter-figure .ticks {
+  font: 400 clamp(0.7625em, 2cqw, 0.9375em) var(--mono);
+}
+.filter-figure .rule {
+  stroke: var(--line);
+}
+.filter-figure .guess {
+  stroke: var(--soft);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+.filter-figure .cue {
+  stroke: var(--soft);
+  stroke-width: 1.25;
+}
+.filter-figure .answer {
+  margin-top: 0.9rem;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(1rem, 2.55cqw, 1.1875rem);
+  font-variant-numeric: tabular-nums;
+}
+.filter-figure .choices {
+  margin-top: 0.85rem;
+}
+.filter-figure input[type="range"] {
+  margin: 0;
+  cursor: ew-resize;
+  min-height: 44px;
+  touch-action: pan-y;
+}
+.filter-figure .scrub {
+  /* Include the grip above the plot in the drag target. */
+  position: absolute;
+  inset: calc(-1 * var(--grip-space, 0px)) 0 0;
+  width: 100%;
+  height: calc(100% + var(--grip-space, 0px));
+  opacity: 0;
+}
+.filter-figure .plot:has(.scrub:focus-visible) :is(.grip rect, .pennant) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.filter-figure .scrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+}
+.filter-figure .scrub::-moz-range-thumb {
+  width: 1px;
+}
+.filter-figure .grip {
+  fill: var(--ink);
+  stroke: var(--sheet);
+  stroke-width: 1.5;
+}
+.filter-figure .grip path {
+  stroke-width: 1;
+}
+.filter-figure > :not([data-ready]) .interactive {
+  display: none;
+}
+@container (max-width: 340px) {
+  .filter-figure .choices button {
+    padding-inline: 0.7em;
+  }
+}
+@media print {
+  .filter-figure .interactive {
+    display: none !important;
+  }
+}

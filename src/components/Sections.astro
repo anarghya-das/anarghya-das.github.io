@@ -1,0 +1,366 @@
+---
+// Shows where the reader is in an article. Wide screens list the sections beside
+// the text. Smaller ones show the current section in the header, next to the mark,
+// and open the list from there, so it never covers a figure.
+import type { Heading } from "../lib/posts";
+interface Props {
+  sections: Heading[];
+}
+const { sections } = Astro.props;
+---
+
+<article-sections>
+  <div class="contents" role="navigation" aria-label="Sections">
+    <button
+      type="button"
+      aria-expanded="false"
+      aria-controls="article-sections"
+    >
+      <span class="count"></span> <span class="current"></span>
+      <svg viewBox="0 0 12 8" aria-hidden="true">
+        <path d="m1.5 6.3 4.5-4.5 4.5 4.5" />
+      </svg>
+    </button>
+    <ol id="article-sections">
+      {sections.map(({ slug, text }) => (
+        <li>
+          <a href={"#" + slug} data-text={text}>
+            <span>{text}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</article-sections>
+<script>
+  // The same query as in the styles. Beside the text, the list needs more room.
+  const narrow = matchMedia("(max-width: 1239px)");
+
+  class ArticleSections extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      const panel = this.parentElement!;
+      const contents = this.querySelector<HTMLElement>(".contents")!;
+      const button = this.querySelector("button")!;
+      const count = this.querySelector(".count")!;
+      const label = this.querySelector(".current")!;
+      const header = document.querySelector<HTMLElement>(".site-header")!;
+      const mark = header.firstElementChild!;
+      const nav = header.querySelector("nav")!;
+      const toggle = header.querySelector(".theme-toggle")!;
+      const links = Array.from(this.querySelectorAll("a"));
+      const headings = links.map((link) =>
+        document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
+      );
+      const abort = new AbortController();
+      const options = { signal: abort.signal };
+      let frame = 0;
+      let shown = -2;
+
+      const open = (state: boolean) => {
+        button.setAttribute("aria-expanded", String(state));
+        contents.toggleAttribute("data-open", state);
+      };
+      // Fill the space between the mark and whatever follows it on that row.
+      const place = () => {
+        const home = narrow.matches ? header : this;
+        if (contents.parentElement !== home) {
+          open(false);
+          if (narrow.matches) mark.after(contents);
+          else this.append(contents);
+        }
+        if (!narrow.matches) return;
+        const row = header.getBoundingClientRect();
+        const start = mark.getBoundingClientRect();
+        const menu = nav.getBoundingClientRect();
+        const next =
+          menu.top < start.bottom - 8 ? menu : toggle.getBoundingClientRect();
+        const size = parseFloat(getComputedStyle(contents).fontSize);
+        const room = next.left - start.right - 28;
+        // Large text can fill the row. Hang the button below the line instead.
+        const below = room < 3 * size;
+        contents.toggleAttribute("data-below", below);
+        const from = below ? 0 : start.right - row.left + 14;
+        const list = Math.min(360, row.width);
+        const spots = {
+          from,
+          list,
+          room: below ? 5 * size : room,
+          row: below ? row.height : start.top - row.top,
+          drop: below ? 44 : row.bottom - start.top + 1,
+          // Keep the open list inside the page.
+          shift: below ? 0 : Math.min(-14, row.width - from - list),
+        };
+        for (const [name, value] of Object.entries(spots))
+          contents.style.setProperty("--" + name, value.toFixed(1) + "px");
+      };
+      const draw = () => {
+        frame = 0;
+        const { scrollTop, scrollHeight, clientHeight } =
+          document.documentElement;
+        // A section counts as reached once its title is in the upper third.
+        const top = Math.max(0, header.getBoundingClientRect().bottom);
+        const line = top + (clientHeight - top) / 3;
+        const tops = headings.map((h) => h.getBoundingClientRect().top);
+        const end = panel.getBoundingClientRect().bottom;
+        // The last sections can be too short to reach the line at the page end.
+        const done = scrollTop + clientHeight >= scrollHeight - 2;
+        const reached = done
+          ? tops.length - 1
+          : tops.findLastIndex((y) => y <= line);
+        // Several short sections fit on a tall screen. A followed link decides
+        // between them while its title is in view.
+        const linked = links.findIndex((link) => link.hash === location.hash);
+        const current =
+          linked < reached && tops[linked] >= top ? linked : reached;
+        links.forEach((link, i) => {
+          const next = tops[i + 1] ?? end;
+          const read = done ? 1 : (line - tops[i]) / (next - tops[i]);
+          link.style.setProperty(
+            "--read",
+            Math.max(0, Math.min(1, read)).toFixed(3),
+          );
+        });
+        if (current === shown) return;
+        shown = current;
+        links.forEach((link, i) => {
+          if (i === current) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+        // Above the first section, say how many there are.
+        const total = String(links.length);
+        const number = current < 0 ? total : current + 1 + "/" + total;
+        const title = current < 0 ? "sections" : links[current].dataset.text!;
+        count.textContent = number;
+        label.textContent = title;
+        button.setAttribute("aria-label", `${number} ${title} (show all)`);
+      };
+      const request = () => {
+        frame ||= requestAnimationFrame(draw);
+      };
+      const resize = () => {
+        place();
+        request();
+      };
+
+      button.onclick = () =>
+        open(button.getAttribute("aria-expanded") !== "true");
+      for (const link of links)
+        link.addEventListener("click", () => open(false), options);
+      // Safari does not focus a clicked button, so listen on the whole page.
+      document.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key !== "Escape" || !contents.hasAttribute("data-open"))
+            return;
+          open(false);
+          button.focus();
+        },
+        options,
+      );
+      document.addEventListener(
+        "pointerdown",
+        (event) => {
+          if (!contents.contains(event.target as Node)) open(false);
+        },
+        options,
+      );
+      // Close when the focus moves on, so the list never covers it.
+      contents.addEventListener(
+        "focusout",
+        ({ relatedTarget }) => {
+          if (relatedTarget && !contents.contains(relatedTarget as Node))
+            open(false);
+        },
+        options,
+      );
+      addEventListener("scroll", request, { ...options, passive: true });
+      addEventListener("hashchange", request, options);
+      // Figures change height while the reader uses them.
+      const observer = new ResizeObserver(resize);
+      observer.observe(document.body);
+      observer.observe(header);
+      this.cleanup = () => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        abort.abort();
+      };
+      place();
+      draw();
+    }
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define("article-sections", ArticleSections);
+</script>
+<style>
+  article-sections {
+    /* The space between the article and the edge of the window. */
+    --gap: clamp(26px, 3vw, 46px);
+    position: absolute;
+    inset: 0 100% 0 auto;
+    width: min(232px, (100vw - 100%) / 2 - var(--gap) - 18px);
+    margin-right: var(--gap);
+  }
+  .contents {
+    position: sticky;
+    top: calc(6.2cqw + 62px);
+    font: 400 clamp(0.875rem, 0.78rem + 0.2cqw, 1rem)/1.32 var(--sans);
+  }
+  /* While the window widens, the list is still in the header for a moment. */
+  :global(.site-header) > .contents {
+    position: absolute;
+  }
+  /* Large text or a short window can make the list taller than the window. */
+  @media (min-width: 1240px) {
+    .contents {
+      max-height: calc(100vh - 6.2cqw - 78px);
+      margin-inline: -6px;
+      padding-inline: 6px;
+      overflow-y: auto;
+    }
+  }
+  .contents ol {
+    max-width: none;
+    margin: 0;
+    padding: 0.35em 0 0;
+    font: inherit;
+    list-style: none;
+  }
+  /* The hidden bold copy reserves its space, so the list never shifts. */
+  .contents a {
+    --read: 0;
+    position: relative;
+    display: grid;
+    padding: 0.42em 0 0.42em 1.1em;
+    color: var(--soft);
+    text-decoration: none;
+    text-wrap: pretty;
+  }
+  .contents a > span,
+  .contents a::before {
+    grid-area: 1/1;
+  }
+  .contents a::before {
+    content: attr(data-text);
+    font-weight: 600;
+    visibility: hidden;
+  }
+  /* Each section owns one part of the line, which fills as it is read. */
+  .contents li {
+    position: relative;
+  }
+  .contents li::before,
+  .contents a::after {
+    content: "";
+    position: absolute;
+    inset: 1.5px auto 1.5px 0;
+    width: 2px;
+    background: var(--line);
+  }
+  .contents a::after {
+    background: var(--accent);
+    transform: scaleY(var(--read));
+    transform-origin: top;
+  }
+  .contents a[aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .contents a:is(:hover, :focus-visible) {
+    color: var(--accent);
+  }
+  button {
+    display: none;
+  }
+  @media (max-width: 1239px) {
+    /* Without scripts the list would cover the text, so it stays out. */
+    article-sections {
+      display: none;
+    }
+    .contents {
+      position: absolute;
+      top: var(--row);
+      left: var(--from);
+      width: var(--room);
+      max-width: 23rem;
+      container-type: inline-size;
+      font-size: 0.9375rem;
+    }
+    .contents[data-below] {
+      padding-inline: 0.7em;
+      border: var(--control);
+      border-top: 0;
+      border-radius: 0 0 14px 14px;
+      background: var(--sheet);
+    }
+    button {
+      display: flex;
+      align-items: center;
+      gap: 0.6em;
+      width: 100%;
+      height: 44px;
+      color: var(--ink);
+    }
+    .count {
+      flex: none;
+      color: var(--accent);
+      font: 500 0.8125rem/1 var(--mono);
+    }
+    .current {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    svg {
+      flex: none;
+      width: 11px;
+      fill: none;
+      stroke: var(--soft);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform: rotate(180deg);
+    }
+    [data-open] svg {
+      transform: none;
+    }
+    .contents ol {
+      display: none;
+      position: absolute;
+      top: var(--drop);
+      left: var(--shift);
+      width: var(--list);
+      max-height: min(60vh, 26rem);
+      padding: 0.8em 1.3em 0.9em 1.1em;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: var(--control);
+      border-top: 0;
+      border-radius: 0 0 16px 16px;
+      background: var(--sheet);
+      box-shadow: 0 8px 26px color-mix(in srgb, var(--ink) 16%, transparent);
+    }
+    .contents[data-open] ol {
+      display: block;
+    }
+    .contents a {
+      padding-block: 0.82em;
+    }
+    /* Too narrow for a name. The number still opens the list. */
+    @container (max-width: 132px) {
+      .current {
+        display: none;
+      }
+    }
+  }
+  @media print {
+    article-sections,
+    .contents {
+      display: none;
+    }
+  }
+</style>

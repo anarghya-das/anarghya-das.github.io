@@ -1,0 +1,603 @@
+---
+import "./filter.css";
+import { luck, real } from "../../../figures/filter.json";
+import { guessing, path, pct, score } from "./plot";
+
+// Drawings, in pairs. The burst on each card stays put when its label moves.
+const tasks = [
+  {
+    name: "Imagined move",
+    color: "var(--task-hand)",
+    symbol: "M-4.6 0a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0",
+    wave: [
+      0, 2, 1, -3, 5, -8, 14, 7, -14, -7, 10, 4, -8, -3, 6, 3, -2, 0, -3, -1, 2,
+      3, 0, -3, -1, 2, 0, 3, 1, -1, 0,
+    ],
+  },
+  {
+    name: "Subtracting",
+    color: "var(--task-sums)",
+    symbol: "M-4.3 -4.3h8.6v8.6h-8.6z",
+    wave: [
+      0, -2, 1, -1, 3, 2, 0, -2, 0, -3, 2, 5, 10, 7, 12, 3, -2, -11, -14, -8,
+      -5, 2, 3, 1, 4, 0, -3, -1, 2, 0, 1,
+    ],
+  },
+  {
+    name: "Finding words",
+    color: "var(--task-words)",
+    symbol: "M0 -5.8 5.6 4.2H-5.6Z",
+    wave: [
+      1, -1, 0, 3, 1, -2, 0, -3, 1, 4, 3, 0, 2, 0, -4, -1, 1, -5, 5, 10, -5,
+      -11, 3, 14, -2, -9, 3, 6, -1, -3, 1,
+    ],
+  },
+];
+const cards = [...tasks, ...tasks].map(({ name, color, symbol, wave }, i) => ({
+  name,
+  color,
+  symbol,
+  trace: path(
+    wave.map((v, j) => v + (i < 3 ? 0 : 2 * Math.sin(i * j))),
+    (j) => j * 3,
+    (v) => 18 - v,
+  ),
+}));
+const low = 29.6,
+  high = 42;
+const x = (v: number) => pct((100 * (v - low)) / (high - low));
+// One stack per fifth of a percentage point. Count ties in source order.
+const counts = new Map<number, number>();
+const dots = luck.map((value) => {
+  const bin = Math.round(value * 5);
+  const row = counts.get(bin) ?? 0;
+  counts.set(bin, row + 1);
+  return { x: x(bin / 5), row, value };
+});
+const rows = Math.max(...counts.values());
+const best = Math.max(...luck);
+const summary = `${luck.length} shuffles. The best scored ${score(best)}. The true labels scored ${score(real)}.`;
+---
+
+<figure class="filter-figure">
+  <luck-test data-real={score(real)}>
+    <div
+      class="cards"
+      role="img"
+      aria-label="Six EEG cards, two each for imagined move, subtracting and finding words. Only the labels move when shuffled."
+    >
+      {cards.map(({ name, color, symbol, trace }) => (
+        <div class="card">
+          <svg
+            class="eeg"
+            viewBox="0 0 90 36"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path class="trace" d={trace} />
+          </svg>
+          <div class="slot">
+            <div class="sticker" style={`--task:${color}`}>
+              <svg viewBox="-6 -6 12 12" aria-hidden="true">
+                <path d={symbol} />
+              </svg>
+              <span>{name}</span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="plot">
+      <svg
+        role="img"
+        aria-label={`Each dot is one score after shuffling the task labels. Guessing scores ${score(guessing)}. ${summary}`}
+      >
+        <line class="rule" y1="100%" x2="100%" y2="100%" />
+        {[30, 32, 34, 36, 38, 40, 42].map((tick) => (
+          <text
+            class="ticks"
+            x={x(tick)}
+            y="100%"
+            dy="1.75em"
+            text-anchor="middle"
+          >
+            {tick}%
+          </text>
+        ))}
+        <line class="guess" x1={x(guessing)} x2={x(guessing)} y2="100%" />
+        <line class="real" x1={x(real)} x2={x(real)} y2="100%" />
+        <circle class="result" cx={x(real)} r="5" />
+        {[
+          { value: guessing, label: "Guessing" },
+          { value: real, label: "True labels" },
+          { value: best, label: "Best shuffle" },
+        ].map(({ value, label }) => (
+          <g class:list={{ best: value === best }} text-anchor="middle">
+            <text x={x(value)} y="-12" dy="-2.2em">
+              {label}
+            </text>
+            <text class="number" x={x(value)} y="-12">
+              {score(value)}
+            </text>
+          </g>
+        ))}
+        <g class="best gap" text-anchor="middle">
+          <line class="rule" x1={x(best)} x2={x(best)} y2="100%" />
+          <line class="cue" x1={x(best)} x2={x(real)} y1="54%" y2="54%" />
+          <text x={x((best + real) / 2)} y="54%" dy="-.6em">
+            {(real - best).toFixed(1)} points
+          </text>
+        </g>
+        <text
+          class="hint interactive"
+          x={x((guessing + real) / 2)}
+          y="50%"
+          dy=".35em"
+          text-anchor="middle"
+        >
+          One dot per shuffle
+        </text>
+        <g class="shuffles">
+          {dots.map((dot) => (
+            <circle
+              cx={dot.x}
+              cy={pct(100 - (95 * (dot.row + 0.5)) / rows)}
+              data-score={dot.value}
+            />
+          ))}
+        </g>
+        <svg
+          class="latest interactive"
+          width="1"
+          height="1"
+          overflow="visible"
+          visibility="hidden"
+        >
+          <circle />
+          <g>
+            <line y1="-9" y2="-21" />
+            <text class="ticks" text-anchor="middle" y="-27"></text>
+          </g>
+        </svg>
+        <g class="reading interactive" text-anchor="middle" visibility="hidden">
+          <text x={x(best)} y="-12" dy="-2.2em"></text>
+          <text class="number" x={x(best)} y="-12"></text>
+        </g>
+      </svg>
+    </div>
+    <div class="answer" role="status">
+      <span class="summary">{summary}</span>
+      <span class="interactive"></span>
+    </div>
+    <div class="choices">
+      <button type="button" aria-pressed="false">
+        Shuffle the labels
+      </button>
+      <button type="button" aria-pressed="false">
+        Do it {luck.length} times
+      </button>
+      <button type="button">Start over</button>
+    </div>
+  </luck-test>
+  <figcaption>
+    <slot />
+  </figcaption>
+</figure>
+<script>
+  import { defineFigure } from "./motion";
+  import { blend, score } from "./plot";
+
+  defineFigure("luck-test", (root, options, { animate, cancel }) => {
+    const deck = root.querySelector<HTMLElement>(".cards")!;
+    const cards = Array.from(deck.querySelectorAll<HTMLElement>(".card"));
+    const labels = Array.from(deck.querySelectorAll<HTMLElement>(".sticker"));
+    const svg = root.querySelector<SVGSVGElement>(".plot svg")!;
+    const dots = Array.from(
+      svg.querySelectorAll<SVGCircleElement>(".shuffles circle"),
+    );
+    const latest = svg.querySelector(".latest")!;
+    const hint = svg.querySelector(".hint")!;
+    const reading = svg.querySelector<SVGGElement>(".reading")!;
+    const [title, number] = reading.querySelectorAll("text");
+    const [once, all, over] = root.querySelectorAll("button");
+    const status = root.querySelector('[role="status"]')!;
+    const summary = status.querySelector(".summary")!.textContent!;
+    const answer = status.querySelector(".interactive")!;
+    const description = svg.getAttribute("aria-label")!;
+    const real = root.dataset.real!;
+    const total = dots.length;
+    const home = cards.map((_, i) => i);
+    let order = home;
+    let count = 0;
+    let target = 0;
+    let running = false;
+    const value = (i: number) => score(Number(dots[i].dataset.score));
+
+    // Each entry is the destination card for one sticker. Keep the drawings
+    // visibly different from the previous deal and from the true labels.
+    function mix(previous: number[]) {
+      const next = [...home];
+      do {
+        for (let i = next.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [next[i], next[j]] = [next[j], next[i]];
+        }
+      } while (
+        next.some((slot, i) => previous.indexOf(slot) % 3 === i % 3) ||
+        next.every((slot, i) => slot % 3 === i % 3)
+      );
+      return next;
+    }
+
+    // All offsets refer to fixed cards. Only the stickers are transformed.
+    const measure = () =>
+      cards.map((card) => [card.offsetLeft, card.offsetTop]);
+    let positions = measure();
+    function place(from: number[], to = from, t = 1, lift = 0) {
+      deck.style.setProperty("--lift", String(lift));
+      labels.forEach((label, i) => {
+        const [x, y] = positions[i];
+        const [x0, y0] = positions[from[i]];
+        const [x1, y1] = positions[to[i]];
+        const dx = blend(x0, x1, t) - x;
+        const dy = blend(y0, y1, t) - y - lift * (12 + (i % 3) * 11);
+        label.style.translate = `${dx}px ${dy}px`;
+      });
+    }
+    const resize = new ResizeObserver(() => {
+      positions = measure();
+      place(order);
+    });
+    resize.observe(deck);
+    options.signal.addEventListener("abort", () => resize.disconnect());
+
+    function show(end: number) {
+      for (; count < end; count++) {
+        const dot = dots[count];
+        dot.style.opacity = "1";
+        dot.style.transform = "";
+      }
+    }
+    function rest() {
+      const done = count === total;
+      running = false;
+      reading.setAttribute("visibility", "hidden");
+      root.toggleAttribute("data-complete", done);
+      once.setAttribute("aria-pressed", "false");
+      all.setAttribute("aria-pressed", "false");
+      once.setAttribute("aria-disabled", "false");
+      all.setAttribute("aria-disabled", String(done));
+      over.setAttribute("aria-disabled", String(!count));
+      hint.setAttribute("visibility", count ? "hidden" : "visible");
+      latest.setAttribute("visibility", count && !done ? "visible" : "hidden");
+      if (count && !done) {
+        const dot = dots[count - 1];
+        latest.setAttribute("x", dot.getAttribute("cx")!);
+        latest.setAttribute("y", dot.getAttribute("cy")!);
+        // Once the stacks build up, keep just the ring clear of the data.
+        latest
+          .querySelector("g")!
+          .setAttribute("visibility", count < 12 ? "inherit" : "hidden");
+        latest.querySelector("text")!.textContent = value(count - 1);
+      }
+      answer.textContent = done
+        ? summary
+        : count
+          ? `Shuffle ${count} scored ${value(count - 1)}.`
+          : `The true labels scored ${real}.`;
+      svg.setAttribute(
+        "aria-label",
+        done
+          ? description
+          : `Each dot is one score with shuffled labels. ${count} of ${total} shuffles. The true labels scored ${real}.`,
+      );
+      status.removeAttribute("aria-busy");
+    }
+    function reset() {
+      cancel();
+      count = target = 0;
+      order = home;
+      place(home);
+      for (const dot of dots) {
+        dot.style.opacity = "0";
+        dot.style.transform = "";
+      }
+      rest();
+    }
+
+    // Read the chart once, before changing any styles for the flight.
+    function flight(start: number, end: number, single: boolean) {
+      const origin = number.x.baseVal[0].value;
+      const paths = dots.slice(start, end).map((dot) => ({
+        dot,
+        dx: dot.cx.baseVal.value - origin,
+        dy: dot.cy.baseVal.value + (single ? 20 : 0),
+      }));
+      return (i: number, t: number) => {
+        const { dot, dx, dy } = paths[i - start];
+        const shrink = single ? Math.min(1, (1 - t) * 2) : 0;
+        // First drop clear of both fixed scores, then travel sideways.
+        const x = dx * (single ? Math.max(0, (t - 0.25) / 0.75) : t);
+        const y = blend(single ? Math.min(110 * t, dy) : 0, dy, t * t);
+        if (single)
+          number.style.transform = `translate(${x}px,${y}px) scale(${shrink})`;
+        dot.style.opacity = String(1 - shrink);
+        dot.style.transform = `translate(${x - dx}px,${y - dy}px)`;
+      };
+    }
+    function shuffle(many: boolean) {
+      if (running || (many && target === total)) return;
+      // A second press lands the previous score, even midway through the lift.
+      show(target);
+      if (count === total) reset();
+      const start = count;
+      target = many ? total : start + 1;
+      running = many;
+      const duration = many ? 3000 : 1550;
+      const rounds = many ? Math.min(14, target - start) : 1;
+      const deals = [order];
+      for (let i = 0; i < rounds; i++) deals.push(mix(deals[i]));
+      order = deals[rounds];
+      const fall = flight(start, target, !many);
+
+      once.setAttribute("aria-pressed", String(!many));
+      once.setAttribute("aria-disabled", String(many));
+      all.setAttribute("aria-pressed", String(many));
+      over.setAttribute("aria-disabled", "false");
+      status.setAttribute("aria-busy", "true");
+      answer.textContent = "Mixing the labels.";
+      hint.setAttribute("visibility", "hidden");
+      latest.setAttribute("visibility", "hidden");
+      reading.setAttribute("visibility", many ? "visible" : "hidden");
+      title.textContent = many ? "Shuffles" : `Shuffle ${target}`;
+      number.textContent = many ? String(start) : value(start);
+      number.style.transform = "";
+      const travel = many ? 2700 : 700;
+      const delay = 2500 / Math.max(1, target - start - 1);
+      let testing = false;
+      animate(duration, (t) => {
+        if (t === 1) {
+          place(order);
+          show(target);
+          rest();
+          return;
+        }
+        const time = t * duration;
+        const lift = Math.max(
+          0,
+          Math.min(1, time / 160, (travel - time) / 160),
+        );
+        const turn = Math.min(
+          rounds,
+          Math.max(0, ((time - 150) / (travel - 300)) * rounds),
+        );
+        const i = Math.min(rounds - 1, Math.floor(turn));
+        place(
+          deals[i],
+          deals[i + 1],
+          (1 - Math.cos(Math.PI * (turn - i))) / 2,
+          lift,
+        );
+        if (!testing && time >= (many ? 300 : travel)) {
+          testing = true;
+          answer.textContent = "Training and testing the decoder.";
+          reading.setAttribute("visibility", "visible");
+        }
+
+        if (many) {
+          // Pour dots from the counter. Only the scores in flight need to move.
+          const elapsed = time - 180;
+          const landed =
+            start + Math.max(0, Math.floor((elapsed - 320) / delay) + 1);
+          if (landed > count) {
+            show(landed);
+            number.textContent = String(count);
+          }
+          for (let j = count; j < target; j++) {
+            const part = (elapsed - (j - start) * delay) / 320;
+            if (part < 0) break;
+            fall(j, part);
+          }
+        } else if (time >= 1050) fall(start, (time - 1050) / (duration - 1050));
+      });
+    }
+    once.addEventListener("click", () => shuffle(false), options);
+    all.addEventListener("click", () => shuffle(true), options);
+    over.addEventListener("click", reset, options);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      count = target = total;
+      rest();
+    } else reset();
+  });
+</script>
+<style>
+  .cards {
+    --lift: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(7px, 1.55cqw, 12px);
+    font-size: clamp(13px, 1.82cqw, 14px);
+  }
+  .card {
+    background: var(--sheet);
+    border: var(--rule-item);
+    border-radius: 6px;
+    padding: 0.55em 0.38em 0.42em;
+    box-shadow: 0 2px 0 var(--line);
+  }
+  .sticker::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0.58em;
+    aspect-ratio: 1;
+    background: linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--task) 48%, var(--sheet)) 50%,
+      var(--sheet) 51%
+    );
+    opacity: calc(1 - 6 * var(--lift));
+  }
+  .eeg {
+    display: block;
+    width: 100%;
+    height: clamp(32px, 6cqw, 46px);
+    padding-inline: 0.14em;
+    overflow: visible;
+  }
+  .eeg .trace {
+    stroke: var(--ink);
+    stroke-width: 1.65;
+  }
+  .slot {
+    margin-top: 0.35em;
+    border-radius: 3px;
+    background: var(--code-bg);
+  }
+  .sticker {
+    position: relative;
+    height: 3.85em;
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    padding-block: 0.35em;
+    font-weight: 600;
+    line-height: 1.03;
+    text-align: center;
+    text-wrap: balance;
+    --tilt: -1.35deg;
+    transform: rotate(calc(var(--tilt) * (1 + 4 * var(--lift))));
+  }
+  .card:nth-child(even) .sticker {
+    --tilt: 1deg;
+  }
+  .sticker::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--lift) * 0.9em) calc(var(--lift) * (50% - 1.05em));
+    background: color-mix(in srgb, var(--task) 16%, var(--sheet));
+    border: var(--rule-item);
+    border-radius: 3px;
+    box-shadow: 0 calc(1px + 3px * var(--lift)) calc(6px * var(--lift))
+      color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  .sticker svg {
+    position: relative;
+    width: 1.15em;
+    height: 1.15em;
+    fill: var(--task);
+    transform: translateY(calc(var(--lift) * 0.97em))
+      scale(calc(1 + var(--lift) * 0.32));
+  }
+  .sticker span {
+    opacity: calc(1 - var(--lift) * 2);
+    position: relative;
+    display: grid;
+    align-items: center;
+    height: 2.1em;
+    padding-inline: 0.2em;
+  }
+  .plot {
+    --left: 1.25em;
+    --right: 1.6em;
+    height: clamp(6.5em, 30cqw, 14.5em);
+    margin-block: 5.2em 2.3em;
+  }
+  .number {
+    font: 500 clamp(1.125em, 3.4cqw, 1.5em) var(--mono);
+    fill: var(--ink);
+  }
+  .reading .number {
+    transform-origin: center;
+    transform-box: fill-box;
+    stroke: var(--sheet);
+    stroke-width: 5px;
+    paint-order: stroke;
+  }
+  .real {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .result {
+    fill: var(--accent);
+  }
+  .gap text {
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .shuffles circle {
+    fill: var(--trace-1);
+    r: min(0.64cqw, 5.1px);
+  }
+  .latest circle,
+  .latest line {
+    stroke: var(--trace-1);
+    stroke-width: 1.4;
+  }
+  .latest circle {
+    r: calc(0.64cqw + 3.5px);
+  }
+  .latest text {
+    fill: var(--ink);
+    font-weight: 500;
+    stroke: var(--sheet);
+    stroke-width: 4;
+    paint-order: stroke;
+  }
+  button[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.55;
+  }
+  @media screen {
+    luck-test[data-ready] .summary {
+      display: none;
+    }
+    luck-test[data-ready]:not([data-complete]) .best {
+      visibility: hidden;
+    }
+  }
+  @container (max-width: 545px) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      font-size: clamp(13px, 3.9cqw, 15px);
+      row-gap: 10px;
+    }
+    .choices button {
+      padding-inline: 0.6em;
+      font-size: 0.9375rem;
+    }
+    .answer {
+      min-height: 2.7em;
+      display: grid;
+      align-items: center;
+    }
+  }
+  @container (max-width: 343px) {
+    .choices button {
+      flex: 1;
+      padding-inline: 0.25em;
+      text-wrap: balance;
+    }
+    .choices button:nth-child(2) {
+      padding-inline: 0.75em;
+    }
+    .choices button:last-child {
+      flex: 0.92;
+    }
+  }
+  @media print {
+    .cards {
+      --lift: 0 !important;
+    }
+    .sticker {
+      translate: none !important;
+    }
+    .shuffles circle {
+      fill: var(--ink);
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>

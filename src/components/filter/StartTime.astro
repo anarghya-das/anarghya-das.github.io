@@ -1,0 +1,85 @@
+---
+import "./filter.css";
+import Course from "./Course.astro";
+import { course, filters } from "./course";
+import { when } from "./plot";
+---
+
+<figure class="filter-figure">
+  <start-time>
+    <Course />
+    <div class="answer" role="status">
+      With the standard filter, the first clear sign comes{" "}
+      {when(course.first.standard)}.
+    </div>
+    <div class="choices" role="group" aria-label="Compare filters">
+      {Object.entries(filters).map(([key, label]) => (
+        <button type="button" value={key} aria-pressed={key === "standard"}>
+          {label}
+        </button>
+      ))}
+    </div>
+  </start-time>
+  <figcaption>
+    <slot />
+  </figcaption>
+</figure>
+<script>
+  import { defineFigure } from "./motion";
+  import {
+    course,
+    filters,
+    position,
+    curve,
+    height,
+    low,
+    high,
+    type Filter,
+  } from "./course";
+  import { pct, when, blend } from "./plot";
+
+  defineFigure("start-time", (root, options, { animate }) => {
+    const svg = root.querySelector("svg")!;
+    const active = root.querySelector(".active")!;
+    const flag = root.querySelector(".flag")!;
+    const status = root.querySelector('[role="status"]')!;
+    const buttons = root.querySelectorAll("button");
+    let values = course.standard;
+    let second = course.first.standard;
+    function show(key: Filter) {
+      for (const button of buttons)
+        button.setAttribute("aria-pressed", String(button.value === key));
+      const time = when(course.first[key]);
+      const lead =
+        key === "none"
+          ? "With no filter"
+          : `With the ${filters[key].toLowerCase()}`;
+      status.textContent = `${lead}, the first clear sign comes ${time}.`;
+      svg.setAttribute(
+        "aria-label",
+        `${lead}, scores stay clearly above guessing from ${time}.`,
+      );
+      const from = values;
+      const x = second;
+      animate(560, (t) => {
+        const u = t * t * (3 - 2 * t);
+        values = from.map((v, i) => blend(v, course[key][i], u));
+        second = blend(x, course.first[key], u);
+        // Keep the flag on the moving curve between observations.
+        const index = ((second - low) / (high - low)) * (values.length - 1);
+        const i = Math.floor(index);
+        const value = blend(values[i], values[i + 1], index - i);
+        active.setAttribute("d", curve(values));
+        flag.classList.toggle("flip", second >= 0);
+        flag.setAttribute("x", pct(position(second)));
+        flag.setAttribute("y", pct(height(value)));
+      });
+    }
+    for (const button of buttons)
+      button.addEventListener(
+        "click",
+        () => show(button.value as Filter),
+        options,
+      );
+  });
+</script>

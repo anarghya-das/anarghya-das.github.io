@@ -54,15 +54,13 @@ export default defineConfig({
         },
         load(id) {
           if (id !== "\0virtual:essays") return;
-          const entries = stories
-            .flatMap((s) => s.levels)
-            .flatMap(({ component }) =>
-              component
-                ? [
-                    `"${component}": () => import("/src/content/essays/${component}")`,
-                  ]
-                : [],
-            );
+          const entries = stories.flatMap(({ component }) =>
+            component
+              ? [
+                  `"${component}": () => import("/src/content/essays/${component}")`,
+                ]
+              : [],
+          );
           return "export default {" + entries.join(",") + "}";
         },
       },

@@ -28,22 +28,10 @@ const published = new Date(story.date).toLocaleDateString("en-US", {
     </Heading>
     <p class="story-summary">{story.summary}</p>
     <div class="story-actions">
-      {story.multi ? (
-        <div class="story-levels" role="group" aria-label="Reading levels">
-          {story.levels.map(({ id, label }) => (
-            <a
-              href={href + "#" + id}
-              aria-label={label + " version of " + story.title}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
-      ) : (
-        <span class="story-read" aria-hidden="true">
-          Read post
-        </span>
-      )}
+      <span class="story-read" aria-hidden="true">
+        Read post
+      </span>
+      <span class="story-length">{story.minutes} min read</span>
       <time datetime={story.date}>{published}</time>
     </div>
   </div>

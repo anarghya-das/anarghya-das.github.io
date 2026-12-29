@@ -1,5 +1,5 @@
-title: How I turned ear EEG into a flock of birds
-summary: In Signals in Flight, four ear EEG traces guide 352 birds. Scrub through the recording to see how the code turns 250 milliseconds of brain activity into motion.
+title: The birds were flying before the sound began
+summary: The birds on the homepage take their pace from a brain recording, and one flock speeds up before the sound has even started. See how voltage becomes flight, and why a plot should begin before the event it’s about.
 topic: Scientific Visualization
 date: 2026-12-13
 draft: false

@@ -21,10 +21,7 @@
     const el = event.target.closest("a,button");
     if (!el) return;
     const log = (name, props = {}) => gtag("event", name, props);
-    if (el.matches(".levels button"))
-      log("reading_level", { level: el.textContent.trim() });
-    else if (el.dataset.share)
-      log("share_article", { method: el.dataset.share });
+    if (el.dataset.share) log("share_article", { method: el.dataset.share });
     else if (el.matches('a[href$="anarghya_cv.pdf"]')) log("cv_download");
     else if (el.protocol === "mailto:") log("contact_click");
     else if (el.hostname === "github.com") log("github_click");

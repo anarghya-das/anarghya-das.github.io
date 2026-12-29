@@ -273,8 +273,7 @@
   font: 400 var(--body-size, clamp(16px, 2.1cqw, 20px))/1.45 var(--sans);
   text-wrap: pretty;
 }
-.story-actions,
-.story-levels {
+.story-actions {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -285,16 +284,11 @@
   color: var(--accent);
   font: 400 clamp(15px, 1.9cqw, 18px)/1.45 var(--sans);
 }
-.story-actions time {
+.story-actions :is(time, .story-length) {
   color: var(--soft);
   font-size: 0.9em;
 }
-.story-levels {
-  /* Keep the level links above the expanded headline link. */
-  position: relative;
-}
-.story-read,
-.story-levels a {
+.story-read {
   text-decoration: underline;
   text-decoration-color: var(--link-line);
   text-decoration-thickness: 1px;
@@ -303,8 +297,7 @@
 .story-link:focus-visible {
   color: var(--accent);
 }
-.story-copy:has(.story-link:is(:hover, :focus-visible)) .story-read,
-.story-levels a:is(:hover, :focus-visible) {
+.story-copy:has(.story-link:is(:hover, :focus-visible)) .story-read {
   text-decoration-color: currentColor;
 }
 .story-art {

@@ -140,6 +140,8 @@ const topic = z
     papers: z.array(id).default([]),
     // Older IDs that still have links pointing to them.
     formerly: z.array(id).default([]),
+    // The blog post that tells more of the story. It is linked once published.
+    article: id.optional(),
     // The problem the studies share, then what they found together.
     motivation: words(45),
     story: words(110),

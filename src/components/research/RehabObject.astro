@@ -366,6 +366,8 @@ const bowl =
       };
       // Drag directly with a mouse. On touch a tap runs the same cycle and a
       // vertical swipe stays with the page.
+      // Safari selects the text around the figure when a drag leaves it.
+      mug.onmousedown = (event) => event.preventDefault();
       mug.onpointerdown = (event) => {
         lifted = false;
         if (
@@ -438,6 +440,7 @@ const bowl =
   }
   [data-ready] .mug {
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
     touch-action: manipulation;
   }

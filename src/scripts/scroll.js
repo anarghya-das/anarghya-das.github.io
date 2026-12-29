@@ -1,7 +1,8 @@
-// The motion comparison scrolls inside a stage. All regular pages use the window.
+// The motion comparison puts the whole page in a stage that scrolls. All regular
+// pages use the window, including those with a figure that has a stage of its own.
 (() => {
   const header = document.querySelector("header");
-  const stage = document.querySelector(".stage");
+  const stage = document.querySelector("main").closest(".stage");
   const scroller = stage || window;
   const root = stage || document.scrollingElement;
   let frame = 0,
